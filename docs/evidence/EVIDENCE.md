@@ -8,6 +8,8 @@
 > - ✗ **Không dùng** (không truy được nguồn gốc, hoặc là blog/quảng cáo/ước lượng phỏng vấn).
 >
 > Ngày kiểm: 2026-11-12. Mọi nhận xét "nguồn nói gì" bên dưới là tóm lược của tác giả, không phải trích nguyên văn.
+>
+> **Tóm tắt trạng thái (14/11/2026):** các bằng chứng dưới đây đều **gián tiếp**: gánh nặng hành chính ở mạng lưới giáo dục (châu Âu, AUN-QA), rủi ro của AI không kiểm chứng, và lợi ích của trợ lý AI ở domain khác (phần lớn tự báo cáo). Chưa có bằng chứng trực tiếp rằng điều phối viên mạng lưới giáo dục cần các tác vụ mà hệ thống hỗ trợ, chưa có số đo khối lượng công việc đó, và chưa tìm được benchmark trong domain. Một số nguồn cũ. Xem mục H.
 
 ## A. Gánh nặng hành chính và điều phối trong mạng lưới giáo dục (P1)
 
@@ -82,7 +84,9 @@
 2. **Đánh giá riêng về khó khăn điều phối của AUN:** không tìm thấy (E07). Hỏi thầy tài liệu nội bộ.
 3. **Bằng chứng định lượng về mất dấu cam kết sau họp:** chưa có; chỉ có bằng chứng gián tiếp (E10, E22, E28, E29).
 4. **Nghiên cứu gốc của các số liệu ◐**: E01, E02, E04, E08, E13, E14, E16, E18, E19, E23, E25, E28.
-5. Cách bù đắp khi không phỏng vấn được người dùng thật: [DESIGN.md](../design/DESIGN.md) §1A.4.
+5. **Benchmark hoặc tập dữ liệu trong domain** (điều phối mạng lưới, biên bản và cam kết của mạng lưới giáo dục): chưa tìm thấy. Công trình gần nhất là Do Minh và cs. (2024, E38), dùng dữ liệu tổng hợp và không phải bộ đánh giá dùng chung.
+6. **Đề nghị hỗ trợ từ người hướng dẫn:** chỉ tài liệu hoặc nguồn (kể cả nội bộ), giới thiệu điều phối viên để phỏng vấn, hoặc góp ý cách điều chỉnh lập luận về động cơ.
+7. Cách bù đắp khi không phỏng vấn được người dùng thật: [DESIGN.md](../design/DESIGN.md) §1A.4.
 
 ## I. Bằng chứng chuyển giao từ domain tương tự (2026-11-12)
 
