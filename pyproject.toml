@@ -1,0 +1,23 @@
+[project]
+name = "ednet-copilot"
+version = "0.0.1"
+description = "EdNet Copilot: governed agent for education-network management (thesis prototype)"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+providers = ["openai>=3.0", "anthropic>=2.0"]
+ner = ["underthesea>=9.5"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
