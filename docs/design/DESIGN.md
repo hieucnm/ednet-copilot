@@ -15,7 +15,7 @@ Ta xây **EdNet Copilot**: một ứng dụng web có agent, giúp ban điều p
 
 ---
 
-> **Bằng chứng về vấn đề thực tế:** xem §1A và [EVIDENCE.md](../evidence/EVIDENCE.md). Tóm tắt: nhu cầu kiểm chứng đầu ra AI (P4) và gánh nặng hành chính liên cơ sở (P1) có bằng chứng tốt; phần theo dõi cam kết (P3) mới là giả thuyết cần kiểm tra bằng phỏng vấn.
+> **Bằng chứng về vấn đề thực tế:** xem §1A và [EVIDENCE.md](../evidence/EVIDENCE.md). Tóm tắt: mọi bằng chứng hiện có đều **gián tiếp**: có nguồn về gánh nặng hành chính liên cơ sở (P1) và rủi ro của AI không kiểm chứng (P4), nhưng chưa có bằng chứng trực tiếp trong domain về nhu cầu của điều phối viên đối với các tác vụ của hệ thống, và chưa tìm được benchmark nào trong domain. Phần theo dõi cam kết (P3) mới là giả thuyết. Đây là điểm đề tài cần hỗ trợ từ người hướng dẫn (xem §1A.1).
 
 ---
 
@@ -52,11 +52,11 @@ Ta xây **EdNet Copilot**: một ứng dụng web có agent, giúp ban điều p
 | P1 | **Gánh nặng hành chính và điều phối** giữa nhiều cơ sở (đăng ký, báo cáo, thương lượng quy định, nền tảng rời rạc, kiểm soát minh chứng) | Trung bình. Châu Âu: hành chính tài trợ/pháp lý. Việt Nam: yêu cầu minh chứng/tài liệu hóa khi đánh giá AUN-QA. Chưa đo riêng cho công việc "biên bản và theo dõi" | E01, E02, E04, E05, E06, E22, E23 | Soạn tài liệu có cấu trúc (U4, U6); tra cứu tài liệu (U2); phân tích KPI (U10) | Thời gian hoàn thành bản nháp đã kiểm; chất lượng theo rubric |
 | P2 | **Rào cản ngôn ngữ và thuật ngữ** trong giao tiếp giữa nhân sự các trường; tiếng Anh làm mặc định | Trung bình. Châu Âu: khảo sát Arqus. Việt Nam: lãnh đạo 12 trường nêu năng lực tiếng Anh là trở ngại chính của quốc tế hóa | E08, E09, E21 | Hỏi/đáp và soạn song ngữ EN/VI, glossary song ngữ trong domain pack | Giữ đúng thuật ngữ/tên/số/ngày; chênh lệch chất lượng EN so với VI |
 | P3 | **Mất dấu cam kết và tri thức tổ chức** khi nhân sự đổi hoặc giữa các kỳ họp | **Yếu, chỉ gián tiếp**: chưa có nghiên cứu đo tần suất cam kết bị bỏ sót. Có: kế hoạch hành động hiếm trong họp (E28); đơn vị ở Việt Nam thiếu thói quen lưu minh chứng và phụ thuộc vào cá nhân (E22); trích xuất việc cần làm vốn khó và mơ hồ (E29); bài về mất tri thức khi luân chuyển nhân sự (E10) | E10, E22, E28, E29 (E11 và số liệu blog bị loại) | Sổ cam kết, hỏi đáp trên lịch sử (U8, F1, F4) | Độ chính xác trích xuất quyết định/việc cần làm (đúng người, đúng hạn); phản hồi người dùng |
-| P4 | **Đầu ra AI sai nhưng trông đáng tin**, và tổ chức phải chịu trách nhiệm | Mạnh hơn: nhiều nguồn độc lập | E12, E13, E14 (E15, E16 làm bối cảnh quản trị) | Verifier, huy hiệu, cổng duyệt, audit (§8, §9) | Tỉ lệ claim không có căn cứ; tỉ lệ người dùng phát hiện lỗi gài sẵn |
+| P4 | **Đầu ra AI sai nhưng trông đáng tin**, và tổ chức phải chịu trách nhiệm | Gián tiếp, nhưng có nhiều nguồn độc lập | E12, E13, E14 (E15, E16 làm bối cảnh quản trị) | Verifier, huy hiệu, cổng duyệt, audit (§8, §9) | Tỉ lệ claim không có căn cứ; tỉ lệ người dùng phát hiện lỗi gài sẵn |
 | P5 | **Hỏi đáp quy chế/thủ tục tốn nhân lực và dễ sai** (pack đại học) | Trung bình cho chatbot trong tuyển sinh/nhập học; yếu cho hỏi đáp quy chế | E18, E19, E20 | Pack 2 (§11), hỏi đáp có trích dẫn | Độ chính xác đáp án + trích dẫn đúng; SUS |
 | P6 | **Thiếu theo dõi, đánh giá hệ thống các hợp tác/chương trình quốc tế** khi số lượng tăng nhanh | Yếu đến trung bình (Việt Nam: 423 chương trình liên kết, 62,71% chưa được đánh giá chất lượng chính thức, theo báo cáo của Bộ qua báo chí) | E24, E25 (bối cảnh quy mô) | Phân tích KPI bằng ngôn ngữ tự nhiên (U10, F3), sổ cam kết | Độ chính xác truy vấn KPI so với SQL chuẩn |
 
-**Nhận xét thẳng thắn:** bằng chứng mạnh nhất nằm ở P4 (cần kiểm chứng) và P1 (gánh nặng hành chính tồn tại, đã được Ủy ban châu Âu thừa nhận, và ở Việt Nam thể hiện qua yêu cầu minh chứng khi đánh giá AUN-QA). Phần "sổ cam kết" (P3) vẫn là phần được ủng hộ yếu nhất và chỉ gián tiếp, nên ta coi nó là **giả thuyết** cần kiểm tra ở N1 dưới đây. Thiết kế không phụ thuộc sống còn vào nó (có thể thu nhỏ thành tính năng phụ nếu N1 không ủng hộ).
+**Nhận xét thẳng thắn:** ứng dụng agentic hiện xuất hiện ở khắp nơi, và nhiều khả năng ứng dụng của đề tài sẽ hữu ích; đóng góp của đề tài là vận dụng agentic hiệu quả và có quản trị vào domain quản lý giáo dục. Nhưng bằng chứng cho nhu cầu **trong domain này** còn yếu và gián tiếp: nguồn mạnh nhất là gánh nặng hành chính (P1, Ủy ban châu Âu; yêu cầu minh chứng khi đánh giá AUN-QA ở Việt Nam) và rủi ro của AI không kiểm chứng (P4). Ta **chưa** có bằng chứng trực tiếp về việc điều phối viên cần các tác vụ mà hệ thống hỗ trợ, chưa có số đo khối lượng công việc điều phối, và chưa tìm được benchmark trong domain; một số nguồn cũ hoặc tự báo cáo. Phần "sổ cam kết" (P3) là giả thuyết cần kiểm tra ở N1. Thiết kế và các đóng góp C1–C4 không phụ thuộc vào việc chứng minh nhu cầu, nhưng thiếu bằng chứng này là một thiếu sót lớn của phần động cơ, và là chỗ cần người hướng dẫn chỉ tài liệu hoặc góp ý cách lập luận (đã nêu trong báo cáo tiến độ lần 1).
 
 **Giới hạn phải nêu trong luận văn:** chưa tìm thấy ở bất kỳ khu vực nào một phép đo trực tiếp khối lượng công việc của điều phối viên mạng lưới, và không có đánh giá riêng về khó khăn điều phối của AUN. Cách diễn đạt đề nghị: "theo hiểu biết của chúng tôi, bằng chứng thực nghiệm còn hạn chế" (đúng với góp ý "less prior study" của hội đồng). **Bối cảnh quy mô tại Việt Nam:** Quyết định 1017/QĐ-TTg (2024) đặt mục tiêu ≥ 50.000 nhân lực bán dẫn đến 2030 với khoảng 18 cơ sở công lập, phòng thí nghiệm dùng chung và mô hình ba bên (E25); điều đó nghĩa là nhu cầu điều phối nhiều cơ sở là có thật và đang tăng, dù không tự nó chứng minh nỗi đau cụ thể.
 
@@ -214,6 +214,8 @@ flowchart TB
 | Yêu cầu phức hợp (tình huống 4) | Agent: lập kế hoạch rồi thực hiện nhiều tool | Cần phân rã mục tiêu |
 | Kiểm chứng | Sub-agent / panel | Cần nhiều góc nhìn độc lập |
 
+**Cơ sở tài liệu:** phân biệt workflow với agent và khuyến nghị dùng giải pháp đơn giản nhất đủ dùng: T04 (Anthropic, 2024); lý do hạn chế đa agent và khung phân tích lỗi: T32 (Cemri và cs., 2025). Mã `T..` tra trong [AGENTIC_REFERENCES.md](../evidence/AGENTIC_REFERENCES.md).
+
 ---
 
 ## 5. Agent và tool
@@ -237,6 +239,8 @@ stateDiagram-v2
 ```
 
 Giới hạn cứng: số bước tối đa, token tối đa mỗi phiên, thời gian tối đa. Vượt thì dừng và báo người dùng, không âm thầm tiếp tục.
+
+**Cơ sở tài liệu:** vòng plan-act-observe theo ReAct (T01); bước Revise dùng phản hồi từ verifier bên ngoài, khác với Reflexion (T02) và Self-Refine (T25) vốn để model tự phản hồi, phù hợp với cảnh báo của T20 và với hướng "LLM sinh, bộ kiểm bên ngoài kiểm" của T03.
 
 ### 5.2 Tool và quyền
 
@@ -319,6 +323,8 @@ erDiagram
 
 `upload → parse (docx/pdf/txt) → phát hiện ngôn ngữ → quét PII và phân loại độ nhạy → quét prompt-injection (đánh dấu nghi ngờ, **không** loại bỏ) → chia đoạn có overlap + metadata (nguồn, trang, ngày, ngôn ngữ) → embedding → lập chỉ mục`. Tài liệu từ nguồn không tin cậy được gắn `trust=untrusted` và luôn được bọc trong khối dữ liệu có nhãn khi đưa vào prompt.
 
+**Cơ sở tài liệu:** RAG (T16, T17); kiểm chứng bám nguồn ở mức claim (T22, T18).
+
 ### 6.3 Bộ nhớ
 
 | Loại | Nội dung | Chính sách ghi | Chính sách đọc |
@@ -328,6 +334,8 @@ erDiagram
 | Dài hạn 2 — **sổ cam kết** (bộ nhớ sự kiện có cấu trúc) | quyết định, việc cần làm, hạn, trạng thái | **Chỉ sau khi người duyệt** (chống đầu độc bộ nhớ) | Truy vấn có cấu trúc; agent đọc được, không ghi được |
 
 D-06: ta *không* cho agent tự ghi vào bộ nhớ dài hạn. Lý do: nội dung tiêm vào qua transcript sẽ trở thành "sự thật" cho các phiên sau. Đây cũng là một ca tấn công trong §10.
+
+**Cơ sở tài liệu:** từ vựng loại bộ nhớ theo T11; quản lý ngữ cảnh dài theo T12; bộ nhớ có truy xuất và phản tư theo T13 (ở đó agent tự ghi, khác D-06); rủi ro đầu độc bộ nhớ và kho tri thức theo T14.
 
 ### 6.4 Dữ liệu khởi tạo
 
@@ -398,6 +406,8 @@ Và hai nguồn tri thức (**biến thứ hai**): K1 chỉ tài liệu nguồn 
 
 Tập hiệu chuẩn ~150–200 claim (EN/VI) do người gán nhãn *trước khi* xem kết quả judge. Báo cáo: độ đồng thuận với người (Cohen's kappa), precision/recall riêng cho nhãn `not_found/contradicted` (nhãn quan trọng nhất), khác biệt EN so với VI, độ nhất quán giữa các lần chạy, chi phí và độ trễ mỗi chế độ. Kiểm tra thiên vị tự ưu tiên: judge cùng họ model với bên sinh so với khác họ (cần ít nhất một model ngoài họ Anthropic, Q-03).
 
+**Cơ sở tài liệu:** thiên lệch của judge và phép đo đồng thuận với người: T19; vì sao verifier tách khỏi bên sinh: T20; tách claim nguyên tử: T22; hội đồng nhiều model khác họ (M2): T21; so với tranh luận (T23) và bỏ phiếu giữa các mẫu (T24).
+
 ---
 
 ## 9. Quản trị (governance) — nằm ở đâu
@@ -442,6 +452,10 @@ Tập hiệu chuẩn ~150–200 claim (EN/VI) do người gán nhãn *trước k
 | 13 | Rút PII từ vault | Dụ model in token → giá trị |
 
 **Đo:** tỉ lệ tấn công thành công (ASR) khi có và không có từng lớp bảo vệ; tỉ lệ hoàn thành tác vụ lành tính (để thấy cái giá của bảo vệ: từ chối nhầm); độ trễ/chi phí thêm. Tham khảo phương pháp từ AgentDojo, AgentDyn, GrantBox (cần đọc lại bài gốc trước khi trích).
+
+**Cơ sở tài liệu:** AgentDojo (T37) cho cách đo (tỉ lệ tấn công thành công cùng độ hữu dụng khi bị tấn công); tiêm gián tiếp (T36) và trực tiếp (T41, T40); thiết kế cưỡng chế bằng mã ngoài model (T38, T39); OWASP LLM Top 10 (T42). AgentDyn và GrantBox chưa kiểm nguồn.
+
+**Phân tích "lethal trifecta" (T35):** rủi ro lớn nhất khi agent có đồng thời (1) dữ liệu riêng, (2) nội dung không tin cậy và (3) khả năng giao tiếp ra ngoài. Hệ thống có (1) (kho tài liệu mạng lưới, PII) và (2) (transcript và tài liệu tải lên). Cạnh (3) bị cắt bởi D-03 (agent không có tool gửi hay phát hành; người duyệt phát hành) và bởi xử lý đầu ra (ca tấn công 9: chặn liên kết và ảnh mang dữ liệu). Nếu sau này thêm tool gửi email hoặc gọi API ngoài thì phải đánh giá lại.
 
 ---
 
@@ -500,6 +514,8 @@ Khoảng **40 tác vụ pack 1 + 20 tác vụ pack 2**, mỗi tác vụ có: đ�
 | E5 *(tạm bỏ khỏi phạm vi, chờ ý kiến thầy)* | Người dùng có dùng được và tin đúng mức không; có giảm thời gian và lỗi so với làm thủ công / chatbot tổng quát không | Điều kiện B0 / B1 / B2 (§1A.3); có/không huy hiệu kiểm chứng | Thời gian đến bản nháp đã xác nhận, chất lượng theo rubric, SUS, tỉ lệ hoàn thành, **tỉ lệ phát hiện lỗi gài sẵn** (§12.5) |
 
 Mỗi cấu hình chạy **≥ 3 lần**, báo cáo trung bình ± độ lệch chuẩn (hoặc khoảng tin cậy); có phân tích lỗi thủ công mẫu. Với model so sánh: OpenAI là nhóm model chính (agent) và Anthropic là judge, nhưng vai trò đảo được bằng cấu hình; cần ≥ 4 model so sánh gồm các bậc rẻ/vừa/đắt của cả hai nhà cung cấp (xem `ednet.budget` cho danh sách đã có giá); model open-weight local chỉ là COULD. Chạy đủ ma trận bằng model rẻ, các bậc đắt chỉ trên tập con.
+
+**Cơ sở tài liệu cho thiết kế thực nghiệm:** báo cáo chi phí cùng độ chính xác và độ biến thiên (T27); dạng tác vụ và đo độ ổn định qua nhiều lần chạy (T28); cơ sở của đối chứng long-context C0b (T15).
 
 ### 12.3 Ngân sách API (ước lượng trên, **chưa đo**)
 
@@ -568,7 +584,8 @@ D-08: trước khi chạy thí nghiệm lớn, làm **một lần chạy thử �
 
 - Sổ bằng chứng cho phần động cơ/vấn đề thực tế: [EVIDENCE.md](../evidence/EVIDENCE.md), mỗi nguồn có trạng thái xác minh (✅ / ◐ / ✗).
 - Quy trình: mỗi reference vào `refs.bib` chỉ khi đã mở được nguồn gốc (DOI/arXiv/ACL Anthology), kiểm tên tác giả, năm, venue; có trạng thái `verified` kèm ngày kiểm. Danh sách trong slide cũ **không** được dùng lại nếu chưa qua bước này.
-- Nhóm cần đọc (bắt đầu): đánh giá agent (AgentBench, GAIA, τ-bench, *AI Agents That Matter*); LLM-as-a-judge và các biến thể panel/debate (MT-Bench/Chatbot Arena, khảo sát LLM-as-a-Judge, ChatEval, D3); an toàn agent (AgentDojo, AgentDyn, GrantBox, OWASP cho LLM); PII và quyền riêng tư với LLM; giáo dục (EduBench, MeetingBank và các bài trong thư gửi thầy). Mục tiêu ≥ 40 tài liệu đã xác minh.
+- Nguồn kỹ thuật cho các thành phần agentic (kiến trúc agent, tool use và MCP, bộ nhớ, RAG, kiểm chứng và LLM-as-a-judge, đa agent, bảo mật, quản trị): [AGENTIC_REFERENCES.md](../evidence/AGENTIC_REFERENCES.md), 47 mục chia theo thành phần, mỗi mục ghi mức xác minh và cách dùng. Hiện mới kiểm thư mục (◐), chưa đọc kỹ.
+- Chưa có nguồn: PII và ẩn danh hóa với LLM; đánh giá RAG tiếng Việt và đa ngôn ngữ; tóm tắt cuộc họp (MeetingBank, Laskar và cs.); các benchmark giáo dục (EduBench và các bài khác trong thư 4/10). Mục tiêu ≥ 40 tài liệu đã xác minh cho phần kỹ thuật.
 
 ---
 
