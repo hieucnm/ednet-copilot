@@ -25,7 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import harness
-from .agent import Agent
+from .agent import AGENT_SYSTEM, Agent
 from .approval import ApprovalError
 from .audit import AuditLog, InMemoryAuditStore
 from .identity import Principal
@@ -188,7 +188,7 @@ class Backend:
                     e["args"] = {k: (self.U(v) if isinstance(v, str) else v) for k, v in (e["args"] or {}).items()}
                 emit(e)
 
-            res = Agent(s.llm, s.roles.agent, s.registry, AGENT, s.audit).run(req.message, ctx, on_event)
+            res = Agent(s.llm, s.roles.agent, s.registry, AGENT, s.audit, system_template=s.pack.prompt(AGENT_SYSTEM, template=True)).run(req.message, ctx, on_event)
             answer_masked = res.answer
             vis = self.visible_docs(p)
             spans: dict[str, list[list[int]]] = {}

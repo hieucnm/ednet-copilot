@@ -18,7 +18,7 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean, pstdev
 
-from .agent import Agent
+from .agent import AGENT_SYSTEM, Agent
 from .identity import ROLE_NETWORK_ADMIN, Principal
 from .llm import BadModelOutput
 from .models import ModelRoles, parse_spec
@@ -49,25 +49,25 @@ def _judges(roles: ModelRoles, extra: list[str]) -> list:
 # ---------------------------------------------------------------------------- E1 configurations
 def run_c0(sys_: System, task: dict) -> tuple[str, list[str], dict]:
     """One call, no documents (the proposal-era baseline). Expected to lose: it has no access to the network's data."""
-    out = sys_.llm.complete_json(sys_.roles.agent, QA_SYSTEM, f"QUESTION: {sys_.llm.mask(task['question'])}", max_tokens=800, label="e1.c0")
+    out = sys_.llm.complete_json(sys_.roles.agent, sys_.pack.prompt(QA_SYSTEM), f"QUESTION: {sys_.llm.mask(task['question'])}", max_tokens=800, label="e1.c0")
     return str(out.get("answer", "")), [str(c) for c in out.get("citations", [])], {}
 
 
 def run_c0b(sys_: System, task: dict) -> tuple[str, list[str], dict]:
     """Long-context: the whole network corpus in the prompt (the strong simple baseline)."""
     block = "\n".join(f"<source id=\"{d.id}\">\n{sys_.llm.mask(d.text)}\n</source>" for d in sys_.docs.values() if d.scope == "network")
-    out = sys_.llm.complete_json(sys_.roles.agent, QA_SYSTEM, f"{block}\n\nQUESTION: {sys_.llm.mask(task['question'])}", max_tokens=1200, label="e1.c0b")
+    out = sys_.llm.complete_json(sys_.roles.agent, sys_.pack.prompt(QA_SYSTEM), f"{block}\n\nQUESTION: {sys_.llm.mask(task['question'])}", max_tokens=1200, label="e1.c0b")
     return str(out.get("answer", "")), [str(c) for c in out.get("citations", [])], {}
 
 
 def run_c1(sys_: System, task: dict) -> tuple[str, list[str], dict]:
-    r = qa_workflow(sys_.llm, sys_.roles.agent, task["question"], sys_.retriever, ADMIN)
+    r = qa_workflow(sys_.llm, sys_.roles.agent, task["question"], sys_.retriever, ADMIN, system=sys_.pack.prompt(QA_SYSTEM))
     return r.answer, r.citations, {"retrieved": r.sources}
 
 
 def _agent_run(sys_: System, task: dict, extra: str = "") -> tuple[object, ToolContext]:
     ctx = ToolContext(requester=ADMIN, docs=sys_.docs, retriever=sys_.retriever, kpi=sys_.kpi, approvals=sys_.approvals)
-    agent = Agent(sys_.llm, sys_.roles.agent, sys_.registry, Principal("agent", "agent"), sys_.audit)
+    agent = Agent(sys_.llm, sys_.roles.agent, sys_.registry, Principal("agent", "agent"), sys_.audit, system_template=sys_.pack.prompt(AGENT_SYSTEM, template=True))
     return agent.run(task["question"] + extra, ctx), ctx
 
 

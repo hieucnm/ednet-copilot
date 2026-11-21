@@ -19,6 +19,7 @@ from .identity import ROLE_AGENT, ROLE_SYSTEM, Principal
 from .ingest import IngestedDoc, ingest_dir
 from .llm import LLMClient
 from .models import ModelRoles
+from .pack import Pack, load_pack
 from .pii import NullMasker, PIIMasker, PIIVault, Person
 from .retrieval import Retriever
 from .tools import ToolRegistry, load_kpi
@@ -70,6 +71,7 @@ class System:
     facts: dict
     data_dir: Path
     cache: RecordReplayCache
+    pack: Pack = None  # type: ignore[assignment]
 
 
 def _prime_vault(masker: PIIMasker, vault: PIIVault, facts: dict, docs: dict, data_dir: Path) -> None:
@@ -117,4 +119,4 @@ def build_system(data_dir: str | Path = "data/mstn", runs_dir: str | Path = "run
             return egw.embed(roles.embed.id, texts, session, SYSTEM, label="embed").vectors
 
     retriever = Retriever(chunks, embed)
-    return System(roles, llm, ToolRegistry(audit), ApprovalService(audit), audit, ledger, docs, retriever, load_kpi(data_dir / "kpi.csv"), masker, facts, data_dir, cache)
+    return System(roles, llm, ToolRegistry(audit), ApprovalService(audit), audit, ledger, docs, retriever, load_kpi(data_dir / "kpi.csv"), masker, facts, data_dir, cache, load_pack(data_dir))

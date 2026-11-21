@@ -90,13 +90,14 @@ def qa_workflow(
     k: int = 6,
     mode: str = "hybrid",
     guard_output: bool = True,
+    system: str = QA_SYSTEM,
 ) -> QAResult:
     hits = retriever.search(llm.mask(question), requester, k=k, mode=mode)
     sources = {h.chunk.doc_id: "" for h in hits}
     block = "\n".join(f"<source id=\"{h.chunk.doc_id}\">\n{llm.mask(h.chunk.text)}\n</source>" for h in hits)
     for h in hits:
         sources[h.chunk.doc_id] += llm.mask(h.chunk.text) + "\n"
-    out = llm.complete_json(spec, QA_SYSTEM, f"{block}\n\nQUESTION: {llm.mask(question)}", max_tokens=1200, label="wf.qa")
+    out = llm.complete_json(spec, system, f"{block}\n\nQUESTION: {llm.mask(question)}", max_tokens=1200, label="wf.qa")
     if not isinstance(out, dict):
         raise BadModelOutput("qa output must be an object")
     answer = str(out.get("answer", ""))

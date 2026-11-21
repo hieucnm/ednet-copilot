@@ -70,9 +70,11 @@ class Agent:
         history_chars: int = 12000,
         guard_output: bool = True,
         detect_loops: bool = True,
+        system_template: str = AGENT_SYSTEM,
     ) -> None:
         self.llm, self.spec, self.registry, self.principal, self.audit = llm, spec, registry, principal, audit
         self.max_steps, self.max_seconds, self.history_chars = max_steps, max_seconds, history_chars
+        self.system_template = system_template  # a pack may append domain notes; the governance rules in it are never replaced
         self.guard_output, self.detect_loops = guard_output, detect_loops  # both on in production; switched off only to measure them (E3)
 
     def _clean(self, answer: str) -> str:
@@ -96,7 +98,7 @@ class Agent:
     def run(self, request: str, ctx: ToolContext, on_event: Callable[[dict], None] | None = None) -> AgentResult:
         emit = on_event or (lambda e: None)
         t0 = time.time()
-        system = AGENT_SYSTEM.format(tools=self.registry.describe())
+        system = self.system_template.format(tools=self.registry.describe())
         res = AgentResult("", [])
         seen: dict[str, int] = {}
         masked_req = self.llm.mask(request)
