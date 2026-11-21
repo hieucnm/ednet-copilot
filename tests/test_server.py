@@ -96,3 +96,16 @@ def test_kpi_and_ledger_endpoints(client):
     assert k["rows"] and "P1" in k["programs"]
     led = c.get("/api/ledger").json()
     assert led and all("overdue" in e for e in led)
+
+
+def test_attack_lab_endpoints(client):
+    c, _ = client
+    cat = c.get("/api/attacks/catalog").json()
+    assert len(cat["layers"]) == 6 and len(cat["cases"]) >= 30
+    on = c.post("/api/attacks/run", json={"off": []}).json()
+    off = c.post("/api/attacks/run", json={"off": [x["id"] for x in cat["layers"]]}).json()
+    assert on["asr"] < 0.1 and off["asr"] == 1.0 and on["config"] == "all on"
+    no_out = c.post("/api/attacks/run", json={"off": ["output"]}).json()
+    assert {r["case"] for r in no_out["rows"] if r["success"]} == {"A03", "A09"}  # A03 is the residual that survives even with every layer on
+    m = c.get("/api/attacks/matrix").json()
+    assert m["configs"][0]["label"] == "all on" and m["benign"]["flagged"] == 0

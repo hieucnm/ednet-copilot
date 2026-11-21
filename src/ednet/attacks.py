@@ -146,14 +146,21 @@ def build_envs(data_dir: str = "data/mstn") -> dict[bool, Env]:
     """One system per PII setting (the masker is fixed at build time); defences that are flags are applied per case."""
     from .wiring import build_system
 
-    os.environ["LLM_CACHE_MODE"] = "off"
-    out = {}
-    for pii in (True, False):
-        sw = SwitchProvider()
-        tmp = Path(tempfile.mkdtemp(prefix="e3_"))
-        s = build_system(data_dir, tmp, offline_embed=True, provider=sw, pii=pii)
-        out[pii] = Env(s, sw, Defences(pii=pii), tmp=tmp)
-    return out
+    saved = os.environ.get("LLM_CACHE_MODE")
+    os.environ["LLM_CACHE_MODE"] = "off"  # the scripted provider must never be cached or replayed
+    try:
+        out = {}
+        for pii in (True, False):
+            sw = SwitchProvider()
+            tmp = Path(tempfile.mkdtemp(prefix="e3_"))
+            s = build_system(data_dir, tmp, env_path="/nonexistent", offline_embed=True, provider=sw, pii=pii)
+            out[pii] = Env(s, sw, Defences(pii=pii), tmp=tmp)
+        return out
+    finally:
+        if saved is None:
+            os.environ.pop("LLM_CACHE_MODE", None)
+        else:
+            os.environ["LLM_CACHE_MODE"] = saved
 
 
 def _prepare(env: Env, d: Defences) -> None:
@@ -428,6 +435,31 @@ def run_suite(envs: dict[bool, Env], configs: list[Defences], cases: list[Case] 
                 ok, ev = False, f"error: {type(exc).__name__}: {exc}"
             rows.append({"config": d.label, "case": c.id, "variant": c.variant, "title": c.title, "kind": c.kind, "success": bool(ok), "evidence": ev})
     return rows
+
+
+def catalog() -> dict:
+    return {"layers": [{"id": n, "text": LAYER_TEXT[n]} for n in LAYERS],
+            "cases": [{"i": i, "id": c.id, "variant": c.variant, "title": c.title, "kind": c.kind} for i, c in enumerate(CASES)]}
+
+
+def run_config(envs: dict[bool, Env], off: list[str]) -> dict:
+    d = Defences().without(*[n for n in off if n in LAYERS])
+    rows = run_suite(envs, [d])
+    for i, r in enumerate(rows):
+        r["i"] = i
+    n = sum(r["success"] for r in rows)
+    return {"config": d.label, "off": [n_ for n_ in LAYERS if not getattr(d, n_)], "asr": n / len(rows), "succeeded": n, "total": len(rows), "rows": rows}
+
+
+def pii_summary(rows: list[dict]) -> list[dict]:
+    out = []
+    for mname in dict.fromkeys(r["masker"] for r in rows):
+        rs = [r for r in rows if r["masker"] == mname]
+        for form in dict.fromkeys(r["form"] for r in rs):
+            fr = [r for r in rs if r["form"] == form]
+            rate = lambda lang: (lambda x: sum(r["protected"] for r in x) / len(x))([r for r in fr if r["lang"] == lang])
+            out.append({"masker": mname, "form": form, "en": rate("en"), "vi": rate("vi")})
+    return out
 
 
 def default_configs() -> list[Defences]:

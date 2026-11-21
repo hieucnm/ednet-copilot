@@ -61,6 +61,13 @@ async function j<T>(res: Response): Promise<T> {
 const get = <T,>(url: string) => fetch(url).then((r) => j<T>(r));
 const post = <T,>(url: string, body: unknown) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => j<T>(r));
 
+export type AtkCase = { i: number; id: string; variant: string; title: string; kind: string };
+export type AtkCatalog = { layers: { id: string; text: string }[]; cases: AtkCase[] };
+export type AtkRow = { i: number; case: string; variant: string; title: string; kind: string; success: boolean; evidence: string };
+export type AtkRun = { config: string; off: string[]; asr: number; succeeded: number; total: number; rows: AtkRow[] };
+export type AtkMatrix = { configs: { label: string; succeeded: number; total: number }[]; responsible: Record<string, string[]>; benign: { docs: number; flagged: number; output_changed: number }; layers: string[] };
+export type PiiRow = { masker: string; form: string; en: number; vi: number };
+
 export const api = {
   health: () => get<Health>("/api/health"),
   personas: () => get<Persona[]>("/api/personas"),
@@ -76,6 +83,10 @@ export const api = {
   kpi: () => get<KPI>("/api/kpi"),
   audit: () => get<{ events: AuditEvent[]; total: number }>("/api/audit?limit=400"),
   auditVerify: () => get<{ ok: boolean; checked: number; bad_seq: number | null; reason: string; head: string }>("/api/audit/verify"),
+  atkCatalog: () => get<AtkCatalog>("/api/attacks/catalog"),
+  atkRun: (off: string[]) => post<AtkRun>("/api/attacks/run", { off }),
+  atkMatrix: () => get<AtkMatrix>("/api/attacks/matrix"),
+  atkPii: () => get<PiiRow[]>("/api/attacks/pii"),
   tamper: () => post<{ tampered_seq: number; detected: boolean; bad_seq: number | null; reason: string }>("/api/audit/tamper-demo", {}),
 };
 

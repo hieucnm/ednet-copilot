@@ -3,9 +3,10 @@ import { api, stream, type AnswerEv, type DocMeta, type Health, type InputMeta, 
 import { Workspace, type DrawerState, type Run } from "./Workspace";
 import { Inbox } from "./Inbox";
 import { Audit, Lab, Network } from "./Views";
+import { Attacks } from "./Attacks";
 import { DocViewer, Pill, money } from "./ui";
 
-type View = "workspace" | "inbox" | "network" | "audit" | "lab" | "doc";
+type View = "workspace" | "inbox" | "network" | "audit" | "lab" | "attacks" | "doc";
 const MODE_LABEL = { demo: "DEMO · offline rules, no model", live: "LIVE · real models", replay: "REPLAY · recorded, offline" } as const;
 
 export default function App() {
@@ -90,6 +91,7 @@ export default function App() {
           {nav("network", "Network", "📊")}
           {nav("audit", "Audit log", "🧾")}
           {nav("lab", "Lab", "🧪")}
+          {nav("attacks", "Attack Lab", "🛡️")}
           <div className="side-title">Documents you can see ({docs.length})</div>
           {docs.map((d) => <button key={d.id} className="doc-row" onClick={() => { setOpenDoc(d.id); setView("doc"); }} title={`${d.title} · ${d.date}`}>
             <span>{d.scope === "network" ? "📄" : "🔒"}</span><span className="t">{d.title}</span>{d.injection_flags > 0 && <Pill tone="bad">!</Pill>}</button>)}
@@ -100,6 +102,7 @@ export default function App() {
           {view === "network" && <Network onOpenDoc={(id) => { setOpenDoc(id); setView("doc"); }} />}
           {view === "audit" && <Audit refreshKey={auditKey} toast={toast} />}
           {view === "lab" && <Lab persona={persona} tasks={tasks} />}
+          {view === "attacks" && <Attacks />}
           {view === "doc" && openDoc && <div className="page"><div className="card" style={{ padding: 18, maxWidth: 900 }}><DocViewer docId={openDoc} persona={persona} /></div></div>}
         </main>
       </div>

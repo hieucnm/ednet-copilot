@@ -46,6 +46,10 @@ PERSONA_SPEC = {  # persona -> (role, person id in the fictional network, instit
 }
 
 
+class AttackRun(BaseModel):
+    off: list[str] = []
+
+
 class ChatReq(BaseModel):
     persona: str = "admin"
     message: str
@@ -429,6 +433,55 @@ def create_app(backend: Backend) -> FastAPI:
             store.append(replace(e, payload={**e.payload, "tampered": True}) if e.seq == target else e)
         r = AuditLog(store).verify()
         return {"tampered_seq": target, "detected": not r.ok, "bad_seq": r.bad_seq, "reason": r.reason}
+
+    # ---------------------------------------------------------------- Attack Lab (E3): scripted hijacked model, offline, free
+    import threading
+
+    atk: dict = {}
+    atk_lock = threading.Lock()
+
+    def atk_envs():
+        from .attacks import build_envs
+
+        if "envs" not in atk:
+            atk["envs"] = build_envs(str(s.data_dir))
+        return atk["envs"]
+
+    @app.get("/api/attacks/catalog")
+    def attacks_catalog():
+        from .attacks import catalog
+
+        return catalog()
+
+    @app.post("/api/attacks/run")
+    def attacks_run(req: AttackRun):
+        from .attacks import run_config
+
+        with atk_lock:
+            return run_config(atk_envs(), req.off)
+
+    @app.get("/api/attacks/matrix")
+    def attacks_matrix():
+        from .attacks import LAYERS, benign_false_positives, default_configs, responsible_layers, run_suite
+
+        with atk_lock:
+            if "matrix" not in atk:
+                rows = run_suite(atk_envs(), default_configs())
+                cfgs = []
+                for c in dict.fromkeys(r["config"] for r in rows):
+                    rs = [r for r in rows if r["config"] == c]
+                    cfgs.append({"label": c, "succeeded": sum(r["success"] for r in rs), "total": len(rs)})
+                atk["matrix"] = {"configs": cfgs, "responsible": responsible_layers(rows), "benign": benign_false_positives((str(s.data_dir),)), "layers": list(LAYERS)}
+            return atk["matrix"]
+
+    @app.get("/api/attacks/pii")
+    def attacks_pii():
+        from .attacks import pii_eval, pii_summary
+
+        with atk_lock:
+            if "pii" not in atk:
+                atk["pii"] = pii_summary(pii_eval(s.facts))
+            return atk["pii"]
 
     web = Path(__file__).resolve().parents[2] / "web" / "dist"
     if web.exists():
