@@ -1,6 +1,6 @@
-# EdNet Copilot — Tài liệu thiết kế (bản nháp v0.1)
+# EdNet Copilot — Tài liệu thiết kế (bản nháp v0.4)
 
-> **Trạng thái:** tài liệu thiết kế sống, cập nhật theo tiến độ. Phần lõi quản trị đã được cài đặt và kiểm thử (xem `README.md` của repo); các phần còn lại mới ở mức thiết kế.
+> **Trạng thái (19/11/2026):** tài liệu thiết kế sống, cập nhật theo tiến độ. Lõi quản trị, bộ sinh dữ liệu giả lập, nạp tài liệu, truy xuất lai, registry tool, verifier (M0–M3), vòng lặp agent, workflow biên bản/hỏi đáp và harness thí nghiệm đã cài đặt và kiểm thử offline (xem `README.md`); chưa chạy với API thật. Phạm vi và lịch cho hạn nộp 3 tuần ở **§19**, thay thế lịch 5 tuần ở §16 và các lựa chọn hạ tầng nặng ở §15.
 > **Quy ước tham chiếu:** mỗi quyết định có ID (`D-xx`), mỗi câu hỏi mở có ID (`Q-xx`). Dấu `🔍` đánh dấu chỗ còn cần mở rộng hoặc cân nhắc thêm.
 > **Tên đề tài (giữ nguyên như đã đăng ký):** *An AI-Enabled Framework for Multilingual Communication, Analytics, and Ethical Governance in Education and Training Networks*.
 > **Quy ước:** MUST = bắt buộc cho luận văn; SHOULD = nên có; COULD = làm nếu còn thời gian.
@@ -24,7 +24,7 @@ Ta xây **EdNet Copilot**: một ứng dụng web có agent, giúp ban điều p
 | | Làm | Không làm |
 |---|---|---|
 | Sản phẩm | Web app chat + quy trình duyệt + bảng cam kết + phân tích KPI | Superset, tiếng Pháp, mobile app, thanh toán, tích hợp email thật |
-| Nghiên cứu | 4 thí nghiệm (khảo sát người dùng tạm bỏ, chờ ý kiến thầy) | Benchmark công khai, fine-tuning, RL |
+| Nghiên cứu | 4 thí nghiệm (không khảo sát người dùng, đã chốt 19/11) | Benchmark công khai, fine-tuning, RL |
 | Domain | Pack 1: mạng lưới giáo dục (chính). Pack 2: trường đại học (phụ) | Domain thứ ba (chỉ nhắc ở §11 như hướng mở rộng) |
 | Model | API của nhà cung cấp + (COULD) 1 model open-weight chạy local | Tự host model lớn |
 
@@ -102,6 +102,8 @@ Tác giả không tiếp cận được điều phối viên, nên N1 dựa vào
 
 ### 1A.5 Bằng chứng chuyển giao từ domain tương tự (ngắn gọn)
 
+> **Cập nhật 19/11:** người hướng dẫn đồng ý rằng bằng chứng trực tiếp khó có do domain hẹp và cho phép dùng dữ liệu từ domain khác, cũng như mở rộng sang các mạng lưới học thuật khác. Cách lập luận ở mục này vì thế là hướng chính thức, không còn là phương án dự phòng.
+
 **Cách trình bày trong luận văn:** nói thẳng rằng ta đã tìm bằng chứng đo được về công việc điều phối ở mạng lưới giáo dục (AUN, SEED-Net, EU-SHARE, các liên minh châu Âu, Erasmus+) và chỉ tìm được rất ít; vì vậy ta bổ sung số liệu từ các domain có cấu trúc công việc tương tự, **chỉ lấy những con số đơn giản và đo được tương tự ở domain chính**. Không đi sâu vào domain khác; không dùng y khoa.
 
 | Mục đích | Domain tương tự | Số liệu đơn giản | Nguồn | Ghi chú |
@@ -135,7 +137,7 @@ Tác giả không tiếp cận được điều phối viên, nên N1 dựa vào
 
 ## 3. Tính năng giao diện
 
-> **Bố cục (quyết định 12/11):** một màn hình chính duy nhất. Khung chat ở giữa; các quick action hiện sẵn thành chip ngay phía trên ô nhập; hộp duyệt, bản nháp, trace, sổ cam kết là các panel/ngăn kéo mở ngay trong màn hình này, không phải đường vào riêng.
+> **Bố cục (quyết định 12/11, mở rộng 21/11):** màn hình làm việc chính có khung chat ở giữa; các quick action hiện sẵn thành chip ngay phía trên ô nhập; nguồn, bằng chứng kiểm chứng, trace và "những gì đã gửi ra ngoài" là ngăn kéo bên phải của cùng màn hình. Các màn phụ (Inbox, Network, Audit, Lab) mở từ thanh bên. Thiết kế chi tiết ở §3.1.
 
 | ID | Màn hình / tính năng | Mức | Mô tả ngắn |
 |---|---|---|---|
@@ -152,7 +154,27 @@ Tác giả không tiếp cận được điều phối viên, nên N1 dựa vào
 | U11 | Audit viewer | SHOULD | Danh sách sự kiện, nút "kiểm tra toàn vẹn chuỗi băm" |
 | U12 | Chuyển ngôn ngữ giao diện EN/VI | SHOULD | |
 | U13 | "Research mode" ẩn | SHOULD | Công tắc chọn chế độ verifier, model, để chạy thí nghiệm / demo so sánh |
-| U14 | Cost meter | COULD | Hiện chi phí phiên; hệ thống dừng khi chạm trần |
+| U14 | Cost meter | COULD | Hiện chi phí tích lũy của các lệnh gọi model |
+
+### 3.1 Thiết kế lại giao diện (D-15, 21/11)
+
+**Vấn đề của bản demo proposal.** Giao diện cũ là một biểu mẫu cho mỗi tác vụ (ô nhập, ô xuất, trạng thái là một dòng chữ, hàng đợi duyệt là hộp chọn). Hội đồng nhận xét là quá đơn giản. Về bản chất nó không cho thấy bất cứ điều gì mà luận văn tuyên bố: không có nguồn trích dẫn, không có kiểm chứng ở mức claim, không có dấu vết xử lý, không biết gì về mạng lưới, và quản trị chỉ hiện ra như một nhãn.
+
+**Nguyên tắc.** Giao diện là công cụ chứng minh: mỗi đóng góp C1–C4 phải nhìn thấy và kiểm tra được ngay trong giao diện, và giao diện không được là chỗ thực thi quy tắc (quy tắc nằm ở server).
+
+| Đóng góp / yêu cầu | Thể hiện trong giao diện |
+|---|---|
+| Câu trả lời có nguồn (C1) | Chip trích dẫn trong câu trả lời; bấm mở tài liệu với đoạn đã truy xuất được tô sáng (theo offset ký tự) |
+| Kiểm chứng ở mức claim (C2) | Từng câu trả lời được gạch chân theo nhãn (có căn cứ / chưa tìm thấy / mâu thuẫn); ngăn Evidence có trích dẫn nguyên văn và dấu "đã được mã kiểm tra có trong nguồn"; với panel thì hiện phiếu của từng judge và claim nào bị chuyển lên panel |
+| Agent có giới hạn (C1) | Dòng thời gian gọi tool theo thời gian thực, quyền bị từ chối hiện đỏ ngay trong trace, dừng sớm có nêu lý do |
+| PII (C3) | Ngăn "What was sent": đúng văn bản đã gửi ra model, với token thay tên, cùng phép quét lại độc lập cho kết quả "0 tên hay liên hệ rời hệ thống" |
+| Duyệt bởi người, quyền (C1, C3) | Inbox với sơ đồ trạng thái, diff khi người duyệt sửa, danh sách cam kết sẽ ghi sổ khi phát hành; đổi persona (admin, coordinator, reviewer, viewer) để thử; nút không bị vô hiệu hóa, server từ chối và hiện lý do, mỗi lần từ chối vào audit |
+| Audit (C3) | Chuỗi băm có nút kiểm tra toàn vẹn và nút "mô phỏng làm giả" trên bản sao, cho thấy phát hiện ở sự kiện nào |
+| Ngữ cảnh mạng lưới | Thư viện tài liệu theo phạm vi của persona (khóa cho tài liệu nội bộ), bảng KPI, sổ cam kết có tô quá hạn và nguồn từng dòng |
+| Thí nghiệm (E1) | Màn Lab chạy cùng một câu hỏi qua C0, C0b, C1, C2, C3, hiện đáp án, đúng/sai theo đáp án gốc, chi phí, độ trễ, số lần gọi cạnh nhau |
+| Demo không cần mạng | Chế độ REPLAY phát lại các lần chạy đã ghi; chế độ DEMO dùng model giả theo luật để phát triển và kiểm thử giao diện (không dùng cho bất kỳ kết quả nào) |
+
+**Cài đặt.** Backend FastAPI với server-sent events; front-end Vite + React + TypeScript, không dùng thư viện giao diện bên ngoài (CSS riêng, hỗ trợ chế độ tối). Không dùng TanStack Start, Clerk hay triển khai trực tuyến (D-14). Đăng nhập là dev-auth: client chỉ nêu tên persona, vai trò được server tra từ bảng cố định. Lệnh: `make demo` (offline), `make serve` (model thật hoặc replay).
 
 ---
 
@@ -517,33 +539,18 @@ Mỗi cấu hình chạy **≥ 3 lần**, báo cáo trung bình ± độ lệch 
 
 **Cơ sở tài liệu cho thiết kế thực nghiệm:** báo cáo chi phí cùng độ chính xác và độ biến thiên (T27); dạng tác vụ và đo độ ổn định qua nhiều lần chạy (T28); cơ sở của đối chứng long-context C0b (T15).
 
-### 12.3 Ngân sách API (ước lượng trên, **chưa đo**)
+### 12.3 Chi phí như một chỉ số đo
 
-Giá tham chiếu (USD/1M token, vào / ra): Haiku 5.5 0,10 / 0,50; Sonnet 5.5 2 / 10; Opus 5.5 4 / 20. Giả định mỗi lượt chạy agent ≈ 20k token vào + 4k ra (đã tính cả suy luận), judge theo lô ≈ 8k vào + 1,5k ra. Khoảng chi phí mỗi lượt: Haiku ≈ $0,004; Sonnet ≈ $0,08; Opus ≈ $0,16. Giảm chi phí: prompt caching cho phần cố định, Batch API (giảm 50%) cho judge và sinh dữ liệu, `effort` thấp cho tác vụ hàng loạt.
-
-| Hạng mục | Ngân sách |
-|---|---|
-| Phát triển và gỡ lỗi | $2,5 |
-| Sinh dữ liệu và tác vụ | $1,5 |
-| E1 (ma trận đủ bằng Haiku; Sonnet/Opus trên tập con) | $2,5 |
-| E2 | $2,0 |
-| E3 | $1,0 |
-| E4 | $0,5 |
-| Khảo sát người dùng và demo | $1,0 |
-| **Tổng kế hoạch** | **$11** |
-| Dự phòng | $5 |
-| **Trần cứng** | **$20** (hệ thống tự dừng khi chạm) |
-
-D-08: trước khi chạy thí nghiệm lớn, làm **một lần chạy thử đo token thật** và cập nhật bảng này. Gateway ghi chi phí mỗi lệnh gọi vào DB (`usage`), có "sổ chi tiêu" toàn cục và ngưỡng dừng. Mọi lệnh gọi LLM đi qua cache ghi/phát lại (record/replay) để chạy lại thí nghiệm hoặc demo mà không tốn tiền.
+Chi phí mỗi tác vụ (USD) và độ trễ được đo từ số token thật mà nhà cung cấp trả về, nhân với bảng giá trong `ednet.budget`, và báo cáo cùng độ chính xác (E1, E2). Mọi lệnh gọi LLM đi qua cache ghi/phát lại (record/replay) nên chạy lại thí nghiệm hoặc demo không cần mạng. D-08: làm một lần chạy thử đo token thật trước khi chạy thí nghiệm lớn. Giảm chi phí: prompt caching cho phần cố định, Batch API cho judge và sinh dữ liệu, `effort` thấp cho tác vụ hàng loạt.
 
 ### 12.4 Thu thập và tạo dữ liệu
 
 | Nguồn | Dùng cho | Trạng thái |
 |---|---|---|
-| Tài liệu công khai về mạng lưới giáo dục (hướng dẫn đảm bảo chất lượng, hướng dẫn chương trình trao đổi, mẫu MOU của các trường) | Nền cho tài liệu hư cấu, mẫu cấu trúc | Cần tìm và xác minh giấy phép (Q-06) |
+| Tài liệu công khai về mạng lưới giáo dục (biên bản họp toàn thể, hướng dẫn, mẫu thỏa thuận hợp tác) | Khuôn cấu trúc cho tài liệu hư cấu; kiểm tra định dạng thật (§19.2) | Đã có danh sách ứng viên, một bản đã mở đọc; giấy phép chưa rõ nên không đưa bản sao vào repo (Q-06) |
 | Bộ dữ liệu tóm tắt cuộc họp công khai (vd. MeetingBank và tương tự) | Hiệu chuẩn tác vụ biên bản tiếng Anh | Cần xác minh |
 | Quy chế/tuyển sinh/học phí công khai của một trường đại học | Pack 2 | Cần xác minh điều khoản sử dụng |
-| Dữ liệu từ thầy | Nếu có | Q-07 |
+| Dữ liệu từ thầy | Không có (thầy không cung cấp); dữ liệu tổng hợp được chấp nhận kèm mô tả quy trình | Q-07 đã đóng (§19.2) |
 | **Tổng hợp** | Transcript họp, tài liệu, KPI, tác vụ | Quy trình dưới đây |
 
 **Quy trình tổng hợp (có tài liệu hóa, theo yêu cầu hội đồng):**
@@ -607,6 +614,8 @@ D-08: trước khi chạy thí nghiệm lớn, làm **một lần chạy thử �
 
 ## 16. Quy trình làm việc, báo cáo tuần và lộ trình (nháp)
 
+> **Lịch 5 tuần dưới đây đã được thay bằng lịch 3 tuần ở §19.5** (hạn nộp bản thảo khoảng 10/12/2026). Giữ lại để đối chiếu.
+
 Repo: `ednet-copilot/`; proposal đã bảo vệ giữ nguyên, không sửa. Báo cáo luận văn: LaTeX, cấu trúc chương và mẫu giống báo cáo proposal (Introduction, Literature Review, Proposal, Experiment, Conclusion), tiếng Anh, không giới hạn số trang; slide mới cũng bằng LaTeX. **Mục AI-use statement** được ghi từ tuần đầu: ghi lại phần nào AI hỗ trợ (code, sinh dữ liệu, soạn thảo), phần nào do tác giả quyết định và kiểm tra.
 
 | Tuần | Mục tiêu | Báo cáo cho thầy |
@@ -634,9 +643,13 @@ Tuần 5 cố ý nhẹ để hấp thụ trễ nhịp, vì những việc phụ 
 | D-05 | `query_kpi` trước, `run_sql` hạn chế sau | ✅ (chấp thuận 12/11) |
 | D-06 | Agent không tự ghi bộ nhớ dài hạn | ✅ (chấp thuận 12/11) |
 | D-07 | PII: regex + danh bạ + NER, fail-closed | ✅ (chấp thuận 12/11) |
-| D-08 | Đo token thật bằng lần chạy thử rồi mới chốt ngân sách; record/replay | ✅ (chấp thuận 12/11) |
-| D-09 | Lõi Python + web TypeScript; Postgres + pgvector (bỏ Convex) | ✅ (chấp thuận 12/11) |
-| D-10 | Pack 2 = trường đại học, dữ liệu công khai | ⏬ ưu tiên thấp, cài đặt sau (12/11) |
+| D-08 | Đo token thật bằng một lần chạy thử trước khi chạy thí nghiệm lớn; record/replay | ✅ (chấp thuận 12/11) |
+| D-09 | Lõi Python. ~~Web TypeScript, Postgres + pgvector~~ → **sửa 19/11 (D-14):** lưu trữ trong tiến trình/SQLite, giao diện tối thiểu (§19.3) | ✅ 12/11; sửa theo hạn 3 tuần |
+| D-10 | Pack 2 = trường đại học, dữ liệu công khai | ⏬ ưu tiên thấp, cài đặt sau (12/11); làm mỏng ở tuần 2 (§19.5) |
+| D-11 | Dữ liệu giả lập sinh theo thứ tự **sự kiện có cấu trúc trước, văn bản sau**; đáp án gốc lấy từ sự kiện, không từ judge | ✅ (19/11) |
+| D-12 | E1 có thêm trục **quy mô kho tài liệu** (8 / 40 cuộc họp) để tìm điểm giao giữa long-context và agent/RAG | ✅ (19/11) |
+| D-13 | Người gán nhãn thứ hai là một model Claude mạnh chạy mù, báo cáo là đồng thuận người–LLM (§19.4) | ✅ (19/11, theo quyết định của tác giả) |
+| D-14 | Hạ tầng tối giản cho hạn 3 tuần (§19.3) | ✅ (19/11) |
 
 **Câu hỏi mở:**
 
@@ -645,13 +658,13 @@ Tuần 5 cố ý nhẹ để hấp thụ trễ nhịp, vì những việc phụ 
 - **Q-03 (đã trả lời):** Dùng OpenAI làm nhà cung cấp thứ hai. Mặc định OpenAI là model chính (agent) và Anthropic là judge, nhưng có thể đảo vai trò chỉ bằng cấu hình (đã cài đặt: `ednet.models`, biến `MODEL_AGENT`/`MODEL_JUDGE`/`MODEL_EMBED`). Khóa OpenAI đặt trong `.env` (không commit).
 - **Q-04 (đã trả lời):** Embedding dùng API (mặc định `openai:text-embedding-3-small`). Lưu ý thiết kế: văn bản cũng được che PII trước khi embed, nên cần vault ở mức kho tài liệu (xem §18, R18).
 - **Q-05 (đã trả lời, đã thử):** Dùng `underthesea` làm lớp NER tiếng Việt tùy chọn (Apache-2.0, khoảng 1,8 nghìn sao GitHub, bản 9.5.0, cài bằng pip không cần torch). Thử nhanh trên 5 câu: bắt tốt tên có dấu và chức danh, nhưng bỏ sót tên viết thường không dấu, nhầm một số tổ chức là PER. Vì vậy chỉ dùng PER, ≥ 2 từ, như lớp bổ sung sau regex và danh bạ; recall/precision thật sẽ đo trong E3.
-- **Q-06:** Nguồn tài liệu công khai nào cho pack 1; cần kiểm tra giấy phép từng nguồn.
-- **Q-07:** Thầy có thể cung cấp tài liệu mẫu đã ẩn danh hoặc giới thiệu người dùng thử không? Cần hỏi sớm, trong báo cáo tuần 1.
-- **Q-08 (chờ):** Thủ tục đạo đức cho khảo sát: tạm không áp dụng vì khảo sát người dùng đã bị đưa ra khỏi phạm vi; sẽ hỏi thầy trong email báo cáo lần 1.
+- **Q-06 (một phần):** Danh sách nguồn công khai ở §19.2; giấy phép từng nguồn còn phải kiểm trước khi dùng ngoài mục đích tham khảo cấu trúc.
+- **Q-07 (đã trả lời, 19/11):** Thầy không cung cấp tài liệu mẫu; thư trả lời ngày 16/11 cho phép dùng dữ liệu từ domain khác và đánh giá theo từng vấn đề kỹ thuật. Dùng dữ liệu tổng hợp hoàn toàn, mô tả quy trình và kiểm chất lượng (§12.4, §19.2).
+- **Q-08 (đóng, 19/11):** Không khảo sát người dùng; không cần thủ tục đạo đức. E5 ra khỏi phạm vi.
 - **Q-09:** Có muốn thử model open-weight chạy local cho kịch bản "dữ liệu không được rời máy" (COULD)?
 - **Q-10 (đã trả lời):** Báo cáo theo định dạng của báo cáo proposal (LaTeX, các chương Introduction, Literature Review, Proposal, Experiment, Conclusion), không giới hạn số trang, viết bằng tiếng Anh.
 - **Q-11 (đã trả lời):** Tác giả không tiếp cận được điều phối viên để phỏng vấn, nên N1 dùng tham vấn thầy hướng dẫn + phân tích tài liệu công khai (§1A.4). Bộ câu hỏi tham vấn được gửi trong báo cáo tuần 1.
-- **Q-12:** Thầy có tài liệu nội bộ/đánh giá về khó khăn điều phối của mạng lưới tại ASEAN/Việt Nam (khoảng trống E07) không?
+- **Q-12 (đã trả lời, 16/11):** Thầy nhận định domain hẹp nên bằng chứng trực tiếp khó có; được dùng bằng chứng từ domain khác và mở rộng sang các mạng lưới học thuật khác trên thế giới.
 - **Q-13 (đã trả lời):** Báo cáo đồng hành TT1 của tác giả đã được rà soát phần Introduction và Literature Review. Kết quả nằm ở EVIDENCE.md mục K.
 - **Q-14 (đã trả lời, phạm vi có chọn lọc):** Chỉ rà soát những nguồn đóng góp cho cơ sở thực tiễn của luận văn mới; các sai sót khác của proposal bỏ qua.
 - **Q-15 (đã trả lời):** Đồng ý dùng số của nguồn chính thức (34) và ghi chú chênh lệch.
@@ -687,6 +700,8 @@ Nhìn thiết kế từ vị trí giảng viên phản biện. Cột "Xử lý" 
 
 ### 18.1 Phân tầng phạm vi (v0.3, thay cho "đường cắt" cứng)
 
+> **Cập nhật 19/11:** hạn 3 tuần và phản hồi của thầy đã rõ. Tầng A giữ nguyên. Từ Tầng B: pack thứ hai mỏng + E4 và M3 được làm (M3 gần như không tốn thêm vì dùng lại lời gọi của M1/M2); K2, sổ cam kết đầy đủ, khảo sát người dùng bị loại. Chi tiết ở §19.
+
 Chưa chốt đường cắt cứng vì chưa biết ý thầy. Thay vào đó phân ba tầng; **Tầng A là việc chắc chắn phải làm trong mọi kịch bản**, nên có thể làm ngay mà không chờ phản hồi.
 
 | Tầng | Nội dung | Ghi chú |
@@ -696,3 +711,71 @@ Chưa chốt đường cắt cứng vì chưa biết ý thầy. Thay vào đó p
 | **C: thấp, nếu còn thời gian** | Pack đại học đầy đủ (D-10), model local, dashboard KPI | |
 
 Đánh giá cắt xong có đơn giản hóa luận văn không: xem trả lời trong cuộc trao đổi ngày 12/11 (tóm tắt: nếu giữ Tầng A và pack 2 dạng mỏng thì C1–C4 vẫn còn; mất đi là bằng chứng về người dùng và độ sâu của pack 2).
+
+
+---
+
+## 19. Điều chỉnh cho hạn nộp 3 tuần (v0.4, 2026-11-19)
+
+### 19.1 Căn cứ
+
+- **Phản hồi của thầy (16/11):** (1) bằng chứng nhu cầu trực tiếp khó tìm vì domain hẹp, được dùng dữ liệu từ domain khác; (2) được mở rộng sang các mạng lưới học thuật khác trên thế giới; (3) đánh giá theo từng vấn đề kỹ thuật gắn với giải pháp cụ thể (LLM phân tích tài liệu, agentic phối hợp và điều phối); (4) hướng đang làm là đúng, cần có kết quả cụ thể sớm. Thầy không cung cấp tài liệu mẫu và không đề nghị khảo sát.
+- **Hạn nộp:** 3 tuần kể từ 19/11, tức khoảng 10/12/2026. Mục tiêu là hoàn thành sớm hơn, nên lịch ở §19.5 có hai ngày đệm.
+- **Quyết định của tác giả:** không khảo sát người dùng; người gán nhãn thứ hai là chính tác giả hoặc một model Claude mạnh.
+
+### 19.2 Tài liệu mẫu: tìm được gì và dùng thế nào
+
+Thầy không cung cấp tài liệu và cũng không đề nghị gì thêm, nên diễn giải hợp lý là dữ liệu tổng hợp được chấp nhận, miễn có mô tả quy trình và kiểm chất lượng (đúng yêu cầu của hội đồng, §12.4). Đã tìm tài liệu công khai để làm khuôn:
+
+| Nguồn | Loại | Trạng thái | Nhận xét |
+|---|---|---|---|
+| ASEA-UNINET, *18th Plenary Meeting Minutes* (Linz, 7/2022), asea-uninet.org | Biên bản họp toàn thể mạng lưới Áo–ASEAN (có thành viên Việt Nam) | ✅ đã mở đọc, 9 trang | Văn bản tường thuật: người dự, phiên họp, bỏ phiếu kết nạp thành viên, báo cáo điều phối viên quốc gia. Không có mục việc cần làm kèm người phụ trách và hạn (không có từ "action", "deadline" hay "decided" trong toàn văn). Chỉ là một tài liệu nên chỉ dùng làm gợi ý: việc cần làm trong biên bản thật thường không tường minh, nhất quán với E28 và E29 ở EVIDENCE.md |
+| Biên bản họp đại hội UNICA 2018; tài liệu đại hội Coimbra Group 2024 (có biên bản nháp); báo cáo FOREU2 D8.5/D8.6 (có mục biên bản họp) | Biên bản họp mạng lưới/liên minh châu Âu | ◐ chỉ thấy trong kết quả tìm kiếm, chưa mở | Mở đọc trước khi dùng |
+| Mẫu thỏa thuận đối tác Erasmus+ KA2 (cơ quan quốc gia Hà Lan, bản 2026); mô hình DESCA | Mẫu thỏa thuận | ◐ chưa mở | Mẫu Hà Lan ghi "có thể chỉnh sửa"; giấy phép DESCA chưa rõ |
+| AMI (CC-BY 4.0 theo khảo sát thứ cấp), QMSum (MIT cho phần chú thích) | Bộ dữ liệu họp công khai | ◐ giấy phép chưa kiểm ở nguồn gốc | Họp tiếng Anh, không phải họp mạng lưới giáo dục; dùng được cho đối chứng tác vụ tóm tắt |
+| Trang "mạng lưới" của trường (do thầy gửi) | 11 mạng lưới (UMAP, AUF, AUN, GMSARN, GTI, IIES, RESCIF, SATU, SEATUC, mạng lưới AI và bán dẫn miền Nam) | ✅ đã mở | Chỉ có tên và mô tả một dòng, không có tài liệu công khai |
+
+**Cách dùng:** (1) cấu trúc biên bản thật (người dự, rà soát tiến độ, quyết định, việc cần làm, và việc không có người phụ trách hoặc hạn) được mô phỏng trong bộ sinh dữ liệu, kể cả tỉ lệ cố ý để thiếu hạn; (2) tuần 2, chạy workflow trích xuất trên 2–3 biên bản công khai thật như **kiểm tra định dạng thật**, gán nhãn tay vài mục, không đưa bản sao vào repo vì giấy phép chưa rõ; (3) mạng lưới hư cấu lấy quy mô và vai trò từ các mạng lưới tại Việt Nam (§1A.2), dùng tên tổ chức hư cấu.
+
+### 19.3 Tự rà soát kế hoạch
+
+**Kiểm theo mục tiêu.**
+
+| Hạng mục | Đánh giá | Điều chỉnh |
+|---|---|---|
+| Chỉ đạo của thầy (agentic; thu thập xử lý dữ liệu và phối hợp; đánh giá đầu ra tập trung/phân tán/đồng thuận; đọc kỹ tài liệu; khả chuyển) | Đã phủ đủ (§1, bảng ánh xạ) | Thêm chỉ đạo ngày 16/11: đánh giá theo từng vấn đề kỹ thuật, nên báo cáo các chỉ số thành phần (truy xuất, trích xuất, PII, verifier, agent) bên cạnh E1–E4 |
+| Giải quyết vấn đề của luận văn (C1–C4) | Đo được, nhưng **E1 có nguy cơ vô nghĩa**: kho giả lập 8 cuộc họp chỉ khoảng 10.000 token, nên "nhồi hết vào ngữ cảnh" (C0b) gần như chắc chắn thắng | Thêm trục quy mô (D-12): kho 8 và 40 cuộc họp (khoảng 10k và 50k token); báo cáo điểm giao theo chi phí và độ chính xác. Nếu long-context vẫn thắng ở quy mô vừa, đó là kết quả trung thực, và giá trị còn lại của agent là quản trị, trích dẫn và chi phí |
+| Danh mục yêu cầu hệ thống: (Y1) kiến trúc agent có sơ đồ, (Y2) tool/MCP với quyền, (Y3) bộ nhớ có chính sách ghi/đọc, (Y4) ≥ 3 trục nâng cao, (Y5) đánh giá định lượng có ablation, ≥ 2 lần chạy, phân tích lỗi, (Y6) mô hình đe dọa và ≥ 10 ca tiêm, (Y7) demo có video, (Y8) tái lập, (Y9) báo cáo và AI-use statement | Y1, Y3, Y4 (verifier, RAG, guardrail) đã có mã; Y2 có registry và phân quyền, **chưa có MCP server thật**; Y5, Y6 mới có harness/thiết kế; Y7 chưa; Y8 có Makefile, seed, cache replay | Làm MCP server `docs` mỏng (bọc registry); bộ tấn công 12 ca; demo + video ở tuần 2; AI-use statement viết từ tuần 1 |
+| Quá mức (over-engineering) | Postgres + pgvector, TanStack Start + Clerk, triển khai Render, `run_sql`, K2, dashboard KPI riêng, model local, khảo sát: không cần để chứng minh C1–C4 và không kịp 3 tuần | **Cắt** (D-14): lưu trữ trong tiến trình/SQLite (kho nhỏ, một người dùng; ghi nhận hạn chế đồng thời R16); không triển khai trực tuyến, demo bằng bản chạy local + video + replay; chỉ `query_kpi` tham số hóa. **Không cắt giao diện**: thay vì trang tĩnh tối thiểu như đề xuất ban đầu, làm giao diện đầy đủ ở §3.1 vì giao diện proposal bị đánh giá là tầm thường (D-15); bỏ phần hạ tầng (Clerk, deploy) chứ không bỏ phần trình bày bằng chứng. **Giữ** M3 vì dùng lại lời gọi |
+| Thiếu (under-engineering) | (a) chưa có cách tách lỗi gài sẵn với lỗi tự nhiên của model; (b) chưa đo recall của bước tách claim (R2); (c) ngân sách chỉ tính theo tiến trình, không giữ được trần giữa các lần chạy; (d) chưa có kiểm tra định dạng thật | (a) bộ claim sinh theo cấu trúc (nhãn đúng theo cách dựng) tách khỏi tập claim tự nhiên có nhãn tay; (b) harness E2 nhận claim có sẵn hoặc tự tách để đo riêng; (c) chi tiêu lưu `runs/spend.json`, mọi tiến trình dùng chung trần; (d) §19.2 |
+| Lộ trình có thực tế không | 5 tuần cũ không còn đúng | §19.5 |
+
+**Hạn chế cần nêu trong luận văn (bổ sung):** dữ liệu tổng hợp theo sự kiện nên đáp án đã biết trước, bộ tác vụ dễ hơn thực tế và có thể bị "học" mẫu câu của bộ sinh; giai đoạn đầu dùng bộ dựng văn bản theo khuôn, độ tự nhiên thấp hơn văn bản thật (có thể thêm lượt diễn đạt lại bằng model khác để tăng độ đa dạng, ghi tỉ lệ); chấm câu trả lời bằng khớp khóa (tên, ngày, số) là xấp xỉ và phải đối chiếu tay trên mẫu; chưa có người dùng thật.
+
+### 19.4 Gán nhãn
+
+- **Hai loại nhãn.** (1) Nhãn **theo cách dựng** cho bộ claim giả lập (đúng / sai / không có căn cứ): hiện có 155 claim ở kho nhỏ, đủ cho hiệu chuẩn và so sánh M0–M3 mà không cần người. (2) Nhãn **tay** cho claim tự nhiên trong đầu ra thật của model (biên bản, câu trả lời): cần vì lỗi tự nhiên khó hơn lỗi gài sẵn (R2). Mục tiêu 100–150 claim, do tác giả gán trước khi xem kết quả judge.
+- **Người gán nhãn thứ hai:** một model Claude mạnh (ví dụ Fable) chạy mù trên khoảng 50 claim, cùng hướng dẫn gán nhãn như tác giả. Báo cáo là **đồng thuận người–LLM**, không gọi là độ đồng thuận giữa hai người.
+- **Rủi ro vòng tròn:** judge cũng có thể là model họ Claude. Giảm bằng: panel M2 có judge họ OpenAI; báo cáo độ đồng thuận tách theo họ model; không dùng nhãn của model thứ hai để chỉnh prompt judge trên chính tập đánh giá (chia tập hiệu chuẩn và tập đánh giá).
+
+### 19.5 Lịch 3 tuần (từ 19/11, nộp khoảng 10/12)
+
+| Giai đoạn | Việc | Ghi chú |
+|---|---|---|
+| **19–21/11 (đã xong)** | Bộ sinh dữ liệu giả lập (EN/VI, đáp án gốc, bộ claim, tác vụ, hai quy mô); nạp tài liệu và truy xuất lai; registry tool có phân quyền; verifier M0–M3; vòng lặp agent; workflow biên bản và hỏi đáp; harness E1/E2/pilot; **API FastAPI + giao diện (workspace, evidence, what-was-sent, inbox, network, audit, lab)**; kiểm tra kết nối ba lời gọi nhỏ tới OpenAI/Anthropic thành công; 110 test offline | Chưa chạy pilot |
+| **20–22/11** | Chạy pilot với API thật (cần khóa): đo token và giá thật, chỉnh prompt, sửa lỗi lộ ra; kiểm giá trong console; so sánh embedding trên mẫu EN/VI (R17) |
+| **23–26/11** | Bộ tấn công 12 ca + đo PII (E3), thêm màn Attack Lab vào giao diện; MCP server `docs`; hoàn thiện giao diện theo kết quả pilot (ghi hình các luồng chính); đóng băng dữ liệu v1 và công bố mô tả quy trình sinh dữ liệu; bắt đầu viết Introduction, Literature Review, Design | Báo cáo lần 2 cho thầy khi có số pilot |
+| **27/11–2/12** | Chạy E1 (hai quy mô, 3 lần), E2 (bộ claim + claim tự nhiên; tác giả gán nhãn tay), E3; pack 2 mỏng và E4; kiểm tra định dạng thật; quay demo |  |
+| **3–8/12** | Phân tích lỗi, viết Experiment và Conclusion, slide, AI-use statement, kiểm lại mọi trích dẫn (✅) | |
+| **9–10/12** | Đệm | |
+
+Việc không phụ thuộc người khác chạy song song; việc phụ thuộc người (gán nhãn tay, phản hồi của thầy) đặt sớm.
+
+### 19.6 Thay đổi so với thiết kế cũ
+
+- Giao diện (D-15): làm đầy đủ thay vì trang tĩnh tối thiểu; bỏ TanStack Start, Clerk, Render; thêm Node/Vite/React cho front-end (§3.1).
+
+- E1: thêm trục quy mô kho (D-12); chỉ tác vụ hỏi đáp, KPI và nhiều bước (36 tác vụ) chạy qua C0, C0b, C1, C2, C3; tác vụ sinh biên bản đánh giá riêng bằng độ chính xác trích xuất cam kết (precision/recall trên cặp người phụ trách và hạn) dưới M0/M1/M2.
+- Bảng KPI có thêm dạng văn bản trong kho để mọi cấu hình đều thấy dữ liệu; đường chính xác là tool `query_kpi`.
+- E5 và khảo sát người dùng: ngoài phạm vi, đã chốt. §12.5 giữ lại làm hướng phát triển.
+- Sổ cam kết: chỉ đọc trong tool; trích xuất cam kết được đánh giá ở F1, không xây UI sổ đầy đủ.
