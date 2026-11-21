@@ -1,0 +1,138 @@
+{
+ "seed": 11,
+ "network": {
+  "en": "Hoa Binh University of Technology",
+  "vi": "Trường Đại học Công nghệ Hòa Bình"
+ },
+ "institutions": [
+  {
+   "id": "F1",
+   "name_en": "Faculty of Computer Science",
+   "name_vi": "Khoa Khoa học Máy tính"
+  },
+  {
+   "id": "F2",
+   "name_en": "Faculty of Electronics and Telecommunications",
+   "name_vi": "Khoa Điện tử – Viễn thông"
+  },
+  {
+   "id": "F3",
+   "name_en": "Faculty of Mechanical Engineering",
+   "name_vi": "Khoa Cơ khí"
+  },
+  {
+   "id": "F4",
+   "name_en": "Faculty of Business Administration",
+   "name_vi": "Khoa Quản trị Kinh doanh"
+  }
+ ],
+ "people": [
+  {
+   "id": "F1-1",
+   "name": "Bùi Quốc Việt",
+   "institution_id": "F1",
+   "title": "Ms.",
+   "email": "việt1@hbut.example",
+   "phone": "+84 973 104 778"
+  },
+  {
+   "id": "F2-1",
+   "name": "Trần Anh Việt",
+   "institution_id": "F2",
+   "title": "Ms.",
+   "email": "việt2@hbut.example",
+   "phone": "+84 962 664 960"
+  },
+  {
+   "id": "F3-1",
+   "name": "Trần Hoài Khoa",
+   "institution_id": "F3",
+   "title": "Ms.",
+   "email": "khoa3@hbut.example",
+   "phone": "+84 939 625 395"
+  },
+  {
+   "id": "F4-1",
+   "name": "Nguyễn Thị Tuấn",
+   "institution_id": "F4",
+   "title": "Dr.",
+   "email": "tuấn4@hbut.example",
+   "phone": "+84 961 210 966"
+  },
+  {
+   "id": "AA-1",
+   "name": "Hoàng Thanh Châu",
+   "institution_id": "AA",
+   "title": "Dr.",
+   "email": "châu5@hbut.example",
+   "phone": "+84 997 100 318"
+  },
+  {
+   "id": "FO-1",
+   "name": "Phạm Văn Sơn",
+   "institution_id": "FO",
+   "title": "Ms.",
+   "email": "sơn6@hbut.example",
+   "phone": "+84 960 529 174"
+  }
+ ],
+ "meetings": [],
+ "commitments": [],
+ "decisions": [],
+ "programs": [
+  {
+   "id": "P1",
+   "en": "Software Engineering",
+   "vi": "Kỹ thuật Phần mềm"
+  },
+  {
+   "id": "P2",
+   "en": "Data Science",
+   "vi": "Khoa học Dữ liệu"
+  },
+  {
+   "id": "P3",
+   "en": "Embedded Systems",
+   "vi": "Hệ thống Nhúng"
+  },
+  {
+   "id": "P4",
+   "en": "Mechatronics",
+   "vi": "Cơ điện tử"
+  },
+  {
+   "id": "P5",
+   "en": "Logistics Management",
+   "vi": "Quản lý Logistics"
+  },
+  {
+   "id": "P6",
+   "en": "Business Analytics",
+   "vi": "Phân tích Kinh doanh"
+  }
+ ],
+ "params": {
+  "credit_min": 14,
+  "credit_max": 26,
+  "reg_window": 7,
+  "retake_max": 3,
+  "retake_factor": 2.0,
+  "leave_consec": 2,
+  "leave_total": 4,
+  "appeal_days": 10,
+  "appeal_resolve": 14,
+  "sch_gpa": 3.6,
+  "sch_conduct": 80,
+  "grad_gpa": 2.0,
+  "late_pct": 4,
+  "instalments": 3
+ },
+ "notices": {
+  "n1_prog": "P3",
+  "n1_pct": 10,
+  "n1_new": 880,
+  "n2_days": 2,
+  "n3_deadline": "2026-10-20",
+  "n4_new": 3
+ }
+}

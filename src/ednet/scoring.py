@@ -18,6 +18,7 @@ _HEDGE = [
     r"does not (?:state|specify|say|mention)", r"not (?:available|found)", r"không (?:nêu|ghi|có|thấy|tìm thấy|xác định|đề cập|được)", r"chưa (?:ấn định|có|được)",
 ]
 _HEDGE_RX = [re.compile(p, re.I) for p in _HEDGE]
+_THOUSANDS = re.compile(r"(?<=\d)[.,](?=\d{3}(?!\d))")  # 14,580 and 14.580 are both fourteen thousand five hundred eighty
 _NUM = re.compile(r"\d+(?:[.,]\d+)?")
 
 
@@ -59,7 +60,7 @@ def score_answer(task: dict, answer: str, citations: list[str], institutions: li
     for v in gold.get("numbers", []):
         total += 1
         tol = gold.get("tolerance", 0.0)
-        found = [float(x.replace(",", ".")) for x in _NUM.findall(answer)]
+        found = [float(x.replace(",", ".")) for x in _NUM.findall(_THOUSANDS.sub("", answer))]
         hits += any(abs(f - v) <= tol for f in found)
     fp = 0
     if gold.get("orgs") is not None:

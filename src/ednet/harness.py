@@ -217,10 +217,16 @@ def main() -> None:
     ap.add_argument("--modes", nargs="*", default=["M1", "M2", "M3"])
     ap.add_argument("--judge-extra", nargs="*", default=[], help="extra judge specs for M2/M3, e.g. openai:gpt-6-luna openai:gpt-6.1-terra")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--no-pack", action="store_true", help="ignore the pack's domain notes (generic prompts only), for the E4 comparison")
+    ap.add_argument("--out-name", default=None, help="subdirectory of runs-dir for results (default: the command name)")
     ap.add_argument("--offline-embed", action="store_true", help="hash embedder instead of the API (no embedding cost)")
     a = ap.parse_args()
     sys_ = build_system(a.data, a.runs_dir, offline_embed=a.offline_embed)
-    out = Path(a.runs_dir) / a.cmd
+    if a.no_pack:
+        from .pack import Pack
+
+        sys_.pack = Pack()
+    out = Path(a.runs_dir) / (a.out_name or a.cmd)
     if a.cmd != "pilot":
         sys_.retriever.build_vectors()
     if a.cmd == "pilot":

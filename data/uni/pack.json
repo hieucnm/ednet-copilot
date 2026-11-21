@@ -1,0 +1,6 @@
+{
+  "name": "uni",
+  "title": "university academic regulations",
+  "addendum": "The sources are a university's regulations (numbered articles, Điều), dated notices, a programme catalogue and an FAQ. When a notice and an older regulation or FAQ differ, the most recent notice applies: say which document it comes from. Tuition amounts are in thousand VND; for totals multiply step by step and show the rate used. Answer in the language of the question and keep the exact figures and dates of the sources.",
+  "glossary": {"credit": "tín chỉ", "course": "học phần", "leave of absence": "bảo lưu", "grade appeal": "phúc khảo", "tuition": "học phí", "semester": "học kỳ", "notice": "thông báo"}
+}

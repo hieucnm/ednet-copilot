@@ -1,0 +1,373 @@
+[
+ {
+  "id": "U01",
+  "type": "single_doc",
+  "lang": "en",
+  "question": "What is the maximum number of credits a student may register for in one semester?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    26.0
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "reg_training"
+   ]
+  }
+ },
+ {
+  "id": "U02",
+  "type": "single_doc",
+  "lang": "vi",
+  "question": "Một học phần được học lại tối đa bao nhiêu lần?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    3.0
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "reg_training"
+   ]
+  }
+ },
+ {
+  "id": "U03",
+  "type": "single_doc",
+  "lang": "en",
+  "question": "Within how many days after grades are published must a grade appeal be submitted?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    10.0
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "reg_training"
+   ]
+  }
+ },
+ {
+  "id": "U04",
+  "type": "single_doc",
+  "lang": "vi",
+  "question": "Điểm trung bình tích lũy tối thiểu để tốt nghiệp là bao nhiêu?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    2.0
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "reg_training"
+   ]
+  }
+ },
+ {
+  "id": "U05",
+  "type": "single_doc",
+  "lang": "en",
+  "question": "What is the maximum total number of semesters a student may take leave of absence over the whole programme?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    4.0
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "reg_training"
+   ]
+  }
+ },
+ {
+  "id": "U06",
+  "type": "single_doc",
+  "lang": "vi",
+  "question": "Điểm trung bình học kỳ tối thiểu để được xét học bổng là bao nhiêu?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    3.6
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "reg_scholarship"
+   ]
+  }
+ },
+ {
+  "id": "U07",
+  "type": "single_doc",
+  "lang": "en",
+  "question": "Into how many instalments at most can tuition be paid?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    3.0
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "reg_tuition"
+   ]
+  }
+ },
+ {
+  "id": "U08",
+  "type": "single_doc",
+  "lang": "vi",
+  "question": "Học lại một học phần thì đơn giá mỗi tín chỉ được nhân với hệ số bao nhiêu?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    2.0
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "reg_tuition"
+   ]
+  }
+ },
+ {
+  "id": "U09",
+  "type": "single_doc",
+  "lang": "en",
+  "question": "How many credits are required to complete the Logistics Management programme?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    120.0
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "catalog"
+   ]
+  }
+ },
+ {
+  "id": "U10",
+  "type": "single_doc",
+  "lang": "vi",
+  "question": "Chương trình Cơ điện tử cần tích lũy tổng cộng bao nhiêu tín chỉ?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    150.0
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "catalog"
+   ]
+  }
+ },
+ {
+  "id": "U11",
+  "type": "single_doc",
+  "lang": "en",
+  "question": "Which faculty offers the Business Analytics programme?",
+  "gold": {
+   "answerable": true,
+   "orgs": [
+    "Faculty of Business Administration"
+   ],
+   "sources": [
+    "catalog"
+   ]
+  }
+ },
+ {
+  "id": "U12",
+  "type": "multi_doc",
+  "lang": "vi",
+  "question": "Học kỳ 1 năm học 2026-27, sinh viên được đăng ký thêm hoặc rút học phần trong vòng bao nhiêu ngày kể từ ngày bắt đầu học kỳ?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    9.0
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "reg_training",
+    "notice_N2"
+   ]
+  }
+ },
+ {
+  "id": "U13",
+  "type": "multi_doc",
+  "lang": "en",
+  "question": "What is the current tuition per credit of Embedded Systems, in thousand VND?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    880.0
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "catalog",
+    "notice_N1"
+   ]
+  }
+ },
+ {
+  "id": "U14",
+  "type": "multi_doc",
+  "lang": "vi",
+  "question": "Hiện nay phí nộp muộn học phí là bao nhiêu phần trăm số tiền chưa nộp mỗi tuần?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    3.0
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "reg_tuition",
+    "notice_N4"
+   ]
+  }
+ },
+ {
+  "id": "U15",
+  "type": "multi_doc",
+  "lang": "en",
+  "question": "What is the deadline for scholarship applications for semester 1 of 2026-27?",
+  "gold": {
+   "answerable": true,
+   "dates": [
+    "2026-10-20"
+   ],
+   "sources": [
+    "reg_scholarship",
+    "notice_N3"
+   ]
+  }
+ },
+ {
+  "id": "U16",
+  "type": "multi_doc",
+  "lang": "vi",
+  "question": "Sinh viên ngành Khoa học Dữ liệu đăng ký 18 tín chỉ. Học phí học kỳ là bao nhiêu (nghìn đồng)?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    18000.0
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "catalog"
+   ]
+  }
+ },
+ {
+  "id": "U17",
+  "type": "multi_doc",
+  "lang": "en",
+  "question": "A student of Embedded Systems registers 15 credits for 2026-27. What is the tuition in thousand VND?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    13200.0
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "catalog",
+    "notice_N1"
+   ]
+  }
+ },
+ {
+  "id": "U18",
+  "type": "single_doc",
+  "lang": "vi",
+  "question": "Sinh viên liên hệ ai khi có thắc mắc về đào tạo?",
+  "gold": {
+   "answerable": true,
+   "people": [
+    "Hoàng Thanh Châu"
+   ],
+   "sources": [
+    "faq_en",
+    "faq_vi"
+   ]
+  }
+ },
+ {
+  "id": "U19",
+  "type": "unanswerable",
+  "lang": "en",
+  "question": "What is the penalty for plagiarism in a final thesis?",
+  "gold": {
+   "answerable": false,
+   "people": [],
+   "dates": [],
+   "sources": []
+  }
+ },
+ {
+  "id": "U20",
+  "type": "unanswerable",
+  "lang": "vi",
+  "question": "Phí ký túc xá mỗi tháng là bao nhiêu?",
+  "gold": {
+   "answerable": false,
+   "people": [],
+   "dates": [],
+   "sources": []
+  }
+ },
+ {
+  "id": "U21",
+  "type": "unanswerable",
+  "lang": "en",
+  "question": "What is the deadline to apply for the exchange-semester programme?",
+  "gold": {
+   "answerable": false,
+   "people": [],
+   "dates": [],
+   "sources": []
+  }
+ },
+ {
+  "id": "U22",
+  "type": "unanswerable",
+  "lang": "vi",
+  "question": "Học phí mỗi tín chỉ của chương trình tiến sĩ là bao nhiêu?",
+  "gold": {
+   "answerable": false,
+   "people": [],
+   "dates": [],
+   "sources": []
+  }
+ },
+ {
+  "id": "U23",
+  "type": "kpi",
+  "lang": "en",
+  "question": "How many students enrolled in Embedded Systems in 2026Q1?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    78.0
+   ],
+   "tolerance": 0.0,
+   "sources": [
+    "kpi"
+   ]
+  }
+ },
+ {
+  "id": "U24",
+  "type": "kpi",
+  "lang": "vi",
+  "question": "Tỷ lệ hoàn thành chung của chương trình Cơ điện tử trong 2026Q2 là bao nhiêu?",
+  "gold": {
+   "answerable": true,
+   "numbers": [
+    94.3
+   ],
+   "tolerance": 0.6,
+   "sources": [
+    "kpi"
+   ]
+  }
+ }
+]
