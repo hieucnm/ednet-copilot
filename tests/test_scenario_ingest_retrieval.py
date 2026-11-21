@@ -148,3 +148,12 @@ def test_organisations_are_recognised_by_short_name():
     assert ok.success and ok.recall == 1.0
     wrong = score_answer(task, "Phu Xuan, Song Lam and Aurora have none.", [], insts, set())
     assert not wrong.success and wrong.false_positives == 1
+
+
+def test_task_scale_adds_questions_without_changing_the_documents():
+    a, b = generate(8), generate(8, task_scale=2)
+    assert [d.text for d in a.docs] == [d.text for d in b.docs]  # same corpus, more questions
+    n = lambda sc, t: sum(x["type"] == t for x in sc.tasks)  # noqa: E731
+    assert n(b, "single_doc") == 2 * n(a, "single_doc") and n(b, "kpi") > n(a, "kpi") and n(b, "multi_doc") > n(a, "multi_doc")
+    assert len({x["question"] for x in b.tasks if x["type"] == "kpi"}) >= 14  # distinct questions, not repeats
+    assert generate(7).tasks == generate(7, task_scale=1).tasks

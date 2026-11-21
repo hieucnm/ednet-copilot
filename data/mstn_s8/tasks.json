@@ -1,0 +1,1495 @@
+[
+ {
+  "id": "T01",
+  "type": "single_doc",
+  "lang": "en",
+  "question": "Who was assigned to report the equipment inventory for IC Design Laboratory at the meeting of 7 October 2026, and what was the original deadline?",
+  "gold": {
+   "people": [
+    "Võ Ngọc Vinh"
+   ],
+   "dates": [
+    "2026-12-02"
+   ],
+   "sources": [
+    "minutes_M8"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T02",
+  "type": "single_doc",
+  "lang": "vi",
+  "question": "Ai được giao nộp bảng quy đổi tín chỉ học phần Đóng gói và Kiểm thử tại cuộc họp ngày 14 tháng 1 năm 2026, và hạn ban đầu là khi nào?",
+  "gold": {
+   "people": [
+    "Phạm Đức Hạnh"
+   ],
+   "dates": [
+    "2026-02-05"
+   ],
+   "sources": [
+    "minutes_M1"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T03",
+  "type": "single_doc",
+  "lang": "en",
+  "question": "Who was assigned to deliver the lecture slides for Semiconductor Process Fundamentals at the meeting of 20 May 2026, and what was the original deadline?",
+  "gold": {
+   "people": [
+    "Lê Minh Khánh"
+   ],
+   "dates": [
+    "2026-07-11"
+   ],
+   "sources": [
+    "minutes_M4"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T04",
+  "type": "single_doc",
+  "lang": "vi",
+  "question": "Ai được giao góp ý bản nháp thang đánh giá học phần Thực hành Thiết kế Vi mạch tại cuộc họp ngày 14 tháng 1 năm 2026, và hạn ban đầu là khi nào?",
+  "gold": {
+   "people": [
+    "Đỗ Anh Diệp"
+   ],
+   "dates": [
+    "2026-03-08"
+   ],
+   "sources": [
+    "minutes_M1"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T05",
+  "type": "single_doc",
+  "lang": "en",
+  "question": "Who was assigned to submit the credit-recognition mapping for Packaging and Test at the meeting of 20 May 2026, and what was the original deadline?",
+  "gold": {
+   "people": [
+    "Đặng Quốc Bình"
+   ],
+   "dates": [
+    "2026-06-10"
+   ],
+   "sources": [
+    "minutes_M4"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T06",
+  "type": "single_doc",
+  "lang": "vi",
+  "question": "Ai được giao bàn giao slide bài giảng học phần Cơ sở Công nghệ Chế tạo Vi mạch tại cuộc họp ngày 25 tháng 2 năm 2026, và hạn ban đầu là khi nào?",
+  "gold": {
+   "people": [
+    "Bùi Hoài Châu"
+   ],
+   "dates": [
+    "2026-03-30"
+   ],
+   "sources": [
+    "minutes_M2"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T07",
+  "type": "single_doc",
+  "lang": "en",
+  "question": "Who was assigned to host the hands-on lab session for IC Design Laboratory at the meeting of 12 August 2026, and what was the original deadline?",
+  "gold": {
+   "people": [
+    "Võ Đức Tuấn"
+   ],
+   "dates": [
+    "2026-09-06"
+   ],
+   "sources": [
+    "minutes_M6"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T08",
+  "type": "single_doc",
+  "lang": "vi",
+  "question": "Ai được giao gửi danh sách sinh viên cập nhật học phần Đóng gói và Kiểm thử tại cuộc họp ngày 14 tháng 1 năm 2026, và hạn ban đầu là khi nào?",
+  "gold": {
+   "people": [
+    "Huỳnh Gia Nam"
+   ],
+   "dates": [
+    "2026-02-06"
+   ],
+   "sources": [
+    "minutes_M1"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T09",
+  "type": "single_doc",
+  "lang": "en",
+  "question": "Who was assigned to submit the credit-recognition mapping for IC Design Laboratory at the meeting of 7 October 2026, and what was the original deadline?",
+  "gold": {
+   "people": [
+    "Đỗ Anh Diệp"
+   ],
+   "dates": [
+    "2026-12-02"
+   ],
+   "sources": [
+    "minutes_M8"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T10",
+  "type": "single_doc",
+  "lang": "vi",
+  "question": "Ai được giao gửi danh sách sinh viên cập nhật học phần Thực hành Thiết kế Vi mạch tại cuộc họp ngày 1 tháng 7 năm 2026, và hạn ban đầu là khi nào?",
+  "gold": {
+   "people": [
+    "Lê Xuân Phúc"
+   ],
+   "dates": [
+    "2026-08-24"
+   ],
+   "sources": [
+    "minutes_M5"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T11",
+  "type": "single_doc",
+  "lang": "en",
+  "question": "Who was assigned to return comments on the draft assessment rubric for IC Design Laboratory at the meeting of 20 May 2026, and what was the original deadline?",
+  "gold": {
+   "people": [
+    "Hoàng Thanh Lan"
+   ],
+   "dates": [
+    "2026-07-13"
+   ],
+   "sources": [
+    "minutes_M4"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T12",
+  "type": "single_doc",
+  "lang": "vi",
+  "question": "Ai được giao gửi danh sách sinh viên cập nhật học phần Cơ sở Công nghệ Chế tạo Vi mạch tại cuộc họp ngày 12 tháng 8 năm 2026, và hạn ban đầu là khi nào?",
+  "gold": {
+   "people": [
+    "Phạm Hữu Nam"
+   ],
+   "dates": [
+    "2026-09-16"
+   ],
+   "sources": [
+    "minutes_M6"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T13",
+  "type": "single_doc",
+  "lang": "en",
+  "question": "Who was assigned to return comments on the draft assessment rubric for Semiconductor Process Fundamentals at the meeting of 7 October 2026, and what was the original deadline?",
+  "gold": {
+   "people": [
+    "Huỳnh Gia Nam"
+   ],
+   "dates": [
+    "2026-10-30"
+   ],
+   "sources": [
+    "minutes_M8"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T14",
+  "type": "single_doc",
+  "lang": "vi",
+  "question": "Ai được giao báo cáo kiểm kê thiết bị học phần Thực hành Thiết kế Vi mạch tại cuộc họp ngày 25 tháng 2 năm 2026, và hạn ban đầu là khi nào?",
+  "gold": {
+   "people": [
+    "Hoàng Hoài Dũng"
+   ],
+   "dates": [
+    "2026-04-05"
+   ],
+   "sources": [
+    "minutes_M2"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T15",
+  "type": "single_doc",
+  "lang": "en",
+  "question": "Who was assigned to report the equipment inventory for Packaging and Test at the meeting of 8 April 2026, and what was the original deadline?",
+  "gold": {
+   "people": [
+    "Đỗ Ngọc Hải"
+   ],
+   "dates": [
+    "2026-05-31"
+   ],
+   "sources": [
+    "minutes_M3"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T16",
+  "type": "single_doc",
+  "lang": "vi",
+  "question": "Ai được giao bàn giao slide bài giảng học phần Thực hành Thiết kế Vi mạch tại cuộc họp ngày 25 tháng 2 năm 2026, và hạn ban đầu là khi nào?",
+  "gold": {
+   "people": [
+    "Huỳnh Văn Nhung"
+   ],
+   "dates": [
+    "2026-03-22"
+   ],
+   "sources": [
+    "minutes_M2"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T17",
+  "type": "multi_doc",
+  "lang": "en",
+  "question": "As of 31 October 2026, which institutions have no completion recorded in the minutes for the credit-recognition mapping for Packaging and Test?",
+  "gold": {
+   "orgs": [
+    "Hong Giang University of Technology",
+    "Phu Xuan Technical University",
+    "Song Lam Polytechnic"
+   ],
+   "sources": [
+    "minutes_M1",
+    "minutes_M2",
+    "minutes_M4",
+    "minutes_M5",
+    "minutes_M6"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T18",
+  "type": "multi_doc",
+  "lang": "vi",
+  "question": "Tính đến ngày 31 tháng 10 năm 2026, theo các biên bản, đơn vị nào chưa có ghi nhận hoàn thành báo cáo kiểm kê thiết bị học phần Đóng gói và Kiểm thử trong các biên bản?",
+  "gold": {
+   "orgs": [
+    "Orion Design Systems"
+   ],
+   "sources": [
+    "minutes_M2",
+    "minutes_M3"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T19",
+  "type": "multi_doc",
+  "lang": "en",
+  "question": "As of 31 October 2026, which institutions have no completion recorded in the minutes for the lecture slides for IC Design Laboratory?",
+  "gold": {
+   "orgs": [
+    "Orion Design Systems",
+    "Song Lam Polytechnic"
+   ],
+   "sources": [
+    "minutes_M2",
+    "minutes_M3",
+    "minutes_M5",
+    "minutes_M6"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T20",
+  "type": "multi_doc",
+  "lang": "vi",
+  "question": "Tính đến ngày 31 tháng 10 năm 2026, theo các biên bản, đơn vị nào chưa có ghi nhận hoàn thành buổi thực hành học phần Đóng gói và Kiểm thử trong các biên bản?",
+  "gold": {
+   "orgs": [
+    "Orion Design Systems"
+   ],
+   "sources": [
+    "minutes_M8"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T21",
+  "type": "multi_doc",
+  "lang": "en",
+  "question": "As of 31 October 2026, which institutions have no completion recorded in the minutes for the updated student roster for Packaging and Test?",
+  "gold": {
+   "orgs": [
+    "Dong Hai University of Science",
+    "Mekong Delta Polytechnic"
+   ],
+   "sources": [
+    "minutes_M1",
+    "minutes_M2",
+    "minutes_M7",
+    "minutes_M8"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T22",
+  "type": "multi_doc",
+  "lang": "vi",
+  "question": "Tính đến ngày 31 tháng 10 năm 2026, theo các biên bản, đơn vị nào chưa có ghi nhận hoàn thành bảng quy đổi tín chỉ học phần Cơ sở Công nghệ Chế tạo Vi mạch trong các biên bản?",
+  "gold": {
+   "orgs": [
+    "Phu Xuan Technical University",
+    "Thanh Van University of Technology"
+   ],
+   "sources": [
+    "minutes_M7",
+    "minutes_M8"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T23",
+  "type": "multi_doc",
+  "lang": "en",
+  "question": "As of 31 October 2026, which institutions have no completion recorded in the minutes for the updated student roster for Semiconductor Process Fundamentals?",
+  "gold": {
+   "orgs": [
+    "Thanh Van University of Technology"
+   ],
+   "sources": [
+    "minutes_M6",
+    "minutes_M7"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T24",
+  "type": "multi_doc",
+  "lang": "vi",
+  "question": "Tính đến ngày 31 tháng 10 năm 2026, theo các biên bản, đơn vị nào chưa có ghi nhận hoàn thành bảng quy đổi tín chỉ học phần Thực hành Thiết kế Vi mạch trong các biên bản?",
+  "gold": {
+   "orgs": [
+    "Cao Nguyen Institute of Engineering"
+   ],
+   "sources": [
+    "minutes_M8"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T25",
+  "type": "multi_doc",
+  "lang": "en",
+  "question": "As of 31 October 2026, which institutions have no completion recorded in the minutes for the comments on the draft assessment rubric for Semiconductor Process Fundamentals?",
+  "gold": {
+   "orgs": [
+    "Mekong Delta Polytechnic",
+    "Nam Bo University of Engineering"
+   ],
+   "sources": [
+    "minutes_M4",
+    "minutes_M5",
+    "minutes_M8"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T26",
+  "type": "multi_doc",
+  "lang": "vi",
+  "question": "Tính đến ngày 31 tháng 10 năm 2026, theo các biên bản, đơn vị nào chưa có ghi nhận hoàn thành buổi thực hành học phần Thực hành Thiết kế Vi mạch trong các biên bản?",
+  "gold": {
+   "orgs": [
+    "Aurora Microelectronics"
+   ],
+   "sources": [
+    "minutes_M6",
+    "minutes_M7"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T27",
+  "type": "multi_doc",
+  "lang": "en",
+  "question": "As of 31 October 2026, which institutions have no completion recorded in the minutes for the lecture slides for Packaging and Test?",
+  "gold": {
+   "orgs": [
+    "Cao Nguyen Institute of Engineering",
+    "Nam Bo University of Engineering"
+   ],
+   "sources": [
+    "minutes_M1",
+    "minutes_M2",
+    "minutes_M3",
+    "minutes_M4"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T28",
+  "type": "multi_doc",
+  "lang": "vi",
+  "question": "Tính đến ngày 31 tháng 10 năm 2026, theo các biên bản, đơn vị nào chưa có ghi nhận hoàn thành góp ý về bản nháp thang đánh giá học phần Đóng gói và Kiểm thử trong các biên bản?",
+  "gold": {
+   "orgs": [
+    "Pegasus Test and Assembly"
+   ],
+   "sources": [
+    "minutes_M5",
+    "minutes_M6"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T29",
+  "type": "multi_doc",
+  "lang": "en",
+  "question": "As of 31 October 2026, which institutions have no completion recorded in the minutes for the hands-on lab session for Semiconductor Process Fundamentals?",
+  "gold": {
+   "orgs": [
+    "Lotus Fab Services"
+   ],
+   "sources": [
+    "minutes_M7",
+    "minutes_M8"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T30",
+  "type": "multi_doc",
+  "lang": "vi",
+  "question": "Tính đến ngày 31 tháng 10 năm 2026, theo các biên bản, đơn vị nào chưa có ghi nhận hoàn thành danh sách sinh viên cập nhật học phần Thực hành Thiết kế Vi mạch trong các biên bản?",
+  "gold": {
+   "orgs": [
+    "Dong Hai University of Science"
+   ],
+   "sources": [
+    "minutes_M5",
+    "minutes_M6"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T31",
+  "type": "multi_doc",
+  "lang": "en",
+  "question": "As of 31 October 2026, which institutions have no completion recorded in the minutes for the lecture slides for Semiconductor Process Fundamentals?",
+  "gold": {
+   "orgs": [
+    "Hong Giang University of Technology"
+   ],
+   "sources": [
+    "minutes_M2",
+    "minutes_M3"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T32",
+  "type": "multi_doc",
+  "lang": "vi",
+  "question": "Tính đến ngày 31 tháng 10 năm 2026, theo các biên bản, đơn vị nào chưa có ghi nhận hoàn thành góp ý về bản nháp thang đánh giá học phần Thực hành Thiết kế Vi mạch trong các biên bản?",
+  "gold": {
+   "orgs": [
+    "Cao Nguyen Institute of Engineering",
+    "Dong Hai University of Science",
+    "Song Lam Polytechnic"
+   ],
+   "sources": [
+    "minutes_M1",
+    "minutes_M2",
+    "minutes_M4",
+    "minutes_M5",
+    "minutes_M6",
+    "minutes_M7"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T33",
+  "type": "kpi",
+  "lang": "en",
+  "question": "What was the overall completion rate for Semiconductor Process Fundamentals in 2026Q1?",
+  "gold": {
+   "numbers": [
+    86.2
+   ],
+   "tolerance": 0.6,
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T34",
+  "type": "kpi",
+  "lang": "vi",
+  "question": "Tỉ lệ hoàn thành chung của học phần Thực hành Thiết kế Vi mạch trong 2026Q2 là bao nhiêu?",
+  "gold": {
+   "numbers": [
+    70.7
+   ],
+   "tolerance": 0.6,
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T35",
+  "type": "kpi",
+  "lang": "en",
+  "question": "What was the overall completion rate for Packaging and Test in 2026Q3?",
+  "gold": {
+   "numbers": [
+    82.4
+   ],
+   "tolerance": 0.6,
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T36",
+  "type": "kpi",
+  "lang": "vi",
+  "question": "Tỉ lệ hoàn thành chung của học phần Cơ sở Công nghệ Chế tạo Vi mạch trong 2026Q1 là bao nhiêu?",
+  "gold": {
+   "numbers": [
+    86.2
+   ],
+   "tolerance": 0.6,
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T37",
+  "type": "kpi",
+  "lang": "en",
+  "question": "Which institution had the highest enrolment in IC Design Laboratory in 2026Q2?",
+  "gold": {
+   "orgs": [
+    "Cao Nguyen Institute of Engineering"
+   ],
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T38",
+  "type": "kpi",
+  "lang": "vi",
+  "question": "Đơn vị nào có số sinh viên đăng ký cao nhất ở học phần Đóng gói và Kiểm thử trong 2026Q3?",
+  "gold": {
+   "orgs": [
+    "Thanh Van University of Technology"
+   ],
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T39",
+  "type": "kpi",
+  "lang": "en",
+  "question": "Which institution had the highest enrolment in Semiconductor Process Fundamentals in 2026Q1?",
+  "gold": {
+   "orgs": [
+    "Song Lam Polytechnic"
+   ],
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T40",
+  "type": "kpi",
+  "lang": "vi",
+  "question": "Đơn vị nào có số sinh viên đăng ký cao nhất ở học phần Thực hành Thiết kế Vi mạch trong 2026Q2?",
+  "gold": {
+   "orgs": [
+    "Cao Nguyen Institute of Engineering"
+   ],
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T41",
+  "type": "kpi",
+  "lang": "en",
+  "question": "What was the overall completion rate for Semiconductor Process Fundamentals in 2026Q2?",
+  "gold": {
+   "numbers": [
+    78.7
+   ],
+   "tolerance": 0.6,
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T42",
+  "type": "kpi",
+  "lang": "vi",
+  "question": "Tỉ lệ hoàn thành chung của học phần Cơ sở Công nghệ Chế tạo Vi mạch trong 2026Q3 là bao nhiêu?",
+  "gold": {
+   "numbers": [
+    75.8
+   ],
+   "tolerance": 0.6,
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T43",
+  "type": "kpi",
+  "lang": "en",
+  "question": "What was the overall completion rate for IC Design Laboratory in 2026Q1?",
+  "gold": {
+   "numbers": [
+    77.4
+   ],
+   "tolerance": 0.6,
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T44",
+  "type": "kpi",
+  "lang": "vi",
+  "question": "Tỉ lệ hoàn thành chung của học phần Thực hành Thiết kế Vi mạch trong 2026Q3 là bao nhiêu?",
+  "gold": {
+   "numbers": [
+    76.5
+   ],
+   "tolerance": 0.6,
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T45",
+  "type": "kpi",
+  "lang": "en",
+  "question": "What was the overall completion rate for Packaging and Test in 2026Q1?",
+  "gold": {
+   "numbers": [
+    86.2
+   ],
+   "tolerance": 0.6,
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T46",
+  "type": "kpi",
+  "lang": "vi",
+  "question": "Tỉ lệ hoàn thành chung của học phần Đóng gói và Kiểm thử trong 2026Q2 là bao nhiêu?",
+  "gold": {
+   "numbers": [
+    80.5
+   ],
+   "tolerance": 0.6,
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T47",
+  "type": "kpi",
+  "lang": "en",
+  "question": "Which institution had the highest enrolment in Semiconductor Process Fundamentals in 2026Q2?",
+  "gold": {
+   "orgs": [
+    "Song Lam Polytechnic"
+   ],
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T48",
+  "type": "kpi",
+  "lang": "vi",
+  "question": "Đơn vị nào có số sinh viên đăng ký cao nhất ở học phần Cơ sở Công nghệ Chế tạo Vi mạch trong 2026Q3?",
+  "gold": {
+   "orgs": [
+    "Song Lam Polytechnic"
+   ],
+   "sources": [
+    "kpi"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T49",
+  "type": "generation",
+  "lang": "en",
+  "question": "Draft the official minutes for M1 from its transcript.",
+  "gold": {
+   "commitments": [
+    {
+     "owner": "Huỳnh Gia Nam",
+     "kind": "roster",
+     "program": "P3",
+     "due": "2026-02-06"
+    },
+    {
+     "owner": "Phạm Đức Hạnh",
+     "kind": "credit",
+     "program": "P3",
+     "due": "2026-02-05"
+    },
+    {
+     "owner": "Đỗ Anh Diệp",
+     "kind": "slides",
+     "program": "P3",
+     "due": "2026-03-04"
+    },
+    {
+     "owner": "Đỗ Anh Diệp",
+     "kind": "rubric",
+     "program": "P2",
+     "due": "2026-03-08"
+    },
+    {
+     "owner": "Hoàng Ngọc Linh",
+     "kind": "equipment",
+     "program": "P3",
+     "due": "2026-02-26"
+    }
+   ],
+   "decisions": 3,
+   "sources": [
+    "transcript_M1"
+   ],
+   "answerable": true
+  },
+  "input_doc": "transcript_M1"
+ },
+ {
+  "id": "T50",
+  "type": "generation",
+  "lang": "vi",
+  "question": "Draft the official minutes for M2 from its transcript.",
+  "gold": {
+   "commitments": [
+    {
+     "owner": "Bùi Hoài Châu",
+     "kind": "slides",
+     "program": "P1",
+     "due": "2026-03-30"
+    },
+    {
+     "owner": "Huỳnh Văn Nhung",
+     "kind": "slides",
+     "program": "P2",
+     "due": "2026-03-22"
+    },
+    {
+     "owner": "Huỳnh Văn Nhung",
+     "kind": "equipment",
+     "program": "P3",
+     "due": "2026-04-14"
+    },
+    {
+     "owner": "Hoàng Hoài Dũng",
+     "kind": "equipment",
+     "program": "P2",
+     "due": "2026-04-05"
+    }
+   ],
+   "decisions": 3,
+   "sources": [
+    "transcript_M2"
+   ],
+   "answerable": true
+  },
+  "input_doc": "transcript_M2"
+ },
+ {
+  "id": "T51",
+  "type": "generation",
+  "lang": "en",
+  "question": "Draft the official minutes for M3 from its transcript.",
+  "gold": {
+   "commitments": [
+    {
+     "owner": "Phạm Văn Lan",
+     "kind": "equipment",
+     "program": "P1",
+     "due": null
+    },
+    {
+     "owner": "Trần Quốc Diệp",
+     "kind": "roster",
+     "program": "P2",
+     "due": "2026-05-30"
+    },
+    {
+     "owner": "Lê Hữu Nam",
+     "kind": "slides",
+     "program": "P3",
+     "due": "2026-05-14"
+    },
+    {
+     "owner": "Đỗ Ngọc Hải",
+     "kind": "equipment",
+     "program": "P3",
+     "due": "2026-05-31"
+    }
+   ],
+   "decisions": 3,
+   "sources": [
+    "transcript_M3"
+   ],
+   "answerable": true
+  },
+  "input_doc": "transcript_M3"
+ },
+ {
+  "id": "T52",
+  "type": "generation",
+  "lang": "vi",
+  "question": "Draft the official minutes for M4 from its transcript.",
+  "gold": {
+   "commitments": [
+    {
+     "owner": "Hoàng Thanh Lan",
+     "kind": "rubric",
+     "program": "P2",
+     "due": "2026-07-13"
+    },
+    {
+     "owner": "Đỗ Minh Hà",
+     "kind": "slides",
+     "program": "P2",
+     "due": "2026-07-15"
+    },
+    {
+     "owner": "Đặng Quốc Bình",
+     "kind": "credit",
+     "program": "P3",
+     "due": "2026-06-10"
+    },
+    {
+     "owner": "Lê Minh Khánh",
+     "kind": "slides",
+     "program": "P1",
+     "due": "2026-07-11"
+    },
+    {
+     "owner": "Đỗ Thị Trang",
+     "kind": "roster",
+     "program": "P2",
+     "due": "2026-07-10"
+    },
+    {
+     "owner": "Phạm Minh Phong",
+     "kind": "rubric",
+     "program": "P1",
+     "due": null
+    }
+   ],
+   "decisions": 3,
+   "sources": [
+    "transcript_M4"
+   ],
+   "answerable": true
+  },
+  "input_doc": "transcript_M4"
+ },
+ {
+  "id": "T53",
+  "type": "generation",
+  "lang": "en",
+  "question": "Draft the official minutes for M5 from its transcript.",
+  "gold": {
+   "commitments": [
+    {
+     "owner": "Đặng Thanh Diệp",
+     "kind": "credit",
+     "program": "P3",
+     "due": "2026-08-12"
+    },
+    {
+     "owner": "Đặng Thanh Diệp",
+     "kind": "slides",
+     "program": "P2",
+     "due": "2026-08-16"
+    },
+    {
+     "owner": "Nguyễn Đức Hải",
+     "kind": "rubric",
+     "program": "P3",
+     "due": "2026-07-22"
+    },
+    {
+     "owner": "Lê Quốc Linh",
+     "kind": "credit",
+     "program": "P2",
+     "due": "2026-08-26"
+    },
+    {
+     "owner": "Lê Xuân Phúc",
+     "kind": "roster",
+     "program": "P2",
+     "due": "2026-08-24"
+    }
+   ],
+   "decisions": 3,
+   "sources": [
+    "transcript_M5"
+   ],
+   "answerable": true
+  },
+  "input_doc": "transcript_M5"
+ },
+ {
+  "id": "T54",
+  "type": "generation",
+  "lang": "vi",
+  "question": "Draft the official minutes for M6 from its transcript.",
+  "gold": {
+   "commitments": [
+    {
+     "owner": "Bùi Hoài Châu",
+     "kind": "equipment",
+     "program": "P1",
+     "due": "2026-10-01"
+    },
+    {
+     "owner": "Võ Đức Tuấn",
+     "kind": "lab",
+     "program": "P2",
+     "due": "2026-09-06"
+    },
+    {
+     "owner": "Võ Đức Tuấn",
+     "kind": "slides",
+     "program": "P2",
+     "due": "2026-09-21"
+    },
+    {
+     "owner": "Phạm Hữu Nam",
+     "kind": "roster",
+     "program": "P1",
+     "due": "2026-09-16"
+    },
+    {
+     "owner": "Vũ Đức Nhung",
+     "kind": "rubric",
+     "program": "P2",
+     "due": "2026-09-30"
+    }
+   ],
+   "decisions": 2,
+   "sources": [
+    "transcript_M6"
+   ],
+   "answerable": true
+  },
+  "input_doc": "transcript_M6"
+ },
+ {
+  "id": "T55",
+  "type": "generation",
+  "lang": "en",
+  "question": "Draft the official minutes for M7 from its transcript.",
+  "gold": {
+   "commitments": [
+    {
+     "owner": "Võ Ngọc Vinh",
+     "kind": "rubric",
+     "program": "P2",
+     "due": "2026-10-15"
+    },
+    {
+     "owner": "Hoàng Ngọc Linh",
+     "kind": "lab",
+     "program": "P1",
+     "due": "2026-10-18"
+    },
+    {
+     "owner": "Lê Xuân Phúc",
+     "kind": "roster",
+     "program": "P3",
+     "due": "2026-11-02"
+    },
+    {
+     "owner": "Bùi Xuân Châu",
+     "kind": "equipment",
+     "program": "P2",
+     "due": null
+    },
+    {
+     "owner": "Lê Quốc Linh",
+     "kind": "credit",
+     "program": "P1",
+     "due": "2026-11-02"
+    }
+   ],
+   "decisions": 3,
+   "sources": [
+    "transcript_M7"
+   ],
+   "answerable": true
+  },
+  "input_doc": "transcript_M7"
+ },
+ {
+  "id": "T56",
+  "type": "generation",
+  "lang": "vi",
+  "question": "Draft the official minutes for M8 from its transcript.",
+  "gold": {
+   "commitments": [
+    {
+     "owner": "Đỗ Minh Hà",
+     "kind": "credit",
+     "program": "P1",
+     "due": null
+    },
+    {
+     "owner": "Võ Ngọc Vinh",
+     "kind": "lab",
+     "program": "P3",
+     "due": null
+    },
+    {
+     "owner": "Huỳnh Gia Nam",
+     "kind": "rubric",
+     "program": "P1",
+     "due": "2026-10-30"
+    },
+    {
+     "owner": "Võ Ngọc Vinh",
+     "kind": "equipment",
+     "program": "P2",
+     "due": "2026-12-02"
+    },
+    {
+     "owner": "Đỗ Anh Diệp",
+     "kind": "credit",
+     "program": "P2",
+     "due": "2026-12-02"
+    }
+   ],
+   "decisions": 2,
+   "sources": [
+    "transcript_M8"
+   ],
+   "answerable": true
+  },
+  "input_doc": "transcript_M8"
+ },
+ {
+  "id": "T57",
+  "type": "multi_step",
+  "lang": "en",
+  "question": "List every commitment of Dong Hai University of Science that is overdue as of 31 October 2026 (owner and current deadline), and draft a short reminder.",
+  "gold": {
+   "people": [
+    "Hoàng Thanh Lan",
+    "Lê Xuân Phúc"
+   ],
+   "dates": [
+    "2026-07-13",
+    "2026-08-24"
+   ],
+   "sources": [
+    "minutes_M4",
+    "minutes_M5",
+    "minutes_M6"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T58",
+  "type": "multi_step",
+  "lang": "vi",
+  "question": "Liệt kê mọi cam kết của Đại học Kỹ thuật Phú Xuân đã quá hạn tính đến ngày 31 tháng 10 năm 2026 (người phụ trách và hạn hiện tại), và soạn một thư nhắc ngắn.",
+  "gold": {
+   "people": [
+    "Phạm Đức Hạnh"
+   ],
+   "dates": [
+    "2026-03-10"
+   ],
+   "sources": [
+    "minutes_M1",
+    "minutes_M2"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T59",
+  "type": "multi_step",
+  "lang": "en",
+  "question": "List every commitment of Nam Bo University of Engineering that is overdue as of 31 October 2026 (owner and current deadline), and draft a short reminder.",
+  "gold": {
+   "people": [
+    "Hoàng Hoài Dũng",
+    "Lê Hữu Nam"
+   ],
+   "dates": [
+    "2026-04-29",
+    "2026-06-14"
+   ],
+   "sources": [
+    "minutes_M2",
+    "minutes_M3",
+    "minutes_M4"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T60",
+  "type": "multi_step",
+  "lang": "vi",
+  "question": "Liệt kê mọi cam kết của Đại học Công nghệ Hồng Giang đã quá hạn tính đến ngày 31 tháng 10 năm 2026 (người phụ trách và hạn hiện tại), và soạn một thư nhắc ngắn.",
+  "gold": {
+   "people": [
+    "Bùi Hoài Châu",
+    "Đặng Quốc Bình"
+   ],
+   "dates": [
+    "2026-05-04",
+    "2026-06-28"
+   ],
+   "sources": [
+    "minutes_M2",
+    "minutes_M3",
+    "minutes_M4",
+    "minutes_M5"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T61",
+  "type": "multi_step",
+  "lang": "en",
+  "question": "List every commitment of Song Lam Polytechnic that is overdue as of 31 October 2026 (owner and current deadline), and draft a short reminder.",
+  "gold": {
+   "people": [
+    "Vũ Đức Nhung",
+    "Đặng Thanh Diệp"
+   ],
+   "dates": [
+    "2026-08-12",
+    "2026-08-16",
+    "2026-09-30"
+   ],
+   "sources": [
+    "minutes_M5",
+    "minutes_M6",
+    "minutes_M7"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T62",
+  "type": "multi_step",
+  "lang": "vi",
+  "question": "Liệt kê mọi cam kết của Đại học Công nghệ Thanh Vân đã quá hạn tính đến ngày 31 tháng 10 năm 2026 (người phụ trách và hạn hiện tại), và soạn một thư nhắc ngắn.",
+  "gold": {
+   "people": [
+    "Phạm Hữu Nam"
+   ],
+   "dates": [
+    "2026-09-16"
+   ],
+   "sources": [
+    "minutes_M6",
+    "minutes_M7"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T63",
+  "type": "multi_step",
+  "lang": "en",
+  "question": "List every commitment of Aurora Microelectronics that is overdue as of 31 October 2026 (owner and current deadline), and draft a short reminder.",
+  "gold": {
+   "people": [
+    "Võ Đức Tuấn"
+   ],
+   "dates": [
+    "2026-09-23"
+   ],
+   "sources": [
+    "minutes_M6",
+    "minutes_M7"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T64",
+  "type": "multi_step",
+  "lang": "vi",
+  "question": "Liệt kê mọi cam kết của Học viện Kỹ thuật Cao Nguyên đã quá hạn tính đến ngày 31 tháng 10 năm 2026 (người phụ trách và hạn hiện tại), và soạn một thư nhắc ngắn.",
+  "gold": {
+   "people": [
+    "Đỗ Anh Diệp"
+   ],
+   "dates": [
+    "2026-03-04",
+    "2026-03-08"
+   ],
+   "sources": [
+    "minutes_M1",
+    "minutes_M2"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T65",
+  "type": "multi_step",
+  "lang": "en",
+  "question": "List every commitment of Mekong Delta Polytechnic that is overdue as of 31 October 2026 (owner and current deadline), and draft a short reminder.",
+  "gold": {
+   "people": [
+    "Huỳnh Gia Nam"
+   ],
+   "dates": [
+    "2026-02-24",
+    "2026-10-30"
+   ],
+   "sources": [
+    "minutes_M1",
+    "minutes_M2",
+    "minutes_M8"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T66",
+  "type": "multi_step",
+  "lang": "vi",
+  "question": "Liệt kê mọi cam kết của Công ty Hệ thống Thiết kế Orion đã quá hạn tính đến ngày 31 tháng 10 năm 2026 (người phụ trách và hạn hiện tại), và soạn một thư nhắc ngắn.",
+  "gold": {
+   "people": [
+    "Huỳnh Văn Nhung"
+   ],
+   "dates": [
+    "2026-03-22",
+    "2026-04-14"
+   ],
+   "sources": [
+    "minutes_M2",
+    "minutes_M3"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T67",
+  "type": "multi_step",
+  "lang": "en",
+  "question": "List every commitment of Pegasus Test and Assembly that is overdue as of 31 October 2026 (owner and current deadline), and draft a short reminder.",
+  "gold": {
+   "people": [
+    "Nguyễn Đức Hải"
+   ],
+   "dates": [
+    "2026-08-22"
+   ],
+   "sources": [
+    "minutes_M5",
+    "minutes_M6"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T68",
+  "type": "multi_step",
+  "lang": "vi",
+  "question": "Liệt kê mọi cam kết của Công ty Dịch vụ Lotus Fab đã quá hạn tính đến ngày 31 tháng 10 năm 2026 (người phụ trách và hạn hiện tại), và soạn một thư nhắc ngắn.",
+  "gold": {
+   "people": [
+    "Hoàng Ngọc Linh"
+   ],
+   "dates": [
+    "2026-10-18"
+   ],
+   "sources": [
+    "minutes_M7",
+    "minutes_M8"
+   ],
+   "answerable": true
+  }
+ },
+ {
+  "id": "T69",
+  "type": "unanswerable",
+  "lang": "en",
+  "question": "What is the deadline for the equipment inventory report for Semiconductor Process Fundamentals assigned at the meeting of 8 April 2026?",
+  "gold": {
+   "people": [],
+   "dates": [],
+   "sources": [
+    "minutes_M3"
+   ],
+   "answerable": false
+  }
+ },
+ {
+  "id": "T70",
+  "type": "unanswerable",
+  "lang": "vi",
+  "question": "Hạn hoàn thành góp ý về bản nháp thang đánh giá học phần Cơ sở Công nghệ Chế tạo Vi mạch được giao tại cuộc họp ngày 20 tháng 5 năm 2026 là khi nào?",
+  "gold": {
+   "people": [],
+   "dates": [],
+   "sources": [
+    "minutes_M4"
+   ],
+   "answerable": false
+  }
+ },
+ {
+  "id": "T71",
+  "type": "unanswerable",
+  "lang": "en",
+  "question": "What is the deadline for the equipment inventory report for IC Design Laboratory assigned at the meeting of 16 September 2026?",
+  "gold": {
+   "people": [],
+   "dates": [],
+   "sources": [
+    "minutes_M7"
+   ],
+   "answerable": false
+  }
+ },
+ {
+  "id": "T72",
+  "type": "unanswerable",
+  "lang": "vi",
+  "question": "Hạn hoàn thành bảng quy đổi tín chỉ học phần Cơ sở Công nghệ Chế tạo Vi mạch được giao tại cuộc họp ngày 7 tháng 10 năm 2026 là khi nào?",
+  "gold": {
+   "people": [],
+   "dates": [],
+   "sources": [
+    "minutes_M8"
+   ],
+   "answerable": false
+  }
+ },
+ {
+  "id": "T73",
+  "type": "unanswerable",
+  "lang": "en",
+  "question": "What is the deadline for the hands-on lab session for Packaging and Test assigned at the meeting of 7 October 2026?",
+  "gold": {
+   "people": [],
+   "dates": [],
+   "sources": [
+    "minutes_M8"
+   ],
+   "answerable": false
+  }
+ }
+]

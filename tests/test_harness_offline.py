@@ -54,3 +54,41 @@ def test_spend_is_persisted_across_processes(tmp_path):
     spent = a.ledger.total
     b = make(tmp_path)
     assert b.ledger.total == spent > 0
+
+
+def test_every_row_records_what_is_needed_to_analyse_it(tmp_path):
+    from ednet import analysis
+
+    sys_ = make(tmp_path)
+    sys_.retriever.build_vectors()
+    harness.e1(sys_, runs=2, configs=["C1", "C2", "C3"], limit=4, out_dir=tmp_path / "out", judge_extra=[])
+    rows = analysis.load([str(tmp_path / "out" / "e1.jsonl")])
+    assert len(rows) == 3 * 4 * 2
+    need = {"citations", "hedged", "false_refusal", "lang_ok", "src_langs", "cache_hits", "info", "latency_s"}
+    assert all(need <= set(r) for r in rows)
+    assert all({"scorer", "git", "data", "seed", "pii", "retrieval", "agent"} <= set(r["info"]) for r in rows)
+    agent_rows = [r for r in rows if r["config"] in {"C2", "C3"}]
+    assert all("trace" in r and "docs_seen" in r for r in agent_rows) and any(r["docs_seen"] for r in agent_rows)
+    assert all(step["tool"] != "list_commitments" for row in agent_rows for step in row["trace"])  # the E1 tool set has no ledger
+    text = analysis.report_e1(rows, str(tmp_path / "data"), ["C2", "C3"])
+    assert "bootstrap" in text and "Paired difference" in text and "retr. recall" in text
+
+
+def test_bootstrap_interval_reflects_the_number_of_tasks():
+    from ednet.analysis import boot_ci
+
+    few = boot_ci([1, 0, 1, 1, 0, 1])
+    many = boot_ci([1, 0, 1, 1, 0, 1] * 20)
+    assert few[0] == many[0] and (few[2] - few[1]) > (many[2] - many[1])
+
+
+def test_retrieval_off_and_pii_off_are_switches_not_forks(tmp_path):
+    sys_ = make(tmp_path)
+    sys_.retriever.build_vectors()
+    harness.RETRIEVAL[0] = "bm25"
+    try:
+        harness.e1(sys_, runs=1, configs=["C1"], limit=2, out_dir=tmp_path / "out", judge_extra=[])
+    finally:
+        harness.RETRIEVAL[0] = "hybrid"
+    rows = [json.loads(line) for line in (tmp_path / "out" / "e1.jsonl").read_text().splitlines()]
+    assert all(r["info"]["retrieval"] == "bm25" for r in rows)

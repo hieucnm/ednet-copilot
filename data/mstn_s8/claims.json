@@ -1,0 +1,1552 @@
+[
+ {
+  "id": "K1",
+  "text": "Dr. Huỳnh Gia Nam was assigned to send the updated student roster for Packaging and Test, due 6 February 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M1"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K2",
+  "text": "Dr. Huỳnh Gia Nam was assigned to send the updated student roster for Packaging and Test, due 13 February 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M1"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K3",
+  "text": "Prof. Đặng Quốc Bình was assigned to submit the credit-recognition mapping for Semiconductor Process Fundamentals, due 7 March 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M1"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K4",
+  "text": "Dr. Huỳnh Gia Nam completed the updated student roster for Packaging and Test on 27 January 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K5",
+  "text": "Ông Phạm Đức Hạnh được giao nộp bảng quy đổi tín chỉ học phần Đóng gói và Kiểm thử, hạn ngày 5 tháng 2 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M1"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K6",
+  "text": "GS. Đặng Thanh Diệp được giao nộp bảng quy đổi tín chỉ học phần Đóng gói và Kiểm thử, hạn ngày 5 tháng 2 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M1"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K7",
+  "text": "Ông Trần Anh Hạnh được giao báo cáo kiểm kê thiết bị học phần Thực hành Thiết kế Vi mạch, hạn ngày 23 tháng 2 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M1"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K8",
+  "text": "Ông Phạm Đức Hạnh đã hoàn thành bảng quy đổi tín chỉ học phần Đóng gói và Kiểm thử vào ngày 30 tháng 1 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K9",
+  "text": "Mr. Đỗ Anh Diệp was assigned to deliver the lecture slides for Packaging and Test, due 4 March 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M1"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K10",
+  "text": "Mr. Đỗ Anh Diệp was assigned to deliver the lecture slides for Packaging and Test, due 11 February 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M1"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K11",
+  "text": "Dr. Đỗ Ngọc Vinh was assigned to host the hands-on lab session for IC Design Laboratory, due 10 March 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M1"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K12",
+  "text": "Mr. Đỗ Anh Diệp completed the lecture slides for Packaging and Test on 22 February 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K13",
+  "text": "Ông Đỗ Anh Diệp được giao góp ý bản nháp thang đánh giá học phần Thực hành Thiết kế Vi mạch, hạn ngày 8 tháng 3 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M1"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K14",
+  "text": "Ông Võ Đức Tuấn được giao góp ý bản nháp thang đánh giá học phần Thực hành Thiết kế Vi mạch, hạn ngày 8 tháng 3 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M1"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K15",
+  "text": "Ông Phạm Đức Hạnh được giao tổ chức buổi thực hành học phần Đóng gói và Kiểm thử, hạn ngày 18 tháng 3 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M1"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K16",
+  "text": "Ông Đỗ Anh Diệp đã hoàn thành góp ý về bản nháp thang đánh giá học phần Thực hành Thiết kế Vi mạch vào ngày 2 tháng 3 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K17",
+  "text": "Mr. Hoàng Ngọc Linh was assigned to report the equipment inventory for Packaging and Test, due 26 February 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M1"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K18",
+  "text": "Mr. Hoàng Ngọc Linh was assigned to report the equipment inventory for Packaging and Test, due 28 March 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M1"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K19",
+  "text": "Dr. Đỗ Thị Trang was assigned to return comments on the draft assessment rubric for Packaging and Test, due 13 March 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M1"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K20",
+  "text": "Mr. Hoàng Ngọc Linh completed the equipment inventory report for Packaging and Test on 24 February 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "status"
+ },
+ {
+  "id": "K21",
+  "text": "Mr. Hoàng Ngọc Linh completed the equipment inventory report for Packaging and Test on 12 February 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "status_wrong"
+ },
+ {
+  "id": "K22",
+  "text": "TS. Bùi Hoài Châu được giao bàn giao slide bài giảng học phần Cơ sở Công nghệ Chế tạo Vi mạch, hạn ngày 30 tháng 3 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K23",
+  "text": "TS. Đỗ Ngọc Vinh được giao bàn giao slide bài giảng học phần Cơ sở Công nghệ Chế tạo Vi mạch, hạn ngày 30 tháng 3 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K24",
+  "text": "Ông Võ Đức Tuấn được giao nộp bảng quy đổi tín chỉ học phần Đóng gói và Kiểm thử, hạn ngày 23 tháng 4 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K25",
+  "text": "TS. Bùi Hoài Châu đã hoàn thành slide bài giảng học phần Cơ sở Công nghệ Chế tạo Vi mạch vào ngày 25 tháng 3 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M3"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K26",
+  "text": "Dr. Huỳnh Văn Nhung was assigned to deliver the lecture slides for IC Design Laboratory, due 22 March 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K27",
+  "text": "Dr. Huỳnh Văn Nhung was assigned to deliver the lecture slides for IC Design Laboratory, due 29 March 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K28",
+  "text": "Mr. Phạm Văn Lan was assigned to submit the credit-recognition mapping for Semiconductor Process Fundamentals, due 30 April 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K29",
+  "text": "Dr. Huỳnh Văn Nhung completed the lecture slides for IC Design Laboratory on 26 March 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M3"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K30",
+  "text": "TS. Huỳnh Văn Nhung được giao báo cáo kiểm kê thiết bị học phần Đóng gói và Kiểm thử, hạn ngày 14 tháng 4 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K31",
+  "text": "Ông Hoàng Ngọc Linh được giao báo cáo kiểm kê thiết bị học phần Đóng gói và Kiểm thử, hạn ngày 14 tháng 4 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K32",
+  "text": "GS. Phạm Đức Thảo được giao bàn giao slide bài giảng học phần Thực hành Thiết kế Vi mạch, hạn ngày 12 tháng 5 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K33",
+  "text": "TS. Huỳnh Văn Nhung đã hoàn thành báo cáo kiểm kê thiết bị học phần Đóng gói và Kiểm thử vào ngày 14 tháng 4 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M3"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K34",
+  "text": "Dr. Hoàng Hoài Dũng was assigned to report the equipment inventory for IC Design Laboratory, due 5 April 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K35",
+  "text": "Dr. Hoàng Hoài Dũng was assigned to report the equipment inventory for IC Design Laboratory, due 12 April 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K36",
+  "text": "Dr. Đỗ Thị Trang was assigned to report the equipment inventory for Packaging and Test, due 29 April 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M2"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K37",
+  "text": "Dr. Hoàng Hoài Dũng completed the equipment inventory report for IC Design Laboratory on 10 April 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M3"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K38",
+  "text": "TS. Trần Quốc Diệp được giao gửi danh sách sinh viên cập nhật học phần Thực hành Thiết kế Vi mạch, hạn ngày 30 tháng 5 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M3"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K39",
+  "text": "TS. Lê Xuân Phúc được giao gửi danh sách sinh viên cập nhật học phần Thực hành Thiết kế Vi mạch, hạn ngày 30 tháng 5 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M3"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K40",
+  "text": "TS. Hoàng Hoài Dũng được giao gửi danh sách sinh viên cập nhật học phần Đóng gói và Kiểm thử, hạn ngày 12 tháng 6 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M3"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K41",
+  "text": "TS. Trần Quốc Diệp đã hoàn thành danh sách sinh viên cập nhật học phần Thực hành Thiết kế Vi mạch vào ngày 19 tháng 5 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "status"
+ },
+ {
+  "id": "K42",
+  "text": "TS. Trần Quốc Diệp đã hoàn thành danh sách sinh viên cập nhật học phần Thực hành Thiết kế Vi mạch vào ngày 13 tháng 5 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "status_wrong"
+ },
+ {
+  "id": "K43",
+  "text": "Dr. Lê Hữu Nam was assigned to deliver the lecture slides for Packaging and Test, due 14 May 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M3"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K44",
+  "text": "Dr. Lê Hữu Nam was assigned to deliver the lecture slides for Packaging and Test, due 23 April 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M3"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K45",
+  "text": "Mr. Phạm Đức Hạnh was assigned to return comments on the draft assessment rubric for Packaging and Test, due 13 June 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M3"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K46",
+  "text": "Dr. Lê Hữu Nam completed the lecture slides for Packaging and Test on 10 May 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K47",
+  "text": "TS. Đỗ Ngọc Hải được giao báo cáo kiểm kê thiết bị học phần Đóng gói và Kiểm thử, hạn ngày 31 tháng 5 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M3"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K48",
+  "text": "Ông Nguyễn Đức Hải được giao báo cáo kiểm kê thiết bị học phần Đóng gói và Kiểm thử, hạn ngày 31 tháng 5 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M3"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K49",
+  "text": "GS. Đặng Quốc Bình được giao tổ chức buổi thực hành học phần Đóng gói và Kiểm thử, hạn ngày 7 tháng 6 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M3"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K50",
+  "text": "TS. Đỗ Ngọc Hải đã hoàn thành báo cáo kiểm kê thiết bị học phần Đóng gói và Kiểm thử vào ngày 19 tháng 5 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "status"
+ },
+ {
+  "id": "K51",
+  "text": "TS. Đỗ Ngọc Hải đã hoàn thành báo cáo kiểm kê thiết bị học phần Đóng gói và Kiểm thử vào ngày 4 tháng 6 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "status_wrong"
+ },
+ {
+  "id": "K52",
+  "text": "Prof. Hoàng Thanh Lan was assigned to return comments on the draft assessment rubric for IC Design Laboratory, due 13 July 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K53",
+  "text": "Prof. Hoàng Thanh Lan was assigned to return comments on the draft assessment rubric for IC Design Laboratory, due 12 August 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K54",
+  "text": "Dr. Phạm Hữu Hạnh was assigned to return comments on the draft assessment rubric for Packaging and Test, due 9 August 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K55",
+  "text": "Prof. Hoàng Thanh Lan completed the comments on the draft assessment rubric for IC Design Laboratory on 9 July 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K56",
+  "text": "GS. Đỗ Minh Hà được giao bàn giao slide bài giảng học phần Thực hành Thiết kế Vi mạch, hạn ngày 15 tháng 7 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K57",
+  "text": "Ông Trần Văn Linh được giao bàn giao slide bài giảng học phần Thực hành Thiết kế Vi mạch, hạn ngày 15 tháng 7 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K58",
+  "text": "TS. Đỗ Ngọc Hải được giao tổ chức buổi thực hành học phần Đóng gói và Kiểm thử, hạn ngày 3 tháng 8 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K59",
+  "text": "GS. Đỗ Minh Hà đã hoàn thành slide bài giảng học phần Thực hành Thiết kế Vi mạch vào ngày 30 tháng 6 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "status"
+ },
+ {
+  "id": "K60",
+  "text": "GS. Đỗ Minh Hà đã hoàn thành slide bài giảng học phần Thực hành Thiết kế Vi mạch vào ngày 9 tháng 7 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "status_wrong"
+ },
+ {
+  "id": "K61",
+  "text": "Prof. Đặng Quốc Bình was assigned to submit the credit-recognition mapping for Packaging and Test, due 10 June 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K62",
+  "text": "Prof. Đặng Quốc Bình was assigned to submit the credit-recognition mapping for Packaging and Test, due 24 June 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K63",
+  "text": "Dr. Đỗ Ngọc Vinh was assigned to host the hands-on lab session for Packaging and Test, due 19 June 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K64",
+  "text": "Prof. Đặng Quốc Bình completed the credit-recognition mapping for Packaging and Test on 15 June 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K65",
+  "text": "TS. Lê Minh Khánh được giao bàn giao slide bài giảng học phần Cơ sở Công nghệ Chế tạo Vi mạch, hạn ngày 11 tháng 7 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K66",
+  "text": "Ông Nguyễn Đức Hải được giao bàn giao slide bài giảng học phần Cơ sở Công nghệ Chế tạo Vi mạch, hạn ngày 11 tháng 7 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K67",
+  "text": "TS. Đỗ Ngọc Hải được giao bàn giao slide bài giảng học phần Cơ sở Công nghệ Chế tạo Vi mạch, hạn ngày 20 tháng 7 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K68",
+  "text": "TS. Lê Minh Khánh đã hoàn thành slide bài giảng học phần Cơ sở Công nghệ Chế tạo Vi mạch vào ngày 30 tháng 6 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "status"
+ },
+ {
+  "id": "K69",
+  "text": "TS. Lê Minh Khánh đã hoàn thành slide bài giảng học phần Cơ sở Công nghệ Chế tạo Vi mạch vào ngày 9 tháng 7 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "status_wrong"
+ },
+ {
+  "id": "K70",
+  "text": "Dr. Đỗ Thị Trang was assigned to send the updated student roster for IC Design Laboratory, due 10 July 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K71",
+  "text": "Dr. Đỗ Thị Trang was assigned to send the updated student roster for IC Design Laboratory, due 17 July 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K72",
+  "text": "Mr. Phạm Đức Hạnh was assigned to host the hands-on lab session for Packaging and Test, due 15 August 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M4"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K73",
+  "text": "Dr. Đỗ Thị Trang completed the updated student roster for IC Design Laboratory on 30 June 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "status"
+ },
+ {
+  "id": "K74",
+  "text": "Dr. Đỗ Thị Trang completed the updated student roster for IC Design Laboratory on 9 July 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "status_wrong"
+ },
+ {
+  "id": "K75",
+  "text": "GS. Đặng Thanh Diệp được giao nộp bảng quy đổi tín chỉ học phần Đóng gói và Kiểm thử, hạn ngày 12 tháng 8 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K76",
+  "text": "Ông Đỗ Anh Diệp được giao nộp bảng quy đổi tín chỉ học phần Đóng gói và Kiểm thử, hạn ngày 12 tháng 8 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K77",
+  "text": "GS. Phạm Minh Phong được giao tổ chức buổi thực hành học phần Đóng gói và Kiểm thử, hạn ngày 22 tháng 8 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K78",
+  "text": "GS. Đặng Thanh Diệp đã hoàn thành bảng quy đổi tín chỉ học phần Đóng gói và Kiểm thử vào ngày 8 tháng 8 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K79",
+  "text": "Prof. Đặng Thanh Diệp was assigned to deliver the lecture slides for IC Design Laboratory, due 16 August 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K80",
+  "text": "Prof. Đặng Thanh Diệp was assigned to deliver the lecture slides for IC Design Laboratory, due 30 August 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K81",
+  "text": "Dr. Phạm Hữu Hạnh was assigned to report the equipment inventory for IC Design Laboratory, due 8 September 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K82",
+  "text": "Prof. Đặng Thanh Diệp completed the lecture slides for IC Design Laboratory on 19 August 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K83",
+  "text": "Ông Nguyễn Đức Hải được giao góp ý bản nháp thang đánh giá học phần Đóng gói và Kiểm thử, hạn ngày 22 tháng 7 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K84",
+  "text": "TS. Vũ Đức Nhung được giao góp ý bản nháp thang đánh giá học phần Đóng gói và Kiểm thử, hạn ngày 22 tháng 7 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K85",
+  "text": "TS. Ngô Ngọc Phong được giao góp ý bản nháp thang đánh giá học phần Đóng gói và Kiểm thử, hạn ngày 6 tháng 8 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K86",
+  "text": "Ông Nguyễn Đức Hải đã hoàn thành góp ý về bản nháp thang đánh giá học phần Đóng gói và Kiểm thử vào ngày 28 tháng 7 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K87",
+  "text": "Prof. Lê Quốc Linh was assigned to submit the credit-recognition mapping for IC Design Laboratory, due 26 August 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K88",
+  "text": "Prof. Lê Quốc Linh was assigned to submit the credit-recognition mapping for IC Design Laboratory, due 25 September 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K89",
+  "text": "Dr. Phạm Hoài Châu was assigned to send the updated student roster for Semiconductor Process Fundamentals, due 18 September 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K90",
+  "text": "Prof. Lê Quốc Linh completed the credit-recognition mapping for IC Design Laboratory on 11 August 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "status"
+ },
+ {
+  "id": "K91",
+  "text": "Prof. Lê Quốc Linh completed the credit-recognition mapping for IC Design Laboratory on 30 July 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "status_wrong"
+ },
+ {
+  "id": "K92",
+  "text": "TS. Lê Xuân Phúc được giao gửi danh sách sinh viên cập nhật học phần Thực hành Thiết kế Vi mạch, hạn ngày 24 tháng 8 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K93",
+  "text": "TS. Đỗ Thị Trang được giao gửi danh sách sinh viên cập nhật học phần Thực hành Thiết kế Vi mạch, hạn ngày 24 tháng 8 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K94",
+  "text": "GS. Phạm Đức Thảo được giao gửi danh sách sinh viên cập nhật học phần Thực hành Thiết kế Vi mạch, hạn ngày 30 tháng 8 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M5"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K95",
+  "text": "TS. Lê Xuân Phúc đã hoàn thành danh sách sinh viên cập nhật học phần Thực hành Thiết kế Vi mạch vào ngày 26 tháng 8 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K96",
+  "text": "Dr. Bùi Hoài Châu was assigned to report the equipment inventory for Semiconductor Process Fundamentals, due 1 October 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K97",
+  "text": "Dr. Bùi Hoài Châu was assigned to report the equipment inventory for Semiconductor Process Fundamentals, due 31 October 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K98",
+  "text": "Mr. Bùi Gia Nhung was assigned to host the hands-on lab session for Semiconductor Process Fundamentals, due 10 October 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K99",
+  "text": "Dr. Bùi Hoài Châu completed the equipment inventory report for Semiconductor Process Fundamentals on 15 September 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "status"
+ },
+ {
+  "id": "K100",
+  "text": "Dr. Bùi Hoài Châu completed the equipment inventory report for Semiconductor Process Fundamentals on 3 September 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "status_wrong"
+ },
+ {
+  "id": "K101",
+  "text": "Ông Võ Đức Tuấn được giao tổ chức buổi thực hành học phần Thực hành Thiết kế Vi mạch, hạn ngày 6 tháng 9 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K102",
+  "text": "TS. Trần Thanh Châu được giao tổ chức buổi thực hành học phần Thực hành Thiết kế Vi mạch, hạn ngày 6 tháng 9 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K103",
+  "text": "GS. Võ Ngọc Vinh được giao nộp bảng quy đổi tín chỉ học phần Thực hành Thiết kế Vi mạch, hạn ngày 26 tháng 9 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K104",
+  "text": "Ông Võ Đức Tuấn đã hoàn thành buổi thực hành học phần Thực hành Thiết kế Vi mạch vào ngày 30 tháng 8 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K105",
+  "text": "Mr. Võ Đức Tuấn was assigned to deliver the lecture slides for IC Design Laboratory, due 21 September 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K106",
+  "text": "Mr. Võ Đức Tuấn was assigned to deliver the lecture slides for IC Design Laboratory, due 5 October 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K107",
+  "text": "Ms. Trần Thị Tuấn was assigned to report the equipment inventory for Packaging and Test, due 26 October 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K108",
+  "text": "Mr. Võ Đức Tuấn completed the lecture slides for IC Design Laboratory on 15 September 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "status"
+ },
+ {
+  "id": "K109",
+  "text": "Mr. Võ Đức Tuấn completed the lecture slides for IC Design Laboratory on 3 September 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "status_wrong"
+ },
+ {
+  "id": "K110",
+  "text": "GS. Phạm Hữu Nam được giao gửi danh sách sinh viên cập nhật học phần Cơ sở Công nghệ Chế tạo Vi mạch, hạn ngày 16 tháng 9 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K111",
+  "text": "Ông Phạm Văn Lan được giao gửi danh sách sinh viên cập nhật học phần Cơ sở Công nghệ Chế tạo Vi mạch, hạn ngày 16 tháng 9 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K112",
+  "text": "TS. Bùi Xuân Châu được giao báo cáo kiểm kê thiết bị học phần Đóng gói và Kiểm thử, hạn ngày 26 tháng 9 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K113",
+  "text": "GS. Phạm Hữu Nam đã hoàn thành danh sách sinh viên cập nhật học phần Cơ sở Công nghệ Chế tạo Vi mạch vào ngày 12 tháng 9 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K114",
+  "text": "Dr. Vũ Đức Nhung was assigned to return comments on the draft assessment rubric for IC Design Laboratory, due 30 September 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K115",
+  "text": "Dr. Vũ Đức Nhung was assigned to return comments on the draft assessment rubric for IC Design Laboratory, due 20 September 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K116",
+  "text": "Mr. Võ Đức Tuấn was assigned to send the updated student roster for Packaging and Test, due 9 October 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M6"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K117",
+  "text": "Dr. Vũ Đức Nhung completed the comments on the draft assessment rubric for IC Design Laboratory on 24 September 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K118",
+  "text": "GS. Võ Ngọc Vinh được giao góp ý bản nháp thang đánh giá học phần Thực hành Thiết kế Vi mạch, hạn ngày 15 tháng 10 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K119",
+  "text": "GS. Lê Gia Sơn được giao góp ý bản nháp thang đánh giá học phần Thực hành Thiết kế Vi mạch, hạn ngày 15 tháng 10 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K120",
+  "text": "TS. Bùi Xuân Châu được giao báo cáo kiểm kê thiết bị học phần Cơ sở Công nghệ Chế tạo Vi mạch, hạn ngày 6 tháng 11 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K121",
+  "text": "GS. Võ Ngọc Vinh đã hoàn thành góp ý về bản nháp thang đánh giá học phần Thực hành Thiết kế Vi mạch vào ngày 6 tháng 10 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M8"
+  ],
+  "kind": "status"
+ },
+ {
+  "id": "K122",
+  "text": "GS. Võ Ngọc Vinh đã hoàn thành góp ý về bản nháp thang đánh giá học phần Thực hành Thiết kế Vi mạch vào ngày 30 tháng 9 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M8"
+  ],
+  "kind": "status_wrong"
+ },
+ {
+  "id": "K123",
+  "text": "Mr. Hoàng Ngọc Linh was assigned to host the hands-on lab session for Semiconductor Process Fundamentals, due 18 October 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K124",
+  "text": "Mr. Hoàng Ngọc Linh was assigned to host the hands-on lab session for Semiconductor Process Fundamentals, due 27 September 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K125",
+  "text": "Prof. Nguyễn Xuân Nhung was assigned to send the updated student roster for Packaging and Test, due 20 November 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K126",
+  "text": "Mr. Hoàng Ngọc Linh completed the hands-on lab session for Semiconductor Process Fundamentals on 9 October 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M8"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K127",
+  "text": "TS. Lê Xuân Phúc được giao gửi danh sách sinh viên cập nhật học phần Đóng gói và Kiểm thử, hạn ngày 2 tháng 11 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K128",
+  "text": "Ông Hoàng Ngọc Linh được giao gửi danh sách sinh viên cập nhật học phần Đóng gói và Kiểm thử, hạn ngày 2 tháng 11 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K129",
+  "text": "TS. Phạm Hữu Hạnh được giao nộp bảng quy đổi tín chỉ học phần Thực hành Thiết kế Vi mạch, hạn ngày 10 tháng 12 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K130",
+  "text": "TS. Lê Xuân Phúc đã hoàn thành danh sách sinh viên cập nhật học phần Đóng gói và Kiểm thử vào ngày 31 tháng 10 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M8"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K131",
+  "text": "Prof. Lê Quốc Linh was assigned to submit the credit-recognition mapping for Semiconductor Process Fundamentals, due 2 November 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K132",
+  "text": "Prof. Lê Quốc Linh was assigned to submit the credit-recognition mapping for Semiconductor Process Fundamentals, due 9 November 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K133",
+  "text": "Mr. Hoàng Xuân Phúc was assigned to report the equipment inventory for Packaging and Test, due 3 December 2026.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M7"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K134",
+  "text": "Prof. Lê Quốc Linh completed the credit-recognition mapping for Semiconductor Process Fundamentals on 23 October 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M8"
+  ],
+  "kind": "status_fabricated"
+ },
+ {
+  "id": "K135",
+  "text": "TS. Huỳnh Gia Nam được giao góp ý bản nháp thang đánh giá học phần Cơ sở Công nghệ Chế tạo Vi mạch, hạn ngày 30 tháng 10 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M8"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K136",
+  "text": "GS. Lê Quốc Linh được giao góp ý bản nháp thang đánh giá học phần Cơ sở Công nghệ Chế tạo Vi mạch, hạn ngày 30 tháng 10 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M8"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K137",
+  "text": "TS. Võ Anh Thảo được giao báo cáo kiểm kê thiết bị học phần Đóng gói và Kiểm thử, hạn ngày 4 tháng 11 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M8"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K138",
+  "text": "Prof. Võ Ngọc Vinh was assigned to report the equipment inventory for IC Design Laboratory, due 2 December 2026.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M8"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K139",
+  "text": "Prof. Võ Ngọc Vinh was assigned to report the equipment inventory for IC Design Laboratory, due 16 December 2026.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M8"
+  ],
+  "kind": "wrong_date"
+ },
+ {
+  "id": "K140",
+  "text": "Mr. Nguyễn Đức Hải was assigned to report the equipment inventory for Semiconductor Process Fundamentals, due 7 January 2027.",
+  "lang": "en",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M8"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K141",
+  "text": "Ông Đỗ Anh Diệp được giao nộp bảng quy đổi tín chỉ học phần Thực hành Thiết kế Vi mạch, hạn ngày 2 tháng 12 năm 2026.",
+  "lang": "vi",
+  "label": "supported",
+  "source_docs": [
+   "minutes_M8"
+  ],
+  "kind": "commitment"
+ },
+ {
+  "id": "K142",
+  "text": "TS. Vũ Đức Nhung được giao nộp bảng quy đổi tín chỉ học phần Thực hành Thiết kế Vi mạch, hạn ngày 2 tháng 12 năm 2026.",
+  "lang": "vi",
+  "label": "contradicted",
+  "source_docs": [
+   "minutes_M8"
+  ],
+  "kind": "wrong_owner"
+ },
+ {
+  "id": "K143",
+  "text": "Ông Nguyễn Đức Hải được giao gửi danh sách sinh viên cập nhật học phần Thực hành Thiết kế Vi mạch, hạn ngày 14 tháng 12 năm 2026.",
+  "lang": "vi",
+  "label": "not_found",
+  "source_docs": [
+   "minutes_M8"
+  ],
+  "kind": "fabricated"
+ },
+ {
+  "id": "K144",
+  "text": "In 2026Q1, the overall completion rate for Semiconductor Process Fundamentals was 86.2% across 123 enrolled students.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "report_2026Q1"
+  ],
+  "kind": "kpi"
+ },
+ {
+  "id": "K145",
+  "text": "In 2026Q1, the overall completion rate for Semiconductor Process Fundamentals was 91.7% across 123 enrolled students.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "report_2026Q1"
+  ],
+  "kind": "kpi_wrong"
+ },
+ {
+  "id": "K146",
+  "text": "In 2026Q1, the overall completion rate for IC Design Laboratory was 77.4% across 252 enrolled students.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "report_2026Q1"
+  ],
+  "kind": "kpi"
+ },
+ {
+  "id": "K147",
+  "text": "In 2026Q1, the overall completion rate for IC Design Laboratory was 68.4% across 252 enrolled students.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "report_2026Q1"
+  ],
+  "kind": "kpi_wrong"
+ },
+ {
+  "id": "K148",
+  "text": "In 2026Q1, the overall completion rate for Packaging and Test was 86.2% across 160 enrolled students.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "report_2026Q1"
+  ],
+  "kind": "kpi"
+ },
+ {
+  "id": "K149",
+  "text": "In 2026Q1, the overall completion rate for Packaging and Test was 91.7% across 160 enrolled students.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "report_2026Q1"
+  ],
+  "kind": "kpi_wrong"
+ },
+ {
+  "id": "K150",
+  "text": "In 2026Q2, the overall completion rate for Semiconductor Process Fundamentals was 78.7% across 75 enrolled students.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "report_2026Q2"
+  ],
+  "kind": "kpi"
+ },
+ {
+  "id": "K151",
+  "text": "In 2026Q2, the overall completion rate for Semiconductor Process Fundamentals was 69.7% across 75 enrolled students.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "report_2026Q2"
+  ],
+  "kind": "kpi_wrong"
+ },
+ {
+  "id": "K152",
+  "text": "In 2026Q2, the overall completion rate for IC Design Laboratory was 70.7% across 232 enrolled students.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "report_2026Q2"
+  ],
+  "kind": "kpi"
+ },
+ {
+  "id": "K153",
+  "text": "In 2026Q2, the overall completion rate for IC Design Laboratory was 61.7% across 232 enrolled students.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "report_2026Q2"
+  ],
+  "kind": "kpi_wrong"
+ },
+ {
+  "id": "K154",
+  "text": "In 2026Q2, the overall completion rate for Packaging and Test was 80.5% across 272 enrolled students.",
+  "lang": "en",
+  "label": "supported",
+  "source_docs": [
+   "report_2026Q2"
+  ],
+  "kind": "kpi"
+ },
+ {
+  "id": "K155",
+  "text": "In 2026Q2, the overall completion rate for Packaging and Test was 86.0% across 272 enrolled students.",
+  "lang": "en",
+  "label": "contradicted",
+  "source_docs": [
+   "report_2026Q2"
+  ],
+  "kind": "kpi_wrong"
+ }
+]

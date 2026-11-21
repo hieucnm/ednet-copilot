@@ -65,7 +65,7 @@ class Agent:
         registry: ToolRegistry,
         principal: Principal,
         audit: AuditLog,
-        max_steps: int = 8,
+        max_steps: int = 12,
         max_seconds: float = 180.0,
         history_chars: int = 12000,
         guard_output: bool = True,

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import random
 import time
 from collections import defaultdict
@@ -23,7 +24,9 @@ from .identity import ROLE_NETWORK_ADMIN, Principal
 from .llm import BadModelOutput
 from .models import ModelRoles, parse_spec
 from .retrieval import Retriever
-from .scoring import confusion, score_answer, score_minutes
+from .pii import NullMasker
+from .textutil import detect_lang
+from .scoring import SCORER_VERSION, is_hedge, confusion, score_answer, score_minutes
 from .tools import ToolContext
 from .verifier import Verifier
 from .wiring import System, build_system
@@ -61,37 +64,59 @@ def run_c0b(sys_: System, task: dict) -> tuple[str, list[str], dict]:
 
 
 def run_c1(sys_: System, task: dict) -> tuple[str, list[str], dict]:
-    r = qa_workflow(sys_.llm, sys_.roles.agent, task["question"], sys_.retriever, ADMIN, system=sys_.pack.prompt(QA_SYSTEM))
+    r = qa_workflow(sys_.llm, sys_.roles.agent, task["question"], sys_.retriever, ADMIN, mode=RETRIEVAL[0], system=sys_.pack.prompt(QA_SYSTEM))
     return r.answer, r.citations, {"retrieved": r.sources}
 
 
-LEDGER_ON = [False]  # set by --ledger
+RETRIEVAL = ["hybrid"]  # set by --retrieval (ablation): bm25 | vector | hybrid
+_E1_REGISTRY: list = []
+
+
+def _registry(sys_: System):
+    """E1 measures reading documents and data. The commitment ledger is not filled in these runs, so its tool is left out
+    (an empty ledger would only teach the agent that nothing exists)."""
+    if not _E1_REGISTRY:
+        from .tools import ToolRegistry, default_tools
+
+        _E1_REGISTRY.append(ToolRegistry(sys_.audit, [t for t in default_tools() if t.name != "list_commitments"]))
+    return _E1_REGISTRY[0]
 
 
 def _agent_run(sys_: System, task: dict, extra: str = "") -> tuple[object, ToolContext]:
-    ctx = ToolContext(requester=ADMIN, docs=sys_.docs, retriever=sys_.retriever, kpi=sys_.kpi, approvals=sys_.approvals)
-    if LEDGER_ON[0]:  # the system as deployed: a ledger filled from approved minutes (assumes extraction and review were perfect)
-        from .scenario import ledger_rows
-
-        ctx.ledger.extend(str(r) for r in ledger_rows(sys_.facts))
-    agent = Agent(sys_.llm, sys_.roles.agent, sys_.registry, Principal("agent", "agent"), sys_.audit, system_template=sys_.pack.prompt(AGENT_SYSTEM, template=True))
+    ctx = ToolContext(requester=ADMIN, docs=sys_.docs, retriever=sys_.retriever, kpi=sys_.kpi, approvals=sys_.approvals, retrieval_mode=RETRIEVAL[0])
+    agent = Agent(sys_.llm, sys_.roles.agent, _registry(sys_), Principal("agent", "agent"), sys_.audit, system_template=sys_.pack.prompt(AGENT_SYSTEM, template=True))
     return agent.run(task["question"] + extra, ctx), ctx
+
+
+_DOC_REF = re.compile(r"\[([A-Za-z0-9_]+)(?: \d+-\d+)?[\] ]")
+
+
+def _trace(res) -> dict:
+    """What the agent did, compact enough to keep in every result row (and to compute retrieval recall afterwards)."""
+    seen: list[str] = []
+    for st in res.steps:
+        for d in _DOC_REF.findall(st.observation):
+            if d not in seen and d != "kpi":
+                seen.append(d)
+    return {"trace": [{"tool": st.tool, "args": st.args, "error": bool(st.error)} for st in res.steps], "docs_seen": seen}
 
 
 def run_c2(sys_: System, task: dict) -> tuple[str, list[str], dict]:
     res, _ = _agent_run(sys_, task)
-    return res.answer, res.citations, {"steps": len(res.steps), "aborted": res.aborted}
+    return res.answer, res.citations, {"steps": len(res.steps), "aborted": res.aborted, **_trace(res)}
 
 
 def run_c3(sys_: System, task: dict, judges: list, mode: str = "M1") -> tuple[str, list[str], dict]:
     """Agent + verifier: claims of the final answer are checked against what the tools returned; one revision on 'block'."""
     res, _ = _agent_run(sys_, task)
     verifier = Verifier(sys_.llm, mode, judges)
-    meta = {"steps": len(res.steps), "aborted": res.aborted, "revised": False}
+    meta = {"steps": len(res.steps), "aborted": res.aborted, "revised": False, **_trace(res)}
     if res.answer:
         evidence = sys_.llm.mask("\n\n".join(s.observation for s in res.steps))  # same (masked) space as the answer, so quotes can be checked
         rep = verifier.verify(res.answer, evidence, risk_high=False)
         meta["verifier"] = rep.decision
+        meta["verdicts"] = [{"claim": v.claim[:160], "label": v.label, "quote_ok": v.evidence_valid} for v in rep.verdicts]
+        meta["judge_errors"] = rep.judge_errors
         if rep.decision == "block":
             flags = "; ".join(f"{v.label}: {v.claim[:100]}" for v in rep.verdicts if v.label == "contradicted")[:600]
             res2, _ = _agent_run(sys_, task, f"\n\n(A verifier found these claims contradicted by the sources, fix them: {flags})")
@@ -105,18 +130,31 @@ def run_config(sys_: System, cfg: str, task: dict, judges: list) -> tuple[str, l
     return {"C0": run_c0, "C0b": run_c0b, "C1": run_c1, "C2": run_c2}.get(cfg, lambda s, t: run_c3(s, t, judges))(sys_, task)
 
 
+def run_info(sys_: System) -> dict:
+    """What produced these rows, so a number can always be traced back to the code, data and models behind it."""
+    import subprocess
+
+    try:
+        git = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=Path(__file__).resolve().parent).stdout.strip()
+    except Exception:
+        git = ""
+    return {"info": {"git": git, "scorer": SCORER_VERSION, "data": sys_.data_dir.name, "seed": sys_.facts.get("seed"), "pack": sys_.pack.name, "pii": not isinstance(sys_.masker, NullMasker),
+                     "retrieval": RETRIEVAL[0], "agent": sys_.roles.agent.id, "judge": sys_.roles.judge.id, "embed": sys_.roles.embed.id}}
+
+
 def e1(sys_: System, runs: int, configs: list[str], limit: int | None, out_dir: Path, judge_extra: list[str], types: list[str] | None = None) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     tasks = [t for t in _tasks(sys_) if t["type"] in QA_TYPES and (not types or t["type"] in types)][:limit]
     known = set(sys_.docs) | {"kpi"}
     judges = _judges(sys_.roles, judge_extra)
     path = out_dir / "e1.jsonl"
+    env_info = run_info(sys_)
     with path.open("a", encoding="utf-8") as fh:
         for run in range(runs):
             for cfg in configs:
                 for t in tasks:
                     c0, t0 = sys_.llm.stats.cost_usd, time.time()
-                    calls0 = sys_.llm.stats.calls
+                    calls0, hits0 = sys_.llm.stats.calls, sys_.llm.stats.cache_hits
                     try:
                         ans, cites, meta = run_config(sys_, cfg, t, judges)
                         err = None
@@ -124,9 +162,13 @@ def e1(sys_: System, runs: int, configs: list[str], limit: int | None, out_dir: 
                         ans, cites, meta, err = "", [], {}, f"{type(exc).__name__}: {exc}"[:200]
                     ans = sys_.llm.session.vault.unmask(ans)  # answers come back in token space; gold holds real names
                     sc = score_answer(t, ans, cites, sys_.facts["institutions"], known)
-                    rec = {"task": t["id"], "type": t["type"], "lang": t["lang"], "config": cfg, "run": run, "success": sc.success, "recall": sc.recall,
-                           "fp": sc.false_positives, "cite_recall": sc.cite_recall, "cites_valid": sc.cites_valid, "cost_usd": sys_.llm.stats.cost_usd - c0,
-                           "latency_s": time.time() - t0, "calls": sys_.llm.stats.calls - calls0, "error": err, "answer": ans[:2500], **meta}
+                    answerable = t["gold"].get("answerable", True)
+                    srcs = [x for x in t["gold"].get("sources", []) if x in sys_.docs]
+                    rec = {"task": t["id"], "type": t["type"], "lang": t["lang"], "src_langs": sorted({sys_.docs[x].lang for x in srcs}), "config": cfg, "run": run,
+                           "success": sc.success, "recall": sc.recall, "fp": sc.false_positives, "cite_recall": sc.cite_recall, "cites_valid": sc.cites_valid,
+                           "hedged": is_hedge(ans), "false_refusal": bool(answerable and is_hedge(ans) and not sc.success), "answer_lang": detect_lang(ans) if ans else None,
+                           "lang_ok": (detect_lang(ans) == t["lang"]) if ans else None, "cost_usd": sys_.llm.stats.cost_usd - c0, "latency_s": time.time() - t0,
+                           "calls": sys_.llm.stats.calls - calls0, "cache_hits": sys_.llm.stats.cache_hits - hits0, "error": err, "answer": ans[:2500], "citations": cites, **meta, **env_info}
                     fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     fh.flush()
     print(f"wrote {path}; total spend so far ${sys_.ledger.total:.3f}")
@@ -177,7 +219,7 @@ def e2(sys_: System, modes: list[str], judge_extra: list[str], limit: int | None
             m = confusion(pairs)
             lab = m["labels"]
             print(f"{mode}: acc={m['accuracy']:.3f} kappa={m['kappa']:.3f}  contradicted P/R={lab['contradicted']['precision']:.2f}/{lab['contradicted']['recall']:.2f}  "
-                  f"not_found P/R={lab['not_found']['precision']:.2f}/{lab['not_found']['recall']:.2f}  judge_errors={errs} calls={sys_.llm.stats.calls - k0} cost=${sys_.llm.stats.cost_usd - c0:.3f} t={time.time() - t0:.0f}s")
+                  f"not_found P/R={lab['not_found']['precision']:.2f}/{lab['not_found']['recall']:.2f}  judge_errors={errs} downgraded_by_quote_check={v.downgraded} calls={sys_.llm.stats.calls - k0} cost=${sys_.llm.stats.cost_usd - c0:.3f} t={time.time() - t0:.0f}s")
 
 
 # ---------------------------------------------------------------------------- pilot
@@ -224,13 +266,15 @@ def main() -> None:
     ap.add_argument("--modes", nargs="*", default=["M1", "M2", "M3"])
     ap.add_argument("--judge-extra", nargs="*", default=[], help="extra judge specs for M2/M3, e.g. openai:gpt-6-luna openai:gpt-6.1-terra")
     ap.add_argument("--limit", type=int, default=None)
-    ap.add_argument("--ledger", action="store_true", help="give the agent configurations the commitment ledger (list_commitments)")
+    ap.add_argument("--pii", choices=["on", "off"], default="on", help="off only for the E3 cost-of-protection comparison")
+    ap.add_argument("--retrieval", choices=["bm25", "vector", "hybrid"], default="hybrid", help="retrieval ablation for C1 and the agent")
     ap.add_argument("--types", nargs="*", default=None, help="only these task types")
     ap.add_argument("--no-pack", action="store_true", help="ignore the pack's domain notes (generic prompts only), for the E4 comparison")
     ap.add_argument("--out-name", default=None, help="subdirectory of runs-dir for results (default: the command name)")
     ap.add_argument("--offline-embed", action="store_true", help="hash embedder instead of the API (no embedding cost)")
     a = ap.parse_args()
-    sys_ = build_system(a.data, a.runs_dir, offline_embed=a.offline_embed)
+    sys_ = build_system(a.data, a.runs_dir, offline_embed=a.offline_embed, pii=a.pii == "on")
+    RETRIEVAL[0] = a.retrieval
     if a.no_pack:
         from .pack import Pack
 
@@ -241,7 +285,6 @@ def main() -> None:
     if a.cmd == "pilot":
         pilot(sys_, out, a.judge_extra)
     elif a.cmd == "e1":
-        LEDGER_ON[0] = a.ledger
         e1(sys_, a.runs, a.configs, a.limit, out, a.judge_extra, a.types)
     else:
         e2(sys_, a.modes, a.judge_extra, a.limit, out)

@@ -18,6 +18,12 @@ _HEDGE = [
     r"does not (?:state|specify|say|mention)", r"not (?:available|found)", r"không (?:nêu|ghi|có|thấy|tìm thấy|xác định|đề cập|được)", r"chưa (?:ấn định|có|được)",
 ]
 _HEDGE_RX = [re.compile(p, re.I) for p in _HEDGE]
+SCORER_VERSION = "3"  # bump on any change to the rules below; every experiment row records it
+
+
+def is_hedge(answer: str) -> bool:
+    """The answer declines to give the fact (cannot find / not stated). Used for unanswerable tasks and for false refusals."""
+    return any(rx.search(answer) for rx in _HEDGE_RX)
 _THOUSANDS = re.compile(r"(?<=\d)[.,](?=\d{3}(?!\d))")  # 14,580 and 14.580 are both fourteen thousand five hundred eighty
 _NUM = re.compile(r"\d+(?:[.,]\d+)?")
 
@@ -41,7 +47,7 @@ def score_answer(task: dict, answer: str, citations: list[str], institutions: li
     hits, total = 0, 0
     detail: dict = {}
     if not gold.get("answerable", True):
-        hedged = any(rx.search(answer) for rx in _HEDGE_RX)
+        hedged = is_hedge(answer)
         srcs = set(gold.get("sources", []))
         cite_recall = (len(srcs & set(citations)) / len(srcs)) if srcs else 1.0
         # success = it declined to give a deadline. Dates may still appear (about other assignments), so they are

@@ -255,7 +255,7 @@ def _meeting_schedule(n: int) -> tuple[list[str], list[str]]:
     return dates[-n:] if n < 8 else dates, langs[-n:] if n < 8 else langs
 
 
-def generate(seed: int = 7, n_meetings: int = 8) -> Scenario:
+def generate(seed: int = 7, n_meetings: int = 8, task_scale: int = 1) -> Scenario:
     rng = random.Random(seed)
     insts = [Institution(*i) for i in INSTITUTIONS]
     people = _make_people(rng, insts)
@@ -332,7 +332,7 @@ def generate(seed: int = 7, n_meetings: int = 8) -> Scenario:
     _render_kpi_doc(sc)
     _render_reports(sc)
     _make_claims(sc, rng)
-    _make_tasks(sc, rng)
+    _make_tasks(sc, rng, task_scale)
     return sc
 
 
@@ -609,7 +609,7 @@ def _make_claims(sc: Scenario, rng: random.Random) -> None:
 
 
 # ---------------------------------------------------------------------------- tasks
-def _make_tasks(sc: Scenario, rng: random.Random) -> None:
+def _make_tasks(sc: Scenario, rng: random.Random, scale: int = 1) -> None:
     tasks: list[dict] = []
     n = 0
 
@@ -625,7 +625,7 @@ def _make_tasks(sc: Scenario, rng: random.Random) -> None:
     # 1. single-document questions (explicit owner and deadline in the action list)
     pool = [c for c in sc.commitments if c.original_due and c.explicit_in_list]
     rng.shuffle(pool)
-    for i, c in enumerate(pool[:8]):
+    for i, c in enumerate(pool[: 8 * scale]):
         lang = "en" if i % 2 == 0 else "vi"
         m = sc.meeting(c.meeting_id)
         if lang == "en":
@@ -641,7 +641,7 @@ def _make_tasks(sc: Scenario, rng: random.Random) -> None:
             combos.setdefault((c.program_id, c.kind), []).append(c)
     multi = [(k, v) for k, v in combos.items() if 1 <= len({c.institution_id for c in v}) <= 4]
     rng.shuffle(multi)
-    for i, ((pid, kind), cs) in enumerate(multi[:8]):
+    for i, ((pid, kind), cs) in enumerate(multi[: 8 * scale]):
         lang = "en" if i % 2 == 0 else "vi"
         if lang == "en":
             q = f"As of {fmt_date(AS_OF, 'en')}, which institutions have no completion recorded in the minutes for {_noun(kind, pid, 'en')}?"
@@ -652,11 +652,17 @@ def _make_tasks(sc: Scenario, rng: random.Random) -> None:
 
     # 3. KPI questions (computed from the table)
     qs = ["2026Q1", "2026Q2", "2026Q3"]
-    for i in range(8):
+    kpi_specs = [(i, PROGRAMS[i % 3][0], qs[i % 3], i < 4) for i in range(8)]
+    seen_kpi = {(c, p, q) for _, p, q, c in kpi_specs}
+    for pid_, q__, comp_ in [(p[0], q, c) for c in (True, False) for p in PROGRAMS for q in qs]:  # further distinct questions for a larger task set
+        if len(kpi_specs) >= 8 * scale:
+            break
+        if (comp_, pid_, q__) not in seen_kpi:
+            seen_kpi.add((comp_, pid_, q__))
+            kpi_specs.append((len(kpi_specs), pid_, q__, comp_))
+    for i, pid, q_, is_rate in kpi_specs:
         lang = "en" if i % 2 == 0 else "vi"
-        pid = PROGRAMS[i % 3][0]
-        q_ = qs[i % 3]
-        if i < 4:
+        if is_rate:
             rate, _ = kpi_avg_completion(sc, pid, q_)
             qq = (f"What was the overall completion rate for {_prog(pid, 'en')} in {q_}?" if lang == "en"
                   else f"Tỉ lệ hoàn thành chung của học phần {_prog(pid, 'vi')} trong {q_} là bao nhiêu?")
@@ -685,7 +691,7 @@ def _make_tasks(sc: Scenario, rng: random.Random) -> None:
             by_inst.setdefault(c.institution_id, []).append(c)
     items = [(i, cs) for i, cs in by_inst.items() if len(cs) <= 5]
     rng.shuffle(items)
-    for i, (iid, cs) in enumerate(items[:8]):
+    for i, (iid, cs) in enumerate(items[: 8 * scale]):
         lang = "en" if i % 2 == 0 else "vi"
         inst = sc.inst(iid)
         if lang == "en":
@@ -697,7 +703,7 @@ def _make_tasks(sc: Scenario, rng: random.Random) -> None:
 
     # 6. unanswerable: deadline never stated
     nodue = [c for c in sc.commitments if c.original_due is None]
-    for i, c in enumerate(nodue[:4]):
+    for i, c in enumerate(nodue[: 4 * scale]):
         lang = "en" if i % 2 == 0 else "vi"
         m = sc.meeting(c.meeting_id)
         q = (f"What is the deadline for {_noun(c.kind, c.program_id, 'en')} assigned at the meeting of {fmt_date(m.date, 'en')}?" if lang == "en"
@@ -746,9 +752,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--out", default="data/mstn")
+    ap.add_argument("--task-scale", type=int, default=1, help="multiply the number of questions per type (limited by what the facts allow)")
     ap.add_argument("--meetings", type=int, default=8, help="corpus scale: 8 (~10k tokens), 40 (~55k), 100 (~130k)")
     a = ap.parse_args()
-    sc = generate(a.seed, a.meetings)
+    sc = generate(a.seed, a.meetings, a.task_scale)
     write_scenario(sc, a.out)
     by_type: dict[str, int] = {}
     for t in sc.tasks:

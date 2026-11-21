@@ -108,6 +108,7 @@ class Verifier:
         self.extractor = extractor or (judges[0] if judges else None)
         self.batch_size = batch_size
         self._rng = random.Random(seed)
+        self.downgraded = 0  # verdicts the model gave without a quote that exists in the sources (turned into not_found by code)
 
     # -------------------------------------------------------------- claims
     def extract_claims(self, draft: str) -> list[str]:
@@ -139,6 +140,7 @@ class Verifier:
     def _validate(self, label: str, quote: str, sources: str) -> tuple[str, bool]:
         valid = quote_in_sources(quote, sources)
         if label in {"supported", "contradicted"} and not valid:
+            self.downgraded += 1
             return "not_found", False  # a verdict without checkable evidence is not accepted
         return label, valid
 
