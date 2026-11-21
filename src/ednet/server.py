@@ -31,7 +31,7 @@ from .audit import AuditLog, InMemoryAuditStore
 from .identity import Principal
 from .ingest import parse_front_matter
 from .retrieval import allowed_scopes
-from .scenario import AS_OF
+from .scenario import AS_OF, ledger_rows
 from .textutil import fold_text, normalize_ws
 from .tools import ToolContext
 from .verifier import ClaimVerdict, Verifier, VerifierReport, quote_in_sources
@@ -93,19 +93,9 @@ class Backend:
         self.meta: dict[str, dict] = {}  # artifact id -> side data (parsed JSON, verification detail, original text)
         last = sys_.facts["meetings"][-1]["id"]
         self.pending_input = f"transcript_{last}"
-        self.ledger = [self._seed_entry(c) for c in sys_.facts["commitments"] if c["meeting_id"] != last]
+        self.ledger = ledger_rows(sys_.facts, exclude_meeting=last)
 
     # ------------------------------------------------------------------ helpers
-    def _seed_entry(self, c: dict) -> dict:
-        people = {p["id"]: p for p in self.s.facts["people"]}
-        insts = {i["id"]: i for i in self.s.facts["institutions"]}
-        progs = {p["id"]: p["en"] for p in self.s.facts["programs"]}
-        from .scenario import ACTIONS
-
-        return {"id": c["id"], "owner": people[c["owner_id"]]["name"], "institution": insts[c["institution_id"]]["name_en"],
-                "action": ACTIONS[c["kind"]][0].format(p=progs[c["program_id"]]), "program": progs[c["program_id"]], "due": c["due"],
-                "original_due": c["original_due"], "status": c["status"], "source": f"minutes_{c['meeting_id']}", "approved_by": "(seed)"}
-
     def principal(self, persona: str) -> Principal:
         if persona not in self.personas:
             raise HTTPException(404, f"unknown persona {persona!r}")

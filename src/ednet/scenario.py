@@ -706,6 +706,17 @@ def _make_tasks(sc: Scenario, rng: random.Random) -> None:
 
 
 # ---------------------------------------------------------------------------- IO
+def ledger_rows(facts: dict, exclude_meeting: str | None = None) -> list[dict]:
+    """The commitment ledger as the system would hold it after every minutes file was extracted and approved."""
+    people = {p["id"]: p for p in facts["people"]}
+    insts = {i["id"]: i for i in facts["institutions"]}
+    progs = {p["id"]: p["en"] for p in facts["programs"]}
+    return [{"id": c["id"], "owner": people[c["owner_id"]]["name"], "institution": insts[c["institution_id"]]["name_en"],
+             "action": ACTIONS[c["kind"]][0].format(p=progs[c["program_id"]]), "program": progs[c["program_id"]], "due": c["due"],
+             "original_due": c["original_due"], "status": c["status"], "source": f"minutes_{c['meeting_id']}", "approved_by": "(seed)"}
+            for c in facts["commitments"] if c["meeting_id"] != exclude_meeting]
+
+
 def write_scenario(sc: Scenario, out: str | Path) -> None:
     out = Path(out)
     (out / "corpus").mkdir(parents=True, exist_ok=True)

@@ -33,7 +33,7 @@ class AnswerScore:
 
 
 def _org_aliases(institutions: list[dict]) -> dict[str, list[str]]:
-    return {i["name_en"]: [i["name_en"], i["name_vi"]] for i in institutions}
+    return {i["name_en"]: [a for a in (i["name_en"], i["name_vi"], i.get("short")) if a] for i in institutions}  # documents and people say "Phu Xuan", not the full name
 
 
 def score_answer(task: dict, answer: str, citations: list[str], institutions: list[dict], known_docs: set[str]) -> AnswerScore:

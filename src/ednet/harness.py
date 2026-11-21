@@ -65,8 +65,15 @@ def run_c1(sys_: System, task: dict) -> tuple[str, list[str], dict]:
     return r.answer, r.citations, {"retrieved": r.sources}
 
 
+LEDGER_ON = [False]  # set by --ledger
+
+
 def _agent_run(sys_: System, task: dict, extra: str = "") -> tuple[object, ToolContext]:
     ctx = ToolContext(requester=ADMIN, docs=sys_.docs, retriever=sys_.retriever, kpi=sys_.kpi, approvals=sys_.approvals)
+    if LEDGER_ON[0]:  # the system as deployed: a ledger filled from approved minutes (assumes extraction and review were perfect)
+        from .scenario import ledger_rows
+
+        ctx.ledger.extend(str(r) for r in ledger_rows(sys_.facts))
     agent = Agent(sys_.llm, sys_.roles.agent, sys_.registry, Principal("agent", "agent"), sys_.audit, system_template=sys_.pack.prompt(AGENT_SYSTEM, template=True))
     return agent.run(task["question"] + extra, ctx), ctx
 
@@ -98,9 +105,9 @@ def run_config(sys_: System, cfg: str, task: dict, judges: list) -> tuple[str, l
     return {"C0": run_c0, "C0b": run_c0b, "C1": run_c1, "C2": run_c2}.get(cfg, lambda s, t: run_c3(s, t, judges))(sys_, task)
 
 
-def e1(sys_: System, runs: int, configs: list[str], limit: int | None, out_dir: Path, judge_extra: list[str]) -> None:
+def e1(sys_: System, runs: int, configs: list[str], limit: int | None, out_dir: Path, judge_extra: list[str], types: list[str] | None = None) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    tasks = [t for t in _tasks(sys_) if t["type"] in QA_TYPES][:limit]
+    tasks = [t for t in _tasks(sys_) if t["type"] in QA_TYPES and (not types or t["type"] in types)][:limit]
     known = set(sys_.docs) | {"kpi"}
     judges = _judges(sys_.roles, judge_extra)
     path = out_dir / "e1.jsonl"
@@ -119,7 +126,7 @@ def e1(sys_: System, runs: int, configs: list[str], limit: int | None, out_dir: 
                     sc = score_answer(t, ans, cites, sys_.facts["institutions"], known)
                     rec = {"task": t["id"], "type": t["type"], "lang": t["lang"], "config": cfg, "run": run, "success": sc.success, "recall": sc.recall,
                            "fp": sc.false_positives, "cite_recall": sc.cite_recall, "cites_valid": sc.cites_valid, "cost_usd": sys_.llm.stats.cost_usd - c0,
-                           "latency_s": time.time() - t0, "calls": sys_.llm.stats.calls - calls0, "error": err, "answer": ans[:600], **meta}
+                           "latency_s": time.time() - t0, "calls": sys_.llm.stats.calls - calls0, "error": err, "answer": ans[:2500], **meta}
                     fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     fh.flush()
     print(f"wrote {path}; total spend so far ${sys_.ledger.total:.3f}")
@@ -217,6 +224,8 @@ def main() -> None:
     ap.add_argument("--modes", nargs="*", default=["M1", "M2", "M3"])
     ap.add_argument("--judge-extra", nargs="*", default=[], help="extra judge specs for M2/M3, e.g. openai:gpt-6-luna openai:gpt-6.1-terra")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--ledger", action="store_true", help="give the agent configurations the commitment ledger (list_commitments)")
+    ap.add_argument("--types", nargs="*", default=None, help="only these task types")
     ap.add_argument("--no-pack", action="store_true", help="ignore the pack's domain notes (generic prompts only), for the E4 comparison")
     ap.add_argument("--out-name", default=None, help="subdirectory of runs-dir for results (default: the command name)")
     ap.add_argument("--offline-embed", action="store_true", help="hash embedder instead of the API (no embedding cost)")
@@ -232,7 +241,8 @@ def main() -> None:
     if a.cmd == "pilot":
         pilot(sys_, out, a.judge_extra)
     elif a.cmd == "e1":
-        e1(sys_, a.runs, a.configs, a.limit, out, a.judge_extra)
+        LEDGER_ON[0] = a.ledger
+        e1(sys_, a.runs, a.configs, a.limit, out, a.judge_extra, a.types)
     else:
         e2(sys_, a.modes, a.judge_extra, a.limit, out)
 

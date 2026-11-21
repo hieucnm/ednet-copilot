@@ -119,4 +119,4 @@ def build_system(data_dir: str | Path = "data/mstn", runs_dir: str | Path = "run
             return egw.embed(roles.embed.id, texts, session, SYSTEM, label="embed").vectors
 
     retriever = Retriever(chunks, embed)
-    return System(roles, llm, ToolRegistry(audit), ApprovalService(audit), audit, ledger, docs, retriever, load_kpi(data_dir / "kpi.csv"), masker, facts, data_dir, cache, load_pack(data_dir))
+    return System(roles, llm, ToolRegistry(audit), ApprovalService(audit), audit, ledger, docs, retriever, load_kpi(data_dir / "kpi.csv", facts), masker, facts, data_dir, cache, load_pack(data_dir))

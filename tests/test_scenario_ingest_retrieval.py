@@ -136,3 +136,15 @@ def test_minutes_scoring_tolerates_titles_and_institutions():
     parsed = {"commitments": [{"owner": "Prof. Do Minh Trang (Hong Giang)", "due": "2026-03-03"}, {"owner": "Dr. Lê An", "due": "2026-04-01"}]}
     m = score_minutes(parsed, task)
     assert m["recall"] == 0.5 and m["precision"] == 0.5 and m["invented_due"] == 1
+
+
+def test_organisations_are_recognised_by_short_name():
+    from ednet.scoring import score_answer
+
+    sc = generate(7)
+    insts = [{"name_en": i.name_en, "name_vi": i.name_vi, "short": i.short} for i in sc.institutions]
+    task = {"gold": {"orgs": ["Phu Xuan Technical University", "Song Lam Polytechnic"], "answerable": True}}
+    ok = score_answer(task, "Phú Xuân and Song Lam have no completion recorded.", [], insts, set())
+    assert ok.success and ok.recall == 1.0
+    wrong = score_answer(task, "Phu Xuan, Song Lam and Aurora have none.", [], insts, set())
+    assert not wrong.success and wrong.false_positives == 1

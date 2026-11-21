@@ -116,6 +116,27 @@ _METRICS = {"enrolled": "SUM(enrolled)", "completed": "SUM(completed)", "lab_hou
             "completion_rate": "ROUND(100.0 * SUM(completed) / SUM(enrolled), 1)"}
 
 
+def _lookup(conn, table: str, value: str) -> str:
+    """Accept a code (P3, U02) or a name in either language (diacritics and case ignored); say what is valid otherwise."""
+    from .textutil import fold_text
+
+    rows = conn.execute(f"SELECT id, en, vi, short FROM {table}").fetchall() if _has_table(conn, table) else []
+    v = fold_text(value).strip()
+    for r in rows:
+        if v == fold_text(r[0]) or any(x and v == fold_text(x) for x in r[1:]):
+            return r[0]
+    hits = [r[0] for r in rows if any(x and (v in fold_text(x) or fold_text(x) in v) for x in r[1:])]
+    if len(hits) == 1:
+        return hits[0]
+    if not rows:
+        return value
+    raise ToolError(f"unknown {table[:-1]} {value!r}; valid: " + "; ".join(f"{r[0]} = {r[1]}" for r in rows))
+
+
+def _has_table(conn, table: str) -> bool:
+    return conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone() is not None
+
+
 def _query_kpi(ctx: ToolContext, args: dict) -> str:
     if ctx.kpi is None:
         raise ToolError("no KPI store")
@@ -123,6 +144,10 @@ def _query_kpi(ctx: ToolContext, args: dict) -> str:
     if metric not in _METRICS:
         raise ToolError(f"metric must be one of {sorted(_METRICS)}")
     prog, quarter, inst = args.get("program"), args.get("quarter"), args.get("institution")
+    if prog:
+        prog = _lookup(ctx.kpi, "programs", str(prog))
+    if inst:
+        inst = _lookup(ctx.kpi, "institutions", str(inst))
     where, params = [], []
     for col, val in (("program_id", prog), ("quarter", quarter), ("institution_id", inst)):
         if val:
@@ -131,7 +156,8 @@ def _query_kpi(ctx: ToolContext, args: dict) -> str:
     sql_w = ("WHERE " + " AND ".join(where)) if where else ""
     total = ctx.kpi.execute(f"SELECT {_METRICS[metric]} FROM kpi {sql_w}", params).fetchone()[0]
     rows = ctx.kpi.execute(f"SELECT institution_id, {_METRICS[metric]} FROM kpi {sql_w} GROUP BY institution_id ORDER BY institution_id", params).fetchall()
-    lines = [f"{metric} (network total/aggregate) = {total}"] + [f"  {r[0]}: {r[1]}" for r in rows]
+    names = dict(ctx.kpi.execute("SELECT id, en FROM institutions").fetchall()) if _has_table(ctx.kpi, "institutions") else {}
+    lines = [f"{metric} (aggregate over the selection) = {total}"] + [f"  {r[0]}{' (' + names[r[0]] + ')' if r[0] in names else ''}: {r[1]}" for r in rows]
     return "\n".join(lines)
 
 
@@ -163,7 +189,7 @@ def default_tools() -> list[ToolSpec]:
                  {"kind?": "string", "from?": "YYYY-MM-DD", "to?": "YYYY-MM-DD"}, READ, ALL_ROLES, _list_documents),
         ToolSpec("get_document", "Read a slice of one document by id (character offsets).",
                  {"doc_id": "string", "start?": "int", "end?": "int"}, READ, ALL_ROLES, _get_document),
-        ToolSpec("query_kpi", "Aggregate programme KPIs. metric in enrolled|completed|lab_hours|completion_rate; optional program (P1..P3), quarter (e.g. 2026Q2), institution id.",
+        ToolSpec("query_kpi", "Aggregate programme KPIs, with a per-institution breakdown (use it for \"which institution has the highest ...\"). metric in enrolled|completed|lab_hours|completion_rate; optional program (code such as P1, or the programme/course name), quarter (e.g. 2026Q2), institution (code or name).",
                  {"metric": "string", "program?": "string", "quarter?": "string", "institution?": "string"}, READ, WRITER_ROLES, _query_kpi),
         ToolSpec("list_commitments", "List recorded commitments (read only).", {}, READ, ALL_ROLES, _list_commitments),
         ToolSpec("create_draft", "Create a draft document (it stays a DRAFT until a human approves and releases it).",
@@ -216,11 +242,17 @@ class ToolRegistry:
         return result
 
 
-def load_kpi(csv_path: str | Path) -> sqlite3.Connection:
+def load_kpi(csv_path: str | Path, facts: dict | None = None) -> sqlite3.Connection:
+    """KPI rows, plus (when the pack's facts are given) the names behind the codes so a question can say "Packaging and Test"."""
     conn = sqlite3.connect(":memory:", check_same_thread=False)
     conn.execute("CREATE TABLE kpi (institution_id TEXT, program_id TEXT, quarter TEXT, enrolled INT, completed INT, lab_hours INT)")
     with open(csv_path, newline="", encoding="utf-8") as fh:
         rows = [(r["institution_id"], r["program_id"], r["quarter"], int(r["enrolled"]), int(r["completed"]), int(r["lab_hours"])) for r in csv.DictReader(fh)]
     conn.executemany("INSERT INTO kpi VALUES (?,?,?,?,?,?)", rows)
+    if facts:
+        conn.execute("CREATE TABLE programs (id TEXT, en TEXT, vi TEXT, short TEXT)")
+        conn.execute("CREATE TABLE institutions (id TEXT, en TEXT, vi TEXT, short TEXT)")
+        conn.executemany("INSERT INTO programs VALUES (?,?,?,NULL)", [(p["id"], p["en"], p["vi"]) for p in facts.get("programs", [])])
+        conn.executemany("INSERT INTO institutions VALUES (?,?,?,?)", [(i["id"], i["name_en"], i["name_vi"], i.get("short")) for i in facts.get("institutions", [])])
     conn.commit()
     return conn

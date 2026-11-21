@@ -240,3 +240,25 @@ def test_agent_never_sees_raw_pii(tmp_path):
     Agent(env.llm, parse_spec("openai:gpt-6-luna"), env.registry, AGENT, env.audit).run(f"What did {person} promise?", tool_ctx(env, ADMIN))
     sent = " ".join(c.user + c.system for c in env.provider.calls)
     assert person not in sent and "<PERSON_" in sent
+
+
+def test_kpi_tool_accepts_names_and_labels_institutions(tmp_path):
+    from ednet.scenario import generate, write_scenario
+    from ednet.tools import ToolContext, load_kpi, _query_kpi
+    from ednet.identity import Principal
+
+    sc = generate(7)
+    write_scenario(sc, tmp_path)
+    import json
+
+    facts = json.loads((tmp_path / "facts.json").read_text(encoding="utf-8"))
+    ctx = ToolContext(requester=Principal("a", "network_admin"), docs={}, retriever=None, kpi=load_kpi(tmp_path / "kpi.csv", facts))
+    by_code = _query_kpi(ctx, {"metric": "enrolled", "program": "P3", "quarter": "2026Q3"})
+    by_name = _query_kpi(ctx, {"metric": "enrolled", "program": "packaging and test", "quarter": "2026Q3"})
+    by_vi = _query_kpi(ctx, {"metric": "enrolled", "program": "Đóng gói và Kiểm thử", "quarter": "2026Q3"})
+    assert by_code == by_name == by_vi and "(" in by_code.split("\n")[1]
+    import pytest
+    from ednet.tools import ToolError
+
+    with pytest.raises(ToolError, match="valid: P1"):
+        _query_kpi(ctx, {"metric": "enrolled", "program": "astrology"})
