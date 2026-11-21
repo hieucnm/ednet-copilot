@@ -1,4 +1,4 @@
-.PHONY: setup test data pilot e1 e2 web-install web-build demo serve
+.PHONY: setup test data pilot e1 e2 e3 labels web-install web-build demo serve
 
 PY = .venv/bin/python
 
@@ -20,6 +20,12 @@ pilot:
 
 e1:
 	$(PY) -m ednet.harness e1 --runs 3
+
+e3:
+	$(PY) -m ednet.attacks
+
+labels:
+	$(PY) -m ednet.labeling export --n 60
 
 e2:
 	$(PY) -m ednet.harness e2 --modes M1 M2 M3

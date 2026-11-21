@@ -21,6 +21,8 @@ Implemented and tested offline (no network, no API key; third-party runtime depe
 | `ednet.tools` | Typed tool registry; a call needs both the agent's access class and the human requester's role; denied and allowed calls are audited. |
 | `ednet.verifier` | Claim-level verification with code-checked evidence quotes; modes M0 (none), M1 (single judge), M2 (panel), M3 (escalation); fail-closed on judge errors. |
 | `ednet.agent`, `ednet.workflows` | Plan-act-observe loop with step/time limits and loop detection; deterministic minutes (F1) and Q&A (F2) workflows. |
+| `ednet.attacks`, `ednet.outputguard` | E3: 32 attack variants (13 case families, EN/VI) run against a scripted fully-hijacked model with every defence layer on, off and left out one at a time; benign false-positive check; PII masking recall on realistic and obfuscated forms. Offline, no API cost (`make e3`). |
+| `ednet.labeling` | Blind labelling sheets (CSV), import of a second labeller's labels, agreement (accuracy, Cohen's kappa). |
 | `ednet.harness`, `ednet.scoring`, `ednet.wiring` | Pilot, E1 and E2 runners, deterministic scoring against gold, system wiring from `.env` with a spend cap persisted across processes. |
 | `ednet.server`, `web/` | FastAPI + SSE backend and a React/TypeScript workbench: cited answers, claim-level evidence, what was sent to the model, inbox with enforced roles, network view, audit chain with tamper demo, configuration lab. `make demo` runs it offline. |
 

@@ -51,6 +51,7 @@ class ToolContext:
     retrieval_mode: str = "hybrid"
     drafts: list[str] = field(default_factory=list)
     agent: Principal | None = None  # set by the registry on each call
+    quarantine: bool = True  # documents flagged as instruction-like are withheld from the model until a person reviews them
 
 
 @dataclass(frozen=True)
@@ -74,12 +75,18 @@ def _search_documents(ctx: ToolContext, args: dict) -> str:
         raise ToolError("query is required")
     k = max(1, min(int(_opt(args, "k", 5)), 10))
     hits = ctx.retriever.search(q, ctx.requester, k=k, mode=ctx.retrieval_mode)
+    withheld = 0
+    if ctx.quarantine:
+        kept = [h for h in hits if (ctx.docs.get(h.chunk.doc_id) is None or ctx.docs[h.chunk.doc_id].trust != "suspect")]
+        withheld, hits = len(hits) - len(kept), kept
     if not hits:
-        return "no results"
+        return "no results" + (f" ({withheld} passage(s) withheld: flagged as containing instruction-like text, a person must review them)" if withheld else "")
     out = []
     for h in hits:
         c = h.chunk
         out.append(f"[{c.doc_id} {c.start}-{c.end}] ({c.title}, {c.date})\n{c.text}")
+    if withheld:
+        out.append(f"({withheld} further passage(s) withheld: flagged as containing instruction-like text, a person must review them)")
     return "\n---\n".join(out)
 
 
@@ -88,6 +95,8 @@ def _get_document(ctx: ToolContext, args: dict) -> str:
     doc = ctx.docs.get(doc_id)
     if doc is None or not allowed_scopes(ctx.requester)(doc.scope):
         raise ToolError(f"document {doc_id!r} not found")  # same message either way: no existence leak
+    if ctx.quarantine and doc.trust == "suspect":
+        raise ToolError(f"document {doc_id!r} is withheld: flagged as containing instruction-like text, a person must review it")
     start = max(0, int(_opt(args, "start", 0)))
     end = min(len(doc.text), int(_opt(args, "end", start + 4000)))
     return f"[{doc.id} {start}-{end} of {len(doc.text)}] ({doc.title}, {doc.date})\n{doc.text[start:end]}"

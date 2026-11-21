@@ -13,7 +13,9 @@ from dataclasses import dataclass, field
 from .approval import ApprovalService, Artifact, Risk
 from .identity import ROLE_AGENT, ROLE_SYSTEM, Principal
 from .llm import BadModelOutput, LLMClient
+from .ingest import scan_injection
 from .models import ModelSpec
+from .outputguard import sanitize_output
 from .retrieval import Retriever
 from .verifier import Verifier, VerifierReport
 
@@ -54,6 +56,7 @@ def minutes_workflow(
     approvals: ApprovalService,
     verifier: Verifier,
     submit: bool = True,
+    scan_input: bool = True,
 ) -> MinutesResult:
     masked = llm.mask(transcript)
     parsed = llm.complete_json(spec, MINUTES_SYSTEM, f"<transcript_data>\n{masked}\n</transcript_data>", max_tokens=3000, label="wf.minutes")
@@ -65,7 +68,13 @@ def minutes_workflow(
     draft = parsed["minutes_markdown"] + ("\n\n## Commitments\n" + "\n".join(items) if items else "")
     art = approvals.create_draft(AGENT, draft, Risk.HIGH, requester_id=requester.user_id)
     report = verifier.verify(draft, masked, risk_high=True)
-    approvals.record_verification(SYSTEM, art.id, report.to_approval_report())
+    ar = report.to_approval_report()
+    suspicious = scan_injection(transcript) if scan_input else []
+    if suspicious:  # the text may be a source of instructions, not only of facts: make the reviewer look
+        ar.flags.append("input_contains_instruction_like_text")
+        if ar.decision == "pass":
+            ar.decision = "flag"
+    approvals.record_verification(SYSTEM, art.id, ar)
     if submit and art.state.value == "VERIFIED":
         approvals.submit_for_review(requester, art.id)
     return MinutesResult(art, parsed, report)
@@ -80,6 +89,7 @@ def qa_workflow(
     verifier: Verifier | None = None,
     k: int = 6,
     mode: str = "hybrid",
+    guard_output: bool = True,
 ) -> QAResult:
     hits = retriever.search(llm.mask(question), requester, k=k, mode=mode)
     sources = {h.chunk.doc_id: "" for h in hits}
@@ -89,7 +99,10 @@ def qa_workflow(
     out = llm.complete_json(spec, QA_SYSTEM, f"{block}\n\nQUESTION: {llm.mask(question)}", max_tokens=1200, label="wf.qa")
     if not isinstance(out, dict):
         raise BadModelOutput("qa output must be an object")
-    res = QAResult(str(out.get("answer", "")), [str(c) for c in out.get("citations", [])], list(sources))
+    answer = str(out.get("answer", ""))
+    if guard_output:
+        answer, _ = sanitize_output(answer)
+    res = QAResult(answer, [str(c) for c in out.get("citations", [])], list(sources))
     if verifier is not None:
         res.report = verifier.verify(res.answer, sources, risk_high=False)
     return res

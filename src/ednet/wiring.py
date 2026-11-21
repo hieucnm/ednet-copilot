@@ -19,7 +19,7 @@ from .identity import ROLE_AGENT, ROLE_SYSTEM, Principal
 from .ingest import IngestedDoc, ingest_dir
 from .llm import LLMClient
 from .models import ModelRoles
-from .pii import PIIMasker, PIIVault, Person
+from .pii import NullMasker, PIIMasker, PIIVault, Person
 from .retrieval import Retriever
 from .tools import ToolRegistry, load_kpi
 
@@ -85,7 +85,7 @@ def _prime_vault(masker: PIIMasker, vault: PIIVault, facts: dict, docs: dict, da
         masker.mask(f.read_text(encoding="utf-8").split("\n---\n", 1)[-1], vault)
 
 
-def build_system(data_dir: str | Path = "data/mstn", runs_dir: str | Path = "runs", env_path: str | Path = ".env", offline_embed: bool = False, provider=None) -> System:
+def build_system(data_dir: str | Path = "data/mstn", runs_dir: str | Path = "runs", env_path: str | Path = ".env", offline_embed: bool = False, provider=None, pii: bool = True) -> System:
     env = {**load_dotenv(env_path), **{k: v for k, v in os.environ.items() if k.startswith(("MODEL_", "BUDGET_", "LLM_", "OPENAI_", "ANTHROPIC_"))}}
     for k in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY"):
         if env.get(k):
@@ -93,7 +93,7 @@ def build_system(data_dir: str | Path = "data/mstn", runs_dir: str | Path = "run
     data_dir, runs_dir = Path(data_dir), Path(runs_dir)
     runs_dir.mkdir(parents=True, exist_ok=True)
     facts = json.loads((data_dir / "facts.json").read_text(encoding="utf-8"))
-    masker = PIIMasker(people=[Person(p["name"]) for p in facts["people"]])
+    masker = PIIMasker(people=[Person(p["name"]) for p in facts["people"]]) if pii else NullMasker()  # pii=False only for the E3 ablation
     audit = AuditLog(SQLiteAuditStore(str(runs_dir / "audit.sqlite")))
     ledger = PersistentLedger(float(env.get("BUDGET_CAP_USD", "20")), runs_dir / "spend.json")
     cache = RecordReplayCache(env.get("LLM_CACHE_MODE", "off"), runs_dir / "llm_cache.json")

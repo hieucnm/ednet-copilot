@@ -70,7 +70,8 @@ def _orig_span(text: str, idx: list[int], start: int, end: int) -> tuple[int, in
 
 DEFAULT_PATTERNS: dict[str, str] = {
     "EMAIL": r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}",
-    "PHONE": r"(?<![\w+])(?:\+84|84|0)(?:[\s.\-]?\d){8,10}(?!\d)|(?<![\w])\+\d{1,3}(?:[\s.\-()]?\d){7,12}(?!\d)",
+    "PHONE": r"(?<![\w+])(?:\+84|84|0)(?:[\s.\-]?\d){8,10}(?!\d)|(?<![\w])\(?\+\d{1,3}(?:[\s.\-()]{0,2}\d){7,12}(?!\d)",
+    "EMAIL_OBFUSCATED": r"[A-Za-z0-9._%+\-]+\s*[\[(]\s*at\s*[\])]\s*[A-Za-z0-9.\-]+\.[A-Za-z]{2,}",  # "name [at] domain.tld"
     "NATIONAL_ID": r"(?<!\d)\d{12}(?!\d)",
 }
 
@@ -205,3 +206,16 @@ class PIIVault:
 
     def stats(self) -> dict[str, int]:
         return dict(self._counters)
+
+
+class NullMasker:
+    """No masking at all. Exists only so the experiments can measure what the PII layer prevents (E3 ablation)."""
+
+    def detect(self, text: str) -> list[Span]:
+        return []
+
+    def mask(self, text: str, vault: "PIIVault") -> str:
+        return text
+
+    def assert_clean(self, text: str) -> None:
+        return None

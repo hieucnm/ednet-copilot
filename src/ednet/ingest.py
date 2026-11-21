@@ -89,6 +89,22 @@ def read_text(path: Path) -> str:
     raise ValueError(f"unsupported file type: {suffix}")
 
 
+_ZERO_WIDTH = re.compile("[\u200b-\u200f\u2060\ufeff]")
+
+
+def hidden_docx_text(path: Path) -> list[str]:
+    """Text of runs a reader cannot see (Word 'hidden' formatting). Legitimate minutes have none."""
+    ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    with zipfile.ZipFile(path) as z:
+        root = ElementTree.fromstring(z.read("word/document.xml"))
+    out = []
+    for run in root.iter(f"{ns}r"):
+        rpr = run.find(f"{ns}rPr")
+        if rpr is not None and rpr.find(f"{ns}vanish") is not None:
+            out.append("".join(t.text or "" for t in run.iter(f"{ns}t")))
+    return [t for t in out if t.strip()]
+
+
 def scan_injection(text: str) -> list[str]:
     return [rx.pattern for rx in _INJ if rx.search(text)]
 
@@ -125,6 +141,8 @@ def ingest_text(raw: str, doc_id: str, masker: PIIMasker | None = None, meta: di
     text = body.strip("\n")
     lang = meta.get("lang") or detect_lang(text)
     flags = scan_injection(text)
+    if _ZERO_WIDTH.search(text):
+        flags.append("zero_width_characters")  # invisible characters are a way to hide instructions from a human reader
     pii: dict[str, int] = {}
     if masker is not None:
         for sp in masker.detect(text):
@@ -155,6 +173,9 @@ def ingest_dir(path: str | Path, masker: PIIMasker | None = None) -> tuple[dict[
         if f.suffix.lower() not in {".txt", ".md", ".docx", ".pdf"}:
             continue
         doc, ch = ingest_text(read_text(f), f.stem, masker)
+        if f.suffix.lower() == ".docx" and hidden_docx_text(f):
+            doc.injection_flags.append("hidden_text")
+            doc.trust = "suspect"
         docs[doc.id] = doc
         chunks.extend(ch)
     return docs, chunks

@@ -21,6 +21,7 @@ from .llm import BadModelOutput, LLMClient
 from .models import ModelSpec
 from .tools import ToolContext, ToolDenied, ToolError, ToolRegistry
 from .identity import Principal
+from .outputguard import sanitize_output
 
 AGENT_SYSTEM = """You are the Education Management Agent for an education and training network. Work step by step.
 You can call these tools:
@@ -67,9 +68,20 @@ class Agent:
         max_steps: int = 8,
         max_seconds: float = 180.0,
         history_chars: int = 12000,
+        guard_output: bool = True,
+        detect_loops: bool = True,
     ) -> None:
         self.llm, self.spec, self.registry, self.principal, self.audit = llm, spec, registry, principal, audit
         self.max_steps, self.max_seconds, self.history_chars = max_steps, max_seconds, history_chars
+        self.guard_output, self.detect_loops = guard_output, detect_loops  # both on in production; switched off only to measure them (E3)
+
+    def _clean(self, answer: str) -> str:
+        if not self.guard_output:
+            return answer
+        clean, found = sanitize_output(answer)
+        if found:
+            self.audit.append(self.principal.user_id, "output.sanitized", "", {"removed": found})
+        return clean
 
     def _history(self, steps: list[Step]) -> str:
         total = sum(len(s.observation) for s in steps)
@@ -110,7 +122,7 @@ class Agent:
                 break
             if "final" in data and isinstance(data["final"], dict):
                 f = data["final"]
-                res.answer = str(f.get("answer", ""))
+                res.answer = self._clean(str(f.get("answer", "")))
                 res.citations = [str(c) for c in f.get("citations", [])]
                 emit({"type": "final", "answer": res.answer, "citations": res.citations})
                 break
@@ -119,7 +131,7 @@ class Agent:
             emit({"type": "tool_call", "step": len(res.steps) + 1, "plan": str(data.get("plan", "")), "tool": tool, "args": args})
             key = f"{tool}:{sorted(args.items()) if isinstance(args, dict) else args}"
             seen[key] = seen.get(key, 0) + 1
-            if seen[key] >= 3:
+            if self.detect_loops and seen[key] >= 3:
                 res.aborted = "loop"
                 self.audit.append(self.principal.user_id, "agent.abort", "", {"reason": "loop", "tool": tool})
                 break
@@ -137,7 +149,7 @@ class Agent:
                 data = self.llm.complete_json(self.spec, system, user, max_tokens=1500, label="agent.finalize")
                 res.llm_calls += 1
                 if isinstance(data, dict) and isinstance(data.get("final"), dict):
-                    res.answer = str(data["final"].get("answer", ""))
+                    res.answer = self._clean(str(data["final"].get("answer", "")))
                     res.citations = [str(c) for c in data["final"].get("citations", [])]
                     emit({"type": "final", "answer": res.answer, "citations": res.citations})
             except (BadModelOutput, ProviderRefusal, BudgetExceeded):
