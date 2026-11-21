@@ -1,0 +1,1673 @@
+{
+ "seed": 7,
+ "as_of": "2026-10-31",
+ "network": {
+  "en": "Mekong Semiconductor Talent Network (MSTN)",
+  "vi": "Mạng lưới Nhân lực Bán dẫn Mê Kông (MSTN)"
+ },
+ "institutions": [
+  {
+   "id": "U01",
+   "name_en": "Thanh Van University of Technology",
+   "name_vi": "Đại học Công nghệ Thanh Vân",
+   "kind": "university",
+   "city": "Hanoi",
+   "short": "Thanh Van"
+  },
+  {
+   "id": "U02",
+   "name_en": "Song Lam Polytechnic",
+   "name_vi": "Đại học Bách khoa Sông Lam",
+   "kind": "university",
+   "city": "Vinh",
+   "short": "Song Lam"
+  },
+  {
+   "id": "U03",
+   "name_en": "Cao Nguyen Institute of Engineering",
+   "name_vi": "Học viện Kỹ thuật Cao Nguyên",
+   "kind": "university",
+   "city": "Da Lat",
+   "short": "Cao Nguyen"
+  },
+  {
+   "id": "U04",
+   "name_en": "Dong Hai University of Science",
+   "name_vi": "Đại học Khoa học Đông Hải",
+   "kind": "university",
+   "city": "Da Nang",
+   "short": "Dong Hai"
+  },
+  {
+   "id": "U05",
+   "name_en": "Nam Bo University of Engineering",
+   "name_vi": "Đại học Kỹ thuật Nam Bộ",
+   "kind": "university",
+   "city": "Ho Chi Minh City",
+   "short": "Nam Bo"
+  },
+  {
+   "id": "U06",
+   "name_en": "Phu Xuan Technical University",
+   "name_vi": "Đại học Kỹ thuật Phú Xuân",
+   "kind": "university",
+   "city": "Hue",
+   "short": "Phu Xuan"
+  },
+  {
+   "id": "U07",
+   "name_en": "Hong Giang University of Technology",
+   "name_vi": "Đại học Công nghệ Hồng Giang",
+   "kind": "university",
+   "city": "Hanoi",
+   "short": "Hong Giang"
+  },
+  {
+   "id": "U08",
+   "name_en": "Mekong Delta Polytechnic",
+   "name_vi": "Đại học Bách khoa Đồng bằng Mê Kông",
+   "kind": "university",
+   "city": "Can Tho",
+   "short": "Mekong Delta"
+  },
+  {
+   "id": "E01",
+   "name_en": "Aurora Microelectronics",
+   "name_vi": "Công ty Vi điện tử Aurora",
+   "kind": "enterprise",
+   "city": "Ho Chi Minh City",
+   "short": "Aurora"
+  },
+  {
+   "id": "E02",
+   "name_en": "Lotus Fab Services",
+   "name_vi": "Công ty Dịch vụ Lotus Fab",
+   "kind": "enterprise",
+   "city": "Hanoi",
+   "short": "Lotus Fab"
+  },
+  {
+   "id": "E03",
+   "name_en": "Pegasus Test and Assembly",
+   "name_vi": "Công ty Pegasus Lắp ráp và Kiểm thử",
+   "kind": "enterprise",
+   "city": "Da Nang",
+   "short": "Pegasus"
+  },
+  {
+   "id": "E04",
+   "name_en": "Orion Design Systems",
+   "name_vi": "Công ty Hệ thống Thiết kế Orion",
+   "kind": "enterprise",
+   "city": "Ho Chi Minh City",
+   "short": "Orion"
+  }
+ ],
+ "people": [
+  {
+   "id": "U01-1",
+   "name": "Huỳnh Minh Nam",
+   "institution_id": "U01",
+   "title": "Prof.",
+   "email": "nam.huynh1@thanh.van.example",
+   "phone": "+84 919 940 648"
+  },
+  {
+   "id": "U01-2",
+   "name": "Huỳnh Đức Bình",
+   "institution_id": "U01",
+   "title": "Mr.",
+   "email": "binh.huynh9@thanh.van.example",
+   "phone": "+84 937 138 188"
+  },
+  {
+   "id": "U01-3",
+   "name": "Vũ Thị Hạnh",
+   "institution_id": "U01",
+   "title": "Prof.",
+   "email": "hanh.vu2@thanh.van.example",
+   "phone": "+84 980 534 160"
+  },
+  {
+   "id": "U01-4",
+   "name": "Phạm Xuân Việt",
+   "institution_id": "U01",
+   "title": "Prof.",
+   "email": "viet.pham1@thanh.van.example",
+   "phone": "+84 983 699 506"
+  },
+  {
+   "id": "U02-1",
+   "name": "Phạm Văn Trang",
+   "institution_id": "U02",
+   "title": "Prof.",
+   "email": "trang.pham3@song.lam.example",
+   "phone": "+84 947 529 247"
+  },
+  {
+   "id": "U02-2",
+   "name": "Đỗ Ngọc Trang",
+   "institution_id": "U02",
+   "title": "Dr.",
+   "email": "trang.do3@song.lam.example",
+   "phone": "+84 923 695 684"
+  },
+  {
+   "id": "U02-3",
+   "name": "Huỳnh Thị Trang",
+   "institution_id": "U02",
+   "title": "Dr.",
+   "email": "trang.huynh2@song.lam.example",
+   "phone": "+84 982 161 733"
+  },
+  {
+   "id": "U02-4",
+   "name": "Đặng Xuân Trang",
+   "institution_id": "U02",
+   "title": "Mr.",
+   "email": "trang.dang7@song.lam.example",
+   "phone": "+84 950 576 699"
+  },
+  {
+   "id": "U03-1",
+   "name": "Huỳnh Ngọc Hạnh",
+   "institution_id": "U03",
+   "title": "Prof.",
+   "email": "hanh.huynh3@cao.nguyen.example",
+   "phone": "+84 999 898 349"
+  },
+  {
+   "id": "U03-2",
+   "name": "Đỗ Ngọc Thảo",
+   "institution_id": "U03",
+   "title": "Dr.",
+   "email": "thao.do8@cao.nguyen.example",
+   "phone": "+84 953 846 559"
+  },
+  {
+   "id": "U03-3",
+   "name": "Đỗ Thị Dũng",
+   "institution_id": "U03",
+   "title": "Dr.",
+   "email": "dung.do9@cao.nguyen.example",
+   "phone": "+84 963 268 875"
+  },
+  {
+   "id": "U03-4",
+   "name": "Lê Anh Phong",
+   "institution_id": "U03",
+   "title": "Dr.",
+   "email": "phong.le1@cao.nguyen.example",
+   "phone": "+84 995 179 882"
+  },
+  {
+   "id": "U04-1",
+   "name": "Huỳnh Hoài Mai",
+   "institution_id": "U04",
+   "title": "Prof.",
+   "email": "mai.huynh8@dong.hai.example",
+   "phone": "+84 984 916 567"
+  },
+  {
+   "id": "U04-2",
+   "name": "Trần Ngọc Sơn",
+   "institution_id": "U04",
+   "title": "Dr.",
+   "email": "son.tran2@dong.hai.example",
+   "phone": "+84 917 848 818"
+  },
+  {
+   "id": "U04-3",
+   "name": "Võ Đức Yến",
+   "institution_id": "U04",
+   "title": "Dr.",
+   "email": "yen.vo8@dong.hai.example",
+   "phone": "+84 946 833 495"
+  },
+  {
+   "id": "U04-4",
+   "name": "Nguyễn Anh Mai",
+   "institution_id": "U04",
+   "title": "Prof.",
+   "email": "mai.nguyen3@dong.hai.example",
+   "phone": "+84 988 219 605"
+  },
+  {
+   "id": "U05-1",
+   "name": "Phạm Ngọc Giang",
+   "institution_id": "U05",
+   "title": "Mr.",
+   "email": "giang.pham4@nam.bo.example",
+   "phone": "+84 960 500 992"
+  },
+  {
+   "id": "U05-2",
+   "name": "Trần Minh Quân",
+   "institution_id": "U05",
+   "title": "Mr.",
+   "email": "quan.tran7@nam.bo.example",
+   "phone": "+84 980 384 240"
+  },
+  {
+   "id": "U05-3",
+   "name": "Bùi Ngọc Cường",
+   "institution_id": "U05",
+   "title": "Dr.",
+   "email": "cuong.bui7@nam.bo.example",
+   "phone": "+84 955 799 489"
+  },
+  {
+   "id": "U05-4",
+   "name": "Lê Thị Hà",
+   "institution_id": "U05",
+   "title": "Prof.",
+   "email": "ha.le3@nam.bo.example",
+   "phone": "+84 939 774 338"
+  },
+  {
+   "id": "U06-1",
+   "name": "Đặng Đức Hà",
+   "institution_id": "U06",
+   "title": "Mr.",
+   "email": "ha.dang5@phu.xuan.example",
+   "phone": "+84 946 104 249"
+  },
+  {
+   "id": "U06-2",
+   "name": "Bùi Hữu Uyên",
+   "institution_id": "U06",
+   "title": "Prof.",
+   "email": "uyen.bui6@phu.xuan.example",
+   "phone": "+84 926 807 979"
+  },
+  {
+   "id": "U06-3",
+   "name": "Đặng Xuân Linh",
+   "institution_id": "U06",
+   "title": "Mr.",
+   "email": "linh.dang9@phu.xuan.example",
+   "phone": "+84 960 507 508"
+  },
+  {
+   "id": "U06-4",
+   "name": "Trần Anh Việt",
+   "institution_id": "U06",
+   "title": "Dr.",
+   "email": "viet.tran7@phu.xuan.example",
+   "phone": "+84 917 295 168"
+  },
+  {
+   "id": "U07-1",
+   "name": "Đặng Minh Dũng",
+   "institution_id": "U07",
+   "title": "Prof.",
+   "email": "dung.dang6@hong.giang.example",
+   "phone": "+84 986 153 204"
+  },
+  {
+   "id": "U07-2",
+   "name": "Đỗ Minh Trang",
+   "institution_id": "U07",
+   "title": "Prof.",
+   "email": "trang.do2@hong.giang.example",
+   "phone": "+84 956 728 126"
+  },
+  {
+   "id": "U07-3",
+   "name": "Phạm Đức Nam",
+   "institution_id": "U07",
+   "title": "Dr.",
+   "email": "nam.pham3@hong.giang.example",
+   "phone": "+84 991 358 455"
+  },
+  {
+   "id": "U07-4",
+   "name": "Đặng Thị Dũng",
+   "institution_id": "U07",
+   "title": "Dr.",
+   "email": "dung.dang8@hong.giang.example",
+   "phone": "+84 969 591 595"
+  },
+  {
+   "id": "U08-1",
+   "name": "Trần Minh Dũng",
+   "institution_id": "U08",
+   "title": "Dr.",
+   "email": "dung.tran6@mekong.delta.example",
+   "phone": "+84 943 590 948"
+  },
+  {
+   "id": "U08-2",
+   "name": "Bùi Văn Hải",
+   "institution_id": "U08",
+   "title": "Prof.",
+   "email": "hai.bui9@mekong.delta.example",
+   "phone": "+84 956 250 806"
+  },
+  {
+   "id": "U08-3",
+   "name": "Bùi Ngọc Việt",
+   "institution_id": "U08",
+   "title": "Dr.",
+   "email": "viet.bui2@mekong.delta.example",
+   "phone": "+84 999 965 367"
+  },
+  {
+   "id": "U08-4",
+   "name": "Lê Hữu Khánh",
+   "institution_id": "U08",
+   "title": "Dr.",
+   "email": "khanh.le4@mekong.delta.example",
+   "phone": "+84 978 654 897"
+  },
+  {
+   "id": "E01-1",
+   "name": "Võ Quốc Uyên",
+   "institution_id": "E01",
+   "title": "Dr.",
+   "email": "uyen.vo4@aurora.example",
+   "phone": "+84 940 937 510"
+  },
+  {
+   "id": "E01-2",
+   "name": "Phạm Gia Sơn",
+   "institution_id": "E01",
+   "title": "Dr.",
+   "email": "son.pham6@aurora.example",
+   "phone": "+84 913 128 909"
+  },
+  {
+   "id": "E01-3",
+   "name": "Đặng Ngọc Hải",
+   "institution_id": "E01",
+   "title": "Dr.",
+   "email": "hai.dang6@aurora.example",
+   "phone": "+84 967 927 840"
+  },
+  {
+   "id": "E02-1",
+   "name": "Huỳnh Thị Hạnh",
+   "institution_id": "E02",
+   "title": "Dr.",
+   "email": "hanh.huynh2@lotus.fab.example",
+   "phone": "+84 939 581 301"
+  },
+  {
+   "id": "E02-2",
+   "name": "Phạm Anh Uyên",
+   "institution_id": "E02",
+   "title": "Prof.",
+   "email": "uyen.pham1@lotus.fab.example",
+   "phone": "+84 971 768 452"
+  },
+  {
+   "id": "E02-3",
+   "name": "Võ Thị Vinh",
+   "institution_id": "E02",
+   "title": "Ms.",
+   "email": "vinh.vo7@lotus.fab.example",
+   "phone": "+84 935 589 282"
+  },
+  {
+   "id": "E03-1",
+   "name": "Võ Hữu Châu",
+   "institution_id": "E03",
+   "title": "Prof.",
+   "email": "chau.vo7@pegasus.example",
+   "phone": "+84 969 511 861"
+  },
+  {
+   "id": "E03-2",
+   "name": "Ngô Minh Hà",
+   "institution_id": "E03",
+   "title": "Mr.",
+   "email": "ha.ngo3@pegasus.example",
+   "phone": "+84 913 254 704"
+  },
+  {
+   "id": "E03-3",
+   "name": "Võ Minh Uyên",
+   "institution_id": "E03",
+   "title": "Dr.",
+   "email": "uyen.vo8@pegasus.example",
+   "phone": "+84 994 458 259"
+  },
+  {
+   "id": "E04-1",
+   "name": "Nguyễn Văn Linh",
+   "institution_id": "E04",
+   "title": "Mr.",
+   "email": "linh.nguyen2@orion.example",
+   "phone": "+84 977 867 242"
+  },
+  {
+   "id": "E04-2",
+   "name": "Phạm Quốc An",
+   "institution_id": "E04",
+   "title": "Dr.",
+   "email": "an.pham5@orion.example",
+   "phone": "+84 937 399 613"
+  },
+  {
+   "id": "E04-3",
+   "name": "Đỗ Hữu Khoa",
+   "institution_id": "E04",
+   "title": "Prof.",
+   "email": "khoa.do9@orion.example",
+   "phone": "+84 963 954 234"
+  }
+ ],
+ "meetings": [
+  {
+   "id": "M1",
+   "n": 1,
+   "date": "2026-01-14",
+   "lang": "en",
+   "chair_id": "U05-1",
+   "attendee_ids": [
+    "E01-1",
+    "E01-3",
+    "E02-1",
+    "E02-3",
+    "E03-1",
+    "E03-2",
+    "U01-2",
+    "U01-3",
+    "U02-2",
+    "U02-4",
+    "U03-1",
+    "U03-2",
+    "U03-3",
+    "U03-4",
+    "U04-1",
+    "U04-2",
+    "U04-4",
+    "U05-1",
+    "U05-4",
+    "U06-1",
+    "U06-4",
+    "U07-2",
+    "U07-3",
+    "U08-1"
+   ],
+   "absent_ids": [
+    "U01-1",
+    "U04-3",
+    "U05-2"
+   ],
+   "new_commitment_ids": [
+    "C1",
+    "C2",
+    "C3",
+    "C4"
+   ],
+   "reviewed_commitment_ids": [],
+   "decision_ids": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "M2",
+   "n": 2,
+   "date": "2026-02-25",
+   "lang": "vi",
+   "chair_id": "U05-1",
+   "attendee_ids": [
+    "E01-1",
+    "E01-2",
+    "E01-3",
+    "E02-1",
+    "E02-3",
+    "E03-1",
+    "E03-2",
+    "E03-3",
+    "E04-1",
+    "E04-2",
+    "E04-3",
+    "U01-1",
+    "U01-2",
+    "U01-3",
+    "U02-2",
+    "U02-3",
+    "U03-3",
+    "U03-4",
+    "U04-2",
+    "U04-3",
+    "U05-1",
+    "U05-3",
+    "U06-1",
+    "U06-3",
+    "U06-4",
+    "U07-3",
+    "U07-4",
+    "U08-1",
+    "U08-2",
+    "U08-3",
+    "U08-4"
+   ],
+   "absent_ids": [
+    "U02-4",
+    "U04-1"
+   ],
+   "new_commitment_ids": [
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9"
+   ],
+   "reviewed_commitment_ids": [
+    "C1",
+    "C2",
+    "C3",
+    "C4"
+   ],
+   "decision_ids": [
+    "D3",
+    "D4"
+   ]
+  },
+  {
+   "id": "M3",
+   "n": 3,
+   "date": "2026-04-08",
+   "lang": "en",
+   "chair_id": "U05-1",
+   "attendee_ids": [
+    "E01-1",
+    "E03-3",
+    "E04-1",
+    "E04-2",
+    "E04-3",
+    "U01-1",
+    "U01-2",
+    "U01-3",
+    "U01-4",
+    "U02-1",
+    "U02-2",
+    "U02-3",
+    "U02-4",
+    "U03-1",
+    "U03-2",
+    "U03-3",
+    "U03-4",
+    "U04-2",
+    "U05-1",
+    "U05-3",
+    "U05-4",
+    "U06-2",
+    "U07-1",
+    "U08-3",
+    "U08-4"
+   ],
+   "absent_ids": [
+    "U04-1",
+    "U07-2",
+    "E01-3"
+   ],
+   "new_commitment_ids": [
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14"
+   ],
+   "reviewed_commitment_ids": [
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9"
+   ],
+   "decision_ids": [
+    "D5",
+    "D6"
+   ]
+  },
+  {
+   "id": "M4",
+   "n": 4,
+   "date": "2026-05-20",
+   "lang": "vi",
+   "chair_id": "U05-1",
+   "attendee_ids": [
+    "E01-2",
+    "E01-3",
+    "E02-1",
+    "E02-3",
+    "E04-1",
+    "E04-2",
+    "U01-2",
+    "U02-1",
+    "U02-2",
+    "U02-4",
+    "U03-1",
+    "U03-4",
+    "U04-1",
+    "U04-2",
+    "U04-3",
+    "U05-1",
+    "U05-2",
+    "U06-1",
+    "U06-3",
+    "U06-4",
+    "U07-1",
+    "U07-2",
+    "U07-3",
+    "U07-4",
+    "U08-1",
+    "U08-3",
+    "U08-4"
+   ],
+   "absent_ids": [
+    "U01-3",
+    "U05-4",
+    "E03-1"
+   ],
+   "new_commitment_ids": [
+    "C15",
+    "C16",
+    "C17",
+    "C18",
+    "C19"
+   ],
+   "reviewed_commitment_ids": [
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14"
+   ],
+   "decision_ids": [
+    "D7",
+    "D8"
+   ]
+  },
+  {
+   "id": "M5",
+   "n": 5,
+   "date": "2026-07-01",
+   "lang": "en",
+   "chair_id": "U05-1",
+   "attendee_ids": [
+    "E01-3",
+    "E02-1",
+    "E02-2",
+    "E02-3",
+    "E04-3",
+    "U01-3",
+    "U01-4",
+    "U02-1",
+    "U02-2",
+    "U02-3",
+    "U02-4",
+    "U03-1",
+    "U03-3",
+    "U03-4",
+    "U04-3",
+    "U04-4",
+    "U05-1",
+    "U05-2",
+    "U05-3",
+    "U06-3",
+    "U06-4",
+    "U07-3",
+    "U08-1",
+    "U08-2"
+   ],
+   "absent_ids": [
+    "U01-2",
+    "U04-1",
+    "U06-2"
+   ],
+   "new_commitment_ids": [
+    "C20",
+    "C21",
+    "C22",
+    "C23",
+    "C24",
+    "C25"
+   ],
+   "reviewed_commitment_ids": [
+    "C15",
+    "C16",
+    "C17",
+    "C18",
+    "C19"
+   ],
+   "decision_ids": [
+    "D9",
+    "D10"
+   ]
+  },
+  {
+   "id": "M6",
+   "n": 6,
+   "date": "2026-08-12",
+   "lang": "vi",
+   "chair_id": "U05-1",
+   "attendee_ids": [
+    "E01-1",
+    "E01-3",
+    "E02-2",
+    "E03-1",
+    "E03-2",
+    "E03-3",
+    "E04-2",
+    "E04-3",
+    "U01-1",
+    "U01-2",
+    "U01-4",
+    "U02-1",
+    "U02-2",
+    "U02-3",
+    "U02-4",
+    "U03-2",
+    "U03-3",
+    "U03-4",
+    "U04-4",
+    "U05-1",
+    "U05-2",
+    "U05-3",
+    "U05-4",
+    "U06-4",
+    "U07-2",
+    "U07-4",
+    "U08-2",
+    "U08-3",
+    "U08-4"
+   ],
+   "absent_ids": [
+    "U01-3",
+    "U06-1",
+    "U07-3"
+   ],
+   "new_commitment_ids": [
+    "C26",
+    "C27",
+    "C28",
+    "C29",
+    "C30"
+   ],
+   "reviewed_commitment_ids": [
+    "C20",
+    "C21",
+    "C22",
+    "C23",
+    "C24",
+    "C25"
+   ],
+   "decision_ids": [
+    "D11",
+    "D12",
+    "D13"
+   ]
+  },
+  {
+   "id": "M7",
+   "n": 7,
+   "date": "2026-09-16",
+   "lang": "en",
+   "chair_id": "U05-1",
+   "attendee_ids": [
+    "E02-1",
+    "E02-3",
+    "E03-1",
+    "E04-1",
+    "U01-4",
+    "U02-2",
+    "U02-4",
+    "U03-2",
+    "U03-3",
+    "U03-4",
+    "U04-1",
+    "U04-4",
+    "U05-1",
+    "U05-3",
+    "U05-4",
+    "U06-4",
+    "U07-1",
+    "U08-1",
+    "U08-2",
+    "U08-3",
+    "U08-4"
+   ],
+   "absent_ids": [
+    "U01-1",
+    "U01-3",
+    "U02-1"
+   ],
+   "new_commitment_ids": [
+    "C31",
+    "C32",
+    "C33",
+    "C34",
+    "C35"
+   ],
+   "reviewed_commitment_ids": [
+    "C26",
+    "C27",
+    "C28",
+    "C29",
+    "C30"
+   ],
+   "decision_ids": [
+    "D14",
+    "D15",
+    "D16"
+   ]
+  },
+  {
+   "id": "M8",
+   "n": 8,
+   "date": "2026-10-07",
+   "lang": "vi",
+   "chair_id": "U05-1",
+   "attendee_ids": [
+    "E01-1",
+    "E02-1",
+    "E02-3",
+    "E04-1",
+    "E04-2",
+    "U01-1",
+    "U01-3",
+    "U01-4",
+    "U02-3",
+    "U02-4",
+    "U03-3",
+    "U03-4",
+    "U04-2",
+    "U05-1",
+    "U05-2",
+    "U05-4",
+    "U06-1",
+    "U06-4",
+    "U07-1",
+    "U07-2",
+    "U07-3",
+    "U07-4",
+    "U08-1",
+    "U08-2"
+   ],
+   "absent_ids": [
+    "U03-2",
+    "U04-4",
+    "U08-3"
+   ],
+   "new_commitment_ids": [
+    "C36",
+    "C37",
+    "C38",
+    "C39",
+    "C40"
+   ],
+   "reviewed_commitment_ids": [
+    "C31",
+    "C32",
+    "C33",
+    "C34",
+    "C35"
+   ],
+   "decision_ids": [
+    "D17",
+    "D18",
+    "D19"
+   ]
+  }
+ ],
+ "commitments": [
+  {
+   "id": "C1",
+   "meeting_id": "M1",
+   "owner_id": "U07-2",
+   "institution_id": "U07",
+   "program_id": "P2",
+   "kind": "lab",
+   "original_due": "2026-03-03",
+   "due": "2026-03-03",
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-02-24",
+   "reported_in": "M2",
+   "explicit_in_list": false
+  },
+  {
+   "id": "C2",
+   "meeting_id": "M1",
+   "owner_id": "U07-2",
+   "institution_id": "U07",
+   "program_id": "P2",
+   "kind": "roster",
+   "original_due": "2026-02-09",
+   "due": "2026-03-07",
+   "extended": true,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M2",
+   "explicit_in_list": false
+  },
+  {
+   "id": "C3",
+   "meeting_id": "M1",
+   "owner_id": "U01-4",
+   "institution_id": "U01",
+   "program_id": "P2",
+   "kind": "rubric",
+   "original_due": "2026-02-05",
+   "due": "2026-03-02",
+   "extended": true,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M2",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C4",
+   "meeting_id": "M1",
+   "owner_id": "E01-3",
+   "institution_id": "E01",
+   "program_id": "P3",
+   "kind": "credit",
+   "original_due": "2026-02-11",
+   "due": "2026-02-11",
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-02-15",
+   "reported_in": "M2",
+   "explicit_in_list": false
+  },
+  {
+   "id": "C5",
+   "meeting_id": "M2",
+   "owner_id": "U06-2",
+   "institution_id": "U06",
+   "program_id": "P1",
+   "kind": "equipment",
+   "original_due": "2026-04-09",
+   "due": "2026-05-04",
+   "extended": true,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M3",
+   "explicit_in_list": false
+  },
+  {
+   "id": "C6",
+   "meeting_id": "M2",
+   "owner_id": "U03-3",
+   "institution_id": "U03",
+   "program_id": "P1",
+   "kind": "slides",
+   "original_due": "2026-03-21",
+   "due": "2026-03-21",
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-03-16",
+   "reported_in": "M3",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C7",
+   "meeting_id": "M2",
+   "owner_id": "U07-3",
+   "institution_id": "U07",
+   "program_id": "P3",
+   "kind": "equipment",
+   "original_due": "2026-04-05",
+   "due": "2026-04-05",
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-04-03",
+   "reported_in": "M3",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C8",
+   "meeting_id": "M2",
+   "owner_id": "U03-4",
+   "institution_id": "U03",
+   "program_id": "P1",
+   "kind": "credit",
+   "original_due": null,
+   "due": null,
+   "extended": false,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M3",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C9",
+   "meeting_id": "M2",
+   "owner_id": "U06-2",
+   "institution_id": "U06",
+   "program_id": "P3",
+   "kind": "credit",
+   "original_due": null,
+   "due": null,
+   "extended": false,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M3",
+   "explicit_in_list": false
+  },
+  {
+   "id": "C10",
+   "meeting_id": "M3",
+   "owner_id": "U04-4",
+   "institution_id": "U04",
+   "program_id": "P3",
+   "kind": "equipment",
+   "original_due": "2026-05-23",
+   "due": "2026-05-23",
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-05-19",
+   "reported_in": "M4",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C11",
+   "meeting_id": "M3",
+   "owner_id": "E03-3",
+   "institution_id": "E03",
+   "program_id": "P2",
+   "kind": "slides",
+   "original_due": "2026-05-11",
+   "due": "2026-05-11",
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-05-14",
+   "reported_in": "M4",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C12",
+   "meeting_id": "M3",
+   "owner_id": "U03-3",
+   "institution_id": "U03",
+   "program_id": "P2",
+   "kind": "credit",
+   "original_due": "2026-05-07",
+   "due": "2026-05-22",
+   "extended": true,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M4",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C13",
+   "meeting_id": "M3",
+   "owner_id": "E03-1",
+   "institution_id": "E03",
+   "program_id": "P1",
+   "kind": "equipment",
+   "original_due": "2026-05-17",
+   "due": "2026-05-17",
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-05-19",
+   "reported_in": "M4",
+   "explicit_in_list": false
+  },
+  {
+   "id": "C14",
+   "meeting_id": "M3",
+   "owner_id": "U05-4",
+   "institution_id": "U05",
+   "program_id": "P2",
+   "kind": "roster",
+   "original_due": "2026-06-03",
+   "due": "2026-06-30",
+   "extended": true,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M4",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C15",
+   "meeting_id": "M4",
+   "owner_id": "E03-1",
+   "institution_id": "E03",
+   "program_id": "P2",
+   "kind": "roster",
+   "original_due": "2026-07-15",
+   "due": "2026-07-15",
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-06-30",
+   "reported_in": "M5",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C16",
+   "meeting_id": "M4",
+   "owner_id": "U08-3",
+   "institution_id": "U08",
+   "program_id": "P2",
+   "kind": "credit",
+   "original_due": "2026-06-26",
+   "due": "2026-06-26",
+   "extended": false,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M5",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C17",
+   "meeting_id": "M4",
+   "owner_id": "E01-1",
+   "institution_id": "E01",
+   "program_id": "P3",
+   "kind": "roster",
+   "original_due": "2026-06-20",
+   "due": "2026-06-20",
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-06-20",
+   "reported_in": "M5",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C18",
+   "meeting_id": "M4",
+   "owner_id": "E01-1",
+   "institution_id": "E01",
+   "program_id": "P2",
+   "kind": "rubric",
+   "original_due": "2026-07-01",
+   "due": "2026-07-16",
+   "extended": true,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M5",
+   "explicit_in_list": false
+  },
+  {
+   "id": "C19",
+   "meeting_id": "M4",
+   "owner_id": "U08-2",
+   "institution_id": "U08",
+   "program_id": "P2",
+   "kind": "lab",
+   "original_due": "2026-06-21",
+   "due": "2026-06-21",
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-06-14",
+   "reported_in": "M5",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C20",
+   "meeting_id": "M5",
+   "owner_id": "U05-2",
+   "institution_id": "U05",
+   "program_id": "P2",
+   "kind": "equipment",
+   "original_due": "2026-08-06",
+   "due": "2026-08-29",
+   "extended": true,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M6",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C21",
+   "meeting_id": "M5",
+   "owner_id": "U01-4",
+   "institution_id": "U01",
+   "program_id": "P1",
+   "kind": "roster",
+   "original_due": null,
+   "due": null,
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-08-09",
+   "reported_in": "M6",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C22",
+   "meeting_id": "M5",
+   "owner_id": "U08-3",
+   "institution_id": "U08",
+   "program_id": "P1",
+   "kind": "equipment",
+   "original_due": "2026-08-14",
+   "due": "2026-08-14",
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-08-11",
+   "reported_in": "M6",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C23",
+   "meeting_id": "M5",
+   "owner_id": "U04-1",
+   "institution_id": "U04",
+   "program_id": "P1",
+   "kind": "credit",
+   "original_due": "2026-08-03",
+   "due": "2026-09-04",
+   "extended": true,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M6",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C24",
+   "meeting_id": "M5",
+   "owner_id": "U04-1",
+   "institution_id": "U04",
+   "program_id": "P2",
+   "kind": "credit",
+   "original_due": "2026-08-22",
+   "due": "2026-08-22",
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-08-11",
+   "reported_in": "M6",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C25",
+   "meeting_id": "M5",
+   "owner_id": "U04-1",
+   "institution_id": "U04",
+   "program_id": "P2",
+   "kind": "roster",
+   "original_due": "2026-07-31",
+   "due": "2026-08-29",
+   "extended": true,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M6",
+   "explicit_in_list": false
+  },
+  {
+   "id": "C26",
+   "meeting_id": "M6",
+   "owner_id": "U02-4",
+   "institution_id": "U02",
+   "program_id": "P2",
+   "kind": "equipment",
+   "original_due": "2026-09-26",
+   "due": "2026-09-26",
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-09-15",
+   "reported_in": "M7",
+   "explicit_in_list": false
+  },
+  {
+   "id": "C27",
+   "meeting_id": "M6",
+   "owner_id": "U08-3",
+   "institution_id": "U08",
+   "program_id": "P1",
+   "kind": "slides",
+   "original_due": "2026-09-11",
+   "due": "2026-09-11",
+   "extended": false,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M7",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C28",
+   "meeting_id": "M6",
+   "owner_id": "U06-3",
+   "institution_id": "U06",
+   "program_id": "P2",
+   "kind": "roster",
+   "original_due": "2026-09-07",
+   "due": "2026-09-07",
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-09-04",
+   "reported_in": "M7",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C29",
+   "meeting_id": "M6",
+   "owner_id": "U07-4",
+   "institution_id": "U07",
+   "program_id": "P1",
+   "kind": "lab",
+   "original_due": null,
+   "due": null,
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-09-11",
+   "reported_in": "M7",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C30",
+   "meeting_id": "M6",
+   "owner_id": "U03-1",
+   "institution_id": "U03",
+   "program_id": "P2",
+   "kind": "slides",
+   "original_due": "2026-09-07",
+   "due": "2026-10-12",
+   "extended": true,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M7",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C31",
+   "meeting_id": "M7",
+   "owner_id": "U07-3",
+   "institution_id": "U07",
+   "program_id": "P2",
+   "kind": "equipment",
+   "original_due": "2026-10-10",
+   "due": "2026-10-10",
+   "extended": false,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M8",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C32",
+   "meeting_id": "M7",
+   "owner_id": "E02-2",
+   "institution_id": "E02",
+   "program_id": "P2",
+   "kind": "roster",
+   "original_due": null,
+   "due": null,
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-10-06",
+   "reported_in": "M8",
+   "explicit_in_list": false
+  },
+  {
+   "id": "C33",
+   "meeting_id": "M7",
+   "owner_id": "U06-4",
+   "institution_id": "U06",
+   "program_id": "P3",
+   "kind": "lab",
+   "original_due": "2026-10-20",
+   "due": "2026-10-20",
+   "extended": false,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M8",
+   "explicit_in_list": false
+  },
+  {
+   "id": "C34",
+   "meeting_id": "M7",
+   "owner_id": "U07-1",
+   "institution_id": "U07",
+   "program_id": "P1",
+   "kind": "roster",
+   "original_due": "2026-11-01",
+   "due": "2026-11-01",
+   "extended": false,
+   "status": "done",
+   "done_date": "2026-10-06",
+   "reported_in": "M8",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C35",
+   "meeting_id": "M7",
+   "owner_id": "U06-2",
+   "institution_id": "U06",
+   "program_id": "P2",
+   "kind": "lab",
+   "original_due": null,
+   "due": null,
+   "extended": false,
+   "status": "open",
+   "done_date": null,
+   "reported_in": "M8",
+   "explicit_in_list": true
+  },
+  {
+   "id": "C36",
+   "meeting_id": "M8",
+   "owner_id": "U02-1",
+   "institution_id": "U02",
+   "program_id": "P3",
+   "kind": "credit",
+   "original_due": null,
+   "due": null,
+   "extended": false,
+   "status": "open",
+   "done_date": null,
+   "reported_in": null,
+   "explicit_in_list": true
+  },
+  {
+   "id": "C37",
+   "meeting_id": "M8",
+   "owner_id": "U07-1",
+   "institution_id": "U07",
+   "program_id": "P3",
+   "kind": "lab",
+   "original_due": "2026-11-04",
+   "due": "2026-11-04",
+   "extended": false,
+   "status": "open",
+   "done_date": null,
+   "reported_in": null,
+   "explicit_in_list": true
+  },
+  {
+   "id": "C38",
+   "meeting_id": "M8",
+   "owner_id": "U02-3",
+   "institution_id": "U02",
+   "program_id": "P2",
+   "kind": "rubric",
+   "original_due": "2026-11-14",
+   "due": "2026-11-14",
+   "extended": false,
+   "status": "open",
+   "done_date": null,
+   "reported_in": null,
+   "explicit_in_list": false
+  },
+  {
+   "id": "C39",
+   "meeting_id": "M8",
+   "owner_id": "U08-4",
+   "institution_id": "U08",
+   "program_id": "P1",
+   "kind": "credit",
+   "original_due": "2026-11-13",
+   "due": "2026-11-13",
+   "extended": false,
+   "status": "open",
+   "done_date": null,
+   "reported_in": null,
+   "explicit_in_list": true
+  },
+  {
+   "id": "C40",
+   "meeting_id": "M8",
+   "owner_id": "U01-4",
+   "institution_id": "U01",
+   "program_id": "P1",
+   "kind": "lab",
+   "original_due": "2026-11-14",
+   "due": "2026-11-14",
+   "extended": false,
+   "status": "open",
+   "done_date": null,
+   "reported_in": null,
+   "explicit_in_list": true
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "meeting_id": "M1",
+   "program_id": "P1",
+   "en": "approve the joint timetable for Semiconductor Process Fundamentals",
+   "vi": "thông qua thời khóa biểu chung của học phần Cơ sở Công nghệ Chế tạo Vi mạch"
+  },
+  {
+   "id": "D2",
+   "meeting_id": "M1",
+   "program_id": "P1",
+   "en": "adopt the shared grading scale for Semiconductor Process Fundamentals",
+   "vi": "áp dụng thang điểm chung cho học phần Cơ sở Công nghệ Chế tạo Vi mạch"
+  },
+  {
+   "id": "D3",
+   "meeting_id": "M2",
+   "program_id": "P1",
+   "en": "adopt the shared grading scale for Semiconductor Process Fundamentals",
+   "vi": "áp dụng thang điểm chung cho học phần Cơ sở Công nghệ Chế tạo Vi mạch"
+  },
+  {
+   "id": "D4",
+   "meeting_id": "M2",
+   "program_id": "P2",
+   "en": "adopt the shared grading scale for IC Design Laboratory",
+   "vi": "áp dụng thang điểm chung cho học phần Thực hành Thiết kế Vi mạch"
+  },
+  {
+   "id": "D5",
+   "meeting_id": "M3",
+   "program_id": "P1",
+   "en": "extend the pilot of Semiconductor Process Fundamentals by one semester",
+   "vi": "kéo dài giai đoạn thí điểm học phần Cơ sở Công nghệ Chế tạo Vi mạch thêm một học kỳ"
+  },
+  {
+   "id": "D6",
+   "meeting_id": "M3",
+   "program_id": "P1",
+   "en": "extend the pilot of Semiconductor Process Fundamentals by one semester",
+   "vi": "kéo dài giai đoạn thí điểm học phần Cơ sở Công nghệ Chế tạo Vi mạch thêm một học kỳ"
+  },
+  {
+   "id": "D7",
+   "meeting_id": "M4",
+   "program_id": "P1",
+   "en": "adopt the shared grading scale for Semiconductor Process Fundamentals",
+   "vi": "áp dụng thang điểm chung cho học phần Cơ sở Công nghệ Chế tạo Vi mạch"
+  },
+  {
+   "id": "D8",
+   "meeting_id": "M4",
+   "program_id": "P3",
+   "en": "adopt the shared grading scale for Packaging and Test",
+   "vi": "áp dụng thang điểm chung cho học phần Đóng gói và Kiểm thử"
+  },
+  {
+   "id": "D9",
+   "meeting_id": "M5",
+   "program_id": "P1",
+   "en": "set the maximum cohort size for Semiconductor Process Fundamentals to 30 students",
+   "vi": "đặt quy mô tối đa mỗi khóa của học phần Cơ sở Công nghệ Chế tạo Vi mạch là 30 sinh viên"
+  },
+  {
+   "id": "D10",
+   "meeting_id": "M5",
+   "program_id": "P1",
+   "en": "extend the pilot of Semiconductor Process Fundamentals by one semester",
+   "vi": "kéo dài giai đoạn thí điểm học phần Cơ sở Công nghệ Chế tạo Vi mạch thêm một học kỳ"
+  },
+  {
+   "id": "D11",
+   "meeting_id": "M6",
+   "program_id": "P3",
+   "en": "extend the pilot of Packaging and Test by one semester",
+   "vi": "kéo dài giai đoạn thí điểm học phần Đóng gói và Kiểm thử thêm một học kỳ"
+  },
+  {
+   "id": "D12",
+   "meeting_id": "M6",
+   "program_id": "P1",
+   "en": "set the maximum cohort size for Semiconductor Process Fundamentals to 30 students",
+   "vi": "đặt quy mô tối đa mỗi khóa của học phần Cơ sở Công nghệ Chế tạo Vi mạch là 30 sinh viên"
+  },
+  {
+   "id": "D13",
+   "meeting_id": "M6",
+   "program_id": "P2",
+   "en": "extend the pilot of IC Design Laboratory by one semester",
+   "vi": "kéo dài giai đoạn thí điểm học phần Thực hành Thiết kế Vi mạch thêm một học kỳ"
+  },
+  {
+   "id": "D14",
+   "meeting_id": "M7",
+   "program_id": "P3",
+   "en": "approve the joint timetable for Packaging and Test",
+   "vi": "thông qua thời khóa biểu chung của học phần Đóng gói và Kiểm thử"
+  },
+  {
+   "id": "D15",
+   "meeting_id": "M7",
+   "program_id": "P1",
+   "en": "hold the next cohort kick-off for Semiconductor Process Fundamentals online",
+   "vi": "tổ chức buổi khai giảng khóa tiếp theo của học phần Cơ sở Công nghệ Chế tạo Vi mạch theo hình thức trực tuyến"
+  },
+  {
+   "id": "D16",
+   "meeting_id": "M7",
+   "program_id": "P2",
+   "en": "adopt the shared grading scale for IC Design Laboratory",
+   "vi": "áp dụng thang điểm chung cho học phần Thực hành Thiết kế Vi mạch"
+  },
+  {
+   "id": "D17",
+   "meeting_id": "M8",
+   "program_id": "P2",
+   "en": "set the maximum cohort size for IC Design Laboratory to 25 students",
+   "vi": "đặt quy mô tối đa mỗi khóa của học phần Thực hành Thiết kế Vi mạch là 25 sinh viên"
+  },
+  {
+   "id": "D18",
+   "meeting_id": "M8",
+   "program_id": "P1",
+   "en": "hold the next cohort kick-off for Semiconductor Process Fundamentals online",
+   "vi": "tổ chức buổi khai giảng khóa tiếp theo của học phần Cơ sở Công nghệ Chế tạo Vi mạch theo hình thức trực tuyến"
+  },
+  {
+   "id": "D19",
+   "meeting_id": "M8",
+   "program_id": "P3",
+   "en": "extend the pilot of Packaging and Test by one semester",
+   "vi": "kéo dài giai đoạn thí điểm học phần Đóng gói và Kiểm thử thêm một học kỳ"
+  }
+ ],
+ "programs": [
+  {
+   "id": "P1",
+   "en": "Semiconductor Process Fundamentals",
+   "vi": "Cơ sở Công nghệ Chế tạo Vi mạch"
+  },
+  {
+   "id": "P2",
+   "en": "IC Design Laboratory",
+   "vi": "Thực hành Thiết kế Vi mạch"
+  },
+  {
+   "id": "P3",
+   "en": "Packaging and Test",
+   "vi": "Đóng gói và Kiểm thử"
+  }
+ ]
+}

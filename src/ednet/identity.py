@@ -19,6 +19,7 @@ RELEASE_ROLES = frozenset({ROLE_NETWORK_ADMIN, ROLE_COORDINATOR, ROLE_REVIEWER})
 class Principal:
     user_id: str
     role: str
+    institution: str | None = None  # tenant for scope filtering (None = no institution-internal access)
 
     @property
     def is_agent(self) -> bool:
