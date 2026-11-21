@@ -373,6 +373,7 @@
   "question": "Đơn vị nào có số sinh viên đăng ký cao nhất ở học phần Đóng gói và Kiểm thử trong 2026Q3?",
   "gold": {
    "orgs": [
+    "Dong Hai University of Science",
     "Nam Bo University of Engineering"
    ],
    "sources": [

@@ -663,10 +663,11 @@ def _make_tasks(sc: Scenario, rng: random.Random) -> None:
             add("kpi", lang, qq, {"numbers": [rate], "tolerance": 0.6, "sources": ["kpi"], "answerable": True})
         else:
             rows = [r for r in sc.kpi if r.program_id == pid and r.quarter == q_]
-            top = max(rows, key=lambda r: (r.enrolled, r.institution_id))
+            best = max(r.enrolled for r in rows)
+            tops = [r for r in rows if r.enrolled == best]  # a tie is a tie: every institution at the maximum is a correct answer
             qq = (f"Which institution had the highest enrolment in {_prog(pid, 'en')} in {q_}?" if lang == "en"
                   else f"Đơn vị nào có số sinh viên đăng ký cao nhất ở học phần {_prog(pid, 'vi')} trong {q_}?")
-            add("kpi", lang, qq, {"orgs": [sc.inst(top.institution_id).name_en], "sources": ["kpi"], "answerable": True})
+            add("kpi", lang, qq, {"orgs": [sc.inst(r.institution_id).name_en for r in tops], "sources": ["kpi"], "answerable": True})
 
     # 4. generation: minutes from a transcript
     step = max(1, len(sc.meetings) // 8)

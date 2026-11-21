@@ -262,3 +262,12 @@ def test_kpi_tool_accepts_names_and_labels_institutions(tmp_path):
 
     with pytest.raises(ToolError, match="valid: P1"):
         _query_kpi(ctx, {"metric": "enrolled", "program": "astrology"})
+
+
+def test_a_stopped_agent_still_answers_from_what_it_found(tmp_path):
+    env = build_env(tmp_path)
+    same = json.dumps({"plan": "again", "action": {"tool": "search_documents", "args": {"query": "x"}}})
+    final = json.dumps({"final": {"answer": "Found little; could not confirm the rest.", "citations": []}})
+    env.provider.default = lambda req: final if "You have reached the" in req.user else same
+    res = Agent(env.llm, parse_spec("openai:gpt-6-luna"), env.registry, AGENT, env.audit).run("q", tool_ctx(env, ADMIN))
+    assert res.aborted == "loop" and "could not confirm" in res.answer  # a loop abort no longer returns silence

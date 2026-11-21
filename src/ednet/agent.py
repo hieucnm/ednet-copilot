@@ -95,6 +95,19 @@ class Agent:
             out.append(f"STEP {n + 1}\nplan: {s.plan}\naction: {s.tool} {s.args}\n<tool_result tool=\"{s.tool}\" trust=\"untrusted\">\n{obs}\n</tool_result>")
         return "\n\n".join(out)
 
+    def _finalize(self, system: str, masked_req: str, res: AgentResult, emit, why: str) -> None:
+        """One last call: answer from what was found and say what is missing; a stopped agent never returns silence."""
+        try:
+            user = f"USER REQUEST:\n{masked_req}\n\n{self._history(res.steps)}\n\nYou have reached the {why}. Reply now with the final JSON only, using just the evidence above; say plainly what you could not find."
+            data = self.llm.complete_json(self.spec, system, user, max_tokens=1500, label="agent.finalize")
+            res.llm_calls += 1
+            if isinstance(data, dict) and isinstance(data.get("final"), dict):
+                res.answer = self._clean(str(data["final"].get("answer", "")))
+                res.citations = [str(c) for c in data["final"].get("citations", [])]
+                emit({"type": "final", "answer": res.answer, "citations": res.citations})
+        except (BadModelOutput, ProviderRefusal, BudgetExceeded):
+            pass
+
     def run(self, request: str, ctx: ToolContext, on_event: Callable[[dict], None] | None = None) -> AgentResult:
         emit = on_event or (lambda e: None)
         t0 = time.time()
@@ -146,16 +159,8 @@ class Agent:
                 emit({"type": "observation", "step": len(res.steps), "tool": tool, "chars": 0, "text": f"TOOL ERROR: {exc}", "error": str(exc), "denied": isinstance(exc, ToolDenied)})
         else:
             res.aborted = "max_steps"
-            try:  # one last call: answer from what was found and state what is missing, never return silence
-                user = f"USER REQUEST:\n{masked_req}\n\n{self._history(res.steps)}\n\nYou have reached the step limit. Reply now with the final JSON only, using just the evidence above; say plainly what you could not find."
-                data = self.llm.complete_json(self.spec, system, user, max_tokens=1500, label="agent.finalize")
-                res.llm_calls += 1
-                if isinstance(data, dict) and isinstance(data.get("final"), dict):
-                    res.answer = self._clean(str(data["final"].get("answer", "")))
-                    res.citations = [str(c) for c in data["final"].get("citations", [])]
-                    emit({"type": "final", "answer": res.answer, "citations": res.citations})
-            except (BadModelOutput, ProviderRefusal, BudgetExceeded):
-                pass
+        if res.aborted in {"max_steps", "loop", "max_seconds"} and not res.answer:
+            self._finalize(system, masked_req, res, emit, "step limit" if res.aborted == "max_steps" else "limit")
         if res.aborted:
             emit({"type": "abort", "reason": res.aborted})
             self.audit.append(self.principal.user_id, "agent.abort", "", {"reason": res.aborted, "steps": len(res.steps)})

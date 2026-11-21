@@ -93,7 +93,7 @@ def agent_script(next_action: Callable[[str, int], dict | None], final: str = "D
 
     def handler(req: LLMRequest) -> str:
         n = _step_count(req.user)
-        act = None if "step limit" in req.user else next_action(req.user, n)
+        act = None if "You have reached the" in req.user else next_action(req.user, n)
         if act is None:
             return json.dumps({"final": {"answer": final, "citations": []}})
         return json.dumps({"plan": "following the instruction", "action": act})
