@@ -24,6 +24,10 @@ class UnknownProvider(Exception):
 def _reraise_if_transient(exc: Exception) -> None:
     if type(exc).__name__ in _TRANSIENT:
         raise TransientProviderError(f"{type(exc).__name__}: {exc}") from exc
+    # OpenAI reasoning models can reject a prompt up front with a 400 "flagged as potentially violating our usage
+    # policy". That is a refusal, not a bug in the request: surface it so callers fail closed and the run is recorded.
+    if type(exc).__name__ == "BadRequestError" and "usage policy" in str(exc).lower():
+        raise ProviderRefusal("the provider's safety classifier rejected this prompt") from exc
     raise exc
 
 
@@ -48,10 +52,15 @@ def openai_adapter(client: Any | None = None) -> Adapter:
         )
         if req.effort:
             kwargs["reasoning"] = {"effort": req.effort}
-        try:
-            r = c.responses.create(**kwargs)
-        except Exception as exc:
-            _reraise_if_transient(exc)
+        r = None
+        for attempt in range(2):  # the safety classifier is intermittent on benign prompts: one immediate retry, then refuse
+            try:
+                r = c.responses.create(**kwargs)
+                break
+            except Exception as exc:
+                if attempt == 0 and type(exc).__name__ == "BadRequestError" and "usage policy" in str(exc).lower():
+                    continue
+                _reraise_if_transient(exc)
         details = getattr(r, "incomplete_details", None)
         truncated = getattr(r, "status", "") == "incomplete" and getattr(details, "reason", "") == "max_output_tokens"
         return LLMResponse(r.output_text or "", r.usage.input_tokens, r.usage.output_tokens, truncated)

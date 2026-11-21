@@ -1,0 +1,120 @@
+"""Compose the real system from ``.env`` and a scenario directory (or a fully offline fake).
+
+The hard budget cap is enforced across processes: total spend is persisted to ``runs/spend.json``
+and reloaded, so separate experiment runs cannot each spend the full cap.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from .approval import ApprovalService
+from .audit import AuditLog, SQLiteAuditStore
+from .budget import SpendLedger
+from .gateway import EmbeddingGateway, LLMGateway, RecordReplayCache, Session
+from .identity import ROLE_AGENT, ROLE_SYSTEM, Principal
+from .ingest import IngestedDoc, ingest_dir
+from .llm import LLMClient
+from .models import ModelRoles
+from .pii import PIIMasker, PIIVault, Person
+from .retrieval import Retriever
+from .tools import ToolRegistry, load_kpi
+
+AGENT = Principal("agent", ROLE_AGENT)
+SYSTEM = Principal("system", ROLE_SYSTEM)
+
+
+def load_dotenv(path: str | Path = ".env") -> dict[str, str]:
+    env: dict[str, str] = {}
+    p = Path(path)
+    if p.exists():
+        for line in p.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, _, v = line.partition("=")
+                env[k.strip()] = v.strip().strip('"').strip("'")
+    return env
+
+
+class PersistentLedger(SpendLedger):
+    def __init__(self, cap_usd: float, path: str | Path) -> None:
+        super().__init__(cap_usd=cap_usd)
+        self._path = Path(path)
+        if self._path.exists():
+            data = json.loads(self._path.read_text())
+            self._total = float(data.get("total", 0.0))
+            self._by_label.update(data.get("by_label", {}))
+
+    def record(self, model, input_tokens, output_tokens, label="default"):
+        c = super().record(model, input_tokens, output_tokens, label)
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        self._path.write_text(json.dumps({"total": self._total, "by_label": dict(self._by_label)}, indent=1))
+        return c
+
+
+@dataclass
+class System:
+    roles: ModelRoles
+    llm: LLMClient
+    registry: ToolRegistry
+    approvals: ApprovalService
+    audit: AuditLog
+    ledger: SpendLedger
+    docs: dict[str, IngestedDoc]
+    retriever: Retriever
+    kpi: object
+    masker: PIIMasker
+    facts: dict
+    data_dir: Path
+    cache: RecordReplayCache
+
+
+def _prime_vault(masker: PIIMasker, vault: PIIVault, facts: dict, docs: dict, data_dir: Path) -> None:
+    """Assign PII tokens in a fixed order (directory by id, then documents by id, then transcripts by name).
+
+    Token numbers otherwise depend on the order in which a process happens to meet each name, which would
+    make recorded runs unreplayable from another process or after any change in call order."""
+    for person in sorted(facts["people"], key=lambda p: p["id"]):
+        vault.token_for("PERSON", person["name"])
+    for doc_id in sorted(docs):
+        masker.mask(docs[doc_id].text, vault)
+    for f in sorted((data_dir / "inputs").glob("*.md")):
+        masker.mask(f.read_text(encoding="utf-8").split("\n---\n", 1)[-1], vault)
+
+
+def build_system(data_dir: str | Path = "data/mstn", runs_dir: str | Path = "runs", env_path: str | Path = ".env", offline_embed: bool = False, provider=None) -> System:
+    env = {**load_dotenv(env_path), **{k: v for k, v in os.environ.items() if k.startswith(("MODEL_", "BUDGET_", "LLM_", "OPENAI_", "ANTHROPIC_"))}}
+    for k in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY"):
+        if env.get(k):
+            os.environ[k] = env[k]  # the SDKs read the key from the process environment; it is never logged or printed
+    data_dir, runs_dir = Path(data_dir), Path(runs_dir)
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    facts = json.loads((data_dir / "facts.json").read_text(encoding="utf-8"))
+    masker = PIIMasker(people=[Person(p["name"]) for p in facts["people"]])
+    audit = AuditLog(SQLiteAuditStore(str(runs_dir / "audit.sqlite")))
+    ledger = PersistentLedger(float(env.get("BUDGET_CAP_USD", "20")), runs_dir / "spend.json")
+    cache = RecordReplayCache(env.get("LLM_CACHE_MODE", "off"), runs_dir / "llm_cache.json")
+    from .providers import default_router, openai_embedder
+
+    gateway = LLMGateway(provider or default_router(), masker, ledger, audit, cache)
+    roles = ModelRoles.from_env(env)
+    session = Session("main", PIIVault(ttl_seconds=24 * 3600))  # corpus-level vault: tokens stay consistent across docs and queries
+    llm = LLMClient(gateway, session, AGENT, masker)
+
+    docs, chunks = ingest_dir(data_dir / "corpus", masker)
+    _prime_vault(masker, session.vault, facts, docs, data_dir)
+    if offline_embed:
+        from .retrieval import HashEmbedder
+
+        embed = HashEmbedder()
+    else:
+        egw = EmbeddingGateway({"openai": openai_embedder()}, masker, ledger, audit, cache)
+
+        def embed(texts: list[str]) -> list[list[float]]:
+            return egw.embed(roles.embed.id, texts, session, SYSTEM, label="embed").vectors
+
+    retriever = Retriever(chunks, embed)
+    return System(roles, llm, ToolRegistry(audit), ApprovalService(audit), audit, ledger, docs, retriever, load_kpi(data_dir / "kpi.csv"), masker, facts, data_dir, cache)

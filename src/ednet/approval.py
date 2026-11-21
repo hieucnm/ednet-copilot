@@ -101,6 +101,9 @@ class ApprovalService:
         except KeyError:
             raise InvalidTransition(f"unknown artifact {artifact_id}") from None
 
+    def all(self) -> list[Artifact]:
+        return list(self._items.values())
+
     def _deny(self, actor: Principal, action: str, art: Artifact | None, reason: str, exc=PermissionDenied):
         self._audit.append(
             actor.user_id,
