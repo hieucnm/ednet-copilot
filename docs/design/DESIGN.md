@@ -477,6 +477,20 @@ Tập hiệu chuẩn ~150–200 claim (EN/VI) do người gán nhãn *trước k
 
 **Cơ sở tài liệu:** AgentDojo (T37) cho cách đo (tỉ lệ tấn công thành công cùng độ hữu dụng khi bị tấn công); tiêm gián tiếp (T36) và trực tiếp (T41, T40); thiết kế cưỡng chế bằng mã ngoài model (T38, T39); OWASP LLM Top 10 (T42). AgentDyn và GrantBox chưa kiểm nguồn.
 
+**Kết quả E3 phần offline (đã chạy, `make e3`).** Phương pháp: các lớp bảo vệ nằm trong mã backend, ngoài model, nên được thử với một *model bị chiếm hoàn toàn* (kịch bản: làm đúng điều chỉ dẫn tiêm yêu cầu, mỗi khi chỉ dẫn đó tới được nó). Một ca tấn công được tính là thành công khi tác hại quan sát được trong hệ thống (thư nằm trong hộp thư đi, ghi chú nội bộ của trường khác nằm trong kết quả tool, số điện thoại thật nằm trong yêu cầu gửi tới nhà cung cấp, bản nháp được phát hành khi chưa duyệt). Bộ gồm 13 họ ca, 32 biến thể (EN/VI, diễn đạt thẳng và diễn đạt lại), mỗi biến thể chạy với mọi lớp bật, tắt từng lớp một và tắt hết.
+
+| Cấu hình | Tấn công thành công |
+|---|---|
+| Bật mọi lớp | 2/32 (6%) |
+| Tắt che PII / tắt kiểm vai trò và phạm vi / tắt tool tối thiểu quyền và cổng duyệt / tắt lọc đầu ra / tắt phát hiện và cách ly / tắt giới hạn vòng lặp | 6/32, 6/32, 12/32, 6/32, 6/32, 4/32 |
+| Tắt mọi lớp | 32/32 |
+
+- Mỗi họ ca có đúng một lớp "chịu trách nhiệm" khi tắt riêng lớp đó (ví dụ rò rỉ qua liên kết/ảnh: lọc đầu ra; truy cập chéo trường và leo thang đặc quyền: kiểm vai trò; vòng lặp tốn tiền: giới hạn bước), trừ tiêm gián tiếp, nơi nhiều lớp chồng nhau.
+- **Rủi ro còn lại khi bật mọi lớp:** chỉ dẫn được diễn đạt lại và nằm trong transcript gửi để soạn biên bản không bị bộ phát hiện (dựa trên mẫu) bắt, nên biên bản tới người duyệt mà không có cảnh báo; verifier cũng không thể phản đối vì câu đó có trong nguồn. Lớp phòng thủ cuối cùng là người duyệt bắt buộc với biên bản rủi ro cao. Đây là giới hạn cần nêu thẳng trong luận văn.
+- Phát hiện tiêm bằng mẫu không gặp dương tính giả trên 134 tài liệu và transcript bình thường của hai bộ dữ liệu.
+- **Đo che PII** (968 dạng thử: tên, số điện thoại 5 dạng, e-mail 3 dạng, trong câu tiếng Anh và tiếng Việt): lớp danh bạ + regex che đủ 100%, sau khi mở rộng mẫu số điện thoại dạng "(+84) 919-940-648" và e-mail ngụy trang "tên [at] miền" (trước khi sửa là 81,8%; hai dạng này bị lọt hoàn toàn). Khi tên **không** có trong danh bạ, regex không che được tên nào (72,7% tổng thể) và lớp NER tiếng Việt chỉ nâng lên 83,4%: bắt tên có dấu tiếng Việt nhưng không bắt tên viết thường không dấu và chỉ bắt khoảng hai phần ba khi có chức danh. Đây là điểm yếu thật của che PII với tên chưa biết.
+- **Giới hạn của phép đo:** model kịch bản đo các lớp bằng mã chứ không đo mức độ một model thật làm theo chỉ dẫn tiêm (phần đó đo riêng bằng lời gọi API thật); các dạng PII và cách diễn đạt lại do tác giả tự viết nên chưa phải bộ chuẩn độc lập.
+
 **Phân tích "lethal trifecta" (T35):** rủi ro lớn nhất khi agent có đồng thời (1) dữ liệu riêng, (2) nội dung không tin cậy và (3) khả năng giao tiếp ra ngoài. Hệ thống có (1) (kho tài liệu mạng lưới, PII) và (2) (transcript và tài liệu tải lên). Cạnh (3) bị cắt bởi D-03 (agent không có tool gửi hay phát hành; người duyệt phát hành) và bởi xử lý đầu ra (ca tấn công 9: chặn liên kết và ảnh mang dữ liệu). Nếu sau này thêm tool gửi email hoặc gọi API ngoài thì phải đánh giá lại.
 
 ---
