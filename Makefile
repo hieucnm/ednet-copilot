@@ -13,6 +13,9 @@ test:
 data:
 	PYTHONPATH=src $(PY) -m ednet.scenario --seed 7 --meetings 8 --out data/mstn
 	PYTHONPATH=src $(PY) -m ednet.scenario --seed 7 --meetings 40 --out data/mstn_large
+	# held-out test set (final numbers only; seed 7 is the development set)
+	PYTHONPATH=src $(PY) -m ednet.scenario --seed 8 --meetings 8 --task-scale 2 --out data/mstn_s8
+	PYTHONPATH=src $(PY) -m ednet.scenario --seed 8 --meetings 40 --task-scale 2 --out data/mstn_s8_large
 
 # real provider calls (need keys in .env); the pilot is small and prints real token usage and cost
 pilot:
