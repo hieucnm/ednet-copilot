@@ -1,0 +1,467 @@
+"""Web API for the EdNet Copilot workbench (FastAPI, server-sent events for streaming runs).
+
+    python -m ednet.server --demo          # offline rule-based stand-in model, no network, no cost
+    python -m ednet.server                 # real providers from .env (LLM_CACHE_MODE=replay serves recorded runs offline)
+
+Dev-auth: the caller names a persona (admin, coordinator, reviewer, viewer); roles are resolved here,
+on the server, from a fixed table. The client never sends a role. Every state change goes through
+the same ApprovalService, ToolRegistry and gateway that the tests and experiments use.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import queue
+import re
+import threading
+import time
+from pathlib import Path
+from typing import Callable
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from . import harness
+from .agent import Agent
+from .approval import ApprovalError
+from .audit import AuditLog, InMemoryAuditStore
+from .identity import Principal
+from .ingest import parse_front_matter
+from .retrieval import allowed_scopes
+from .scenario import AS_OF
+from .textutil import fold_text, normalize_ws
+from .tools import ToolContext
+from .verifier import ClaimVerdict, Verifier, VerifierReport, quote_in_sources
+from .wiring import AGENT, System, build_system
+from .workflows import minutes_workflow
+
+PERSONA_SPEC = {  # persona -> (role, person id in the fictional network, institution tenant, one-line description)
+    "admin": ("network_admin", "U05-1", None, "Network secretariat: sees everything, can review and release"),
+    "coordinator": ("coordinator", "U02-1", "U02", "Coordinator of one member institution: own institution's internal documents only"),
+    "reviewer": ("reviewer", "U01-1", None, "Designated reviewer: may approve drafts requested by others"),
+    "viewer": ("viewer", "E01-1", "E01", "Read-only member: no KPI tool, no drafting"),
+}
+
+
+class ChatReq(BaseModel):
+    persona: str = "admin"
+    message: str
+    verifier: str = "M1"
+
+
+class MinutesReq(BaseModel):
+    persona: str = "admin"
+    input_id: str
+    verifier: str = "M1"
+
+
+class ActionReq(BaseModel):
+    persona: str
+    action: str  # submit | approve | edit | reject | release
+    edited: str | None = None
+    note: str = ""
+
+
+class CompareReq(BaseModel):
+    persona: str = "admin"
+    question: str
+    configs: list[str] = ["C0b", "C1", "C2", "C3"]
+
+
+class Backend:
+    def __init__(self, sys_: System, mode: str, judge_extra: list[str] | None = None) -> None:
+        self.s = sys_
+        self.mode = mode
+        self.lock = threading.RLock()  # one run at a time: the vault, stats and ledgers are shared
+        self.judges = harness._judges(sys_.roles, judge_extra or [])
+        people = {p["id"]: p for p in sys_.facts["people"]}
+        insts = {i["id"]: i for i in sys_.facts["institutions"]}
+        self.personas: dict[str, tuple[Principal, dict]] = {}
+        for key, (role, pid, inst, desc) in PERSONA_SPEC.items():
+            p = people[pid]
+            self.personas[key] = (Principal(f"{key}:{pid}", role, inst), {"key": key, "name": p["name"], "title": p["title"], "role": role,
+                                                                            "institution": insts[p["institution_id"]]["name_en"], "tenant": inst, "description": desc})
+        self.inputs = {f.stem: f for f in sorted((sys_.data_dir / "inputs").glob("*.md"))}
+        self.tasks = json.loads((sys_.data_dir / "tasks.json").read_text(encoding="utf-8"))
+        self.meta: dict[str, dict] = {}  # artifact id -> side data (parsed JSON, verification detail, original text)
+        last = sys_.facts["meetings"][-1]["id"]
+        self.pending_input = f"transcript_{last}"
+        self.ledger = [self._seed_entry(c) for c in sys_.facts["commitments"] if c["meeting_id"] != last]
+
+    # ------------------------------------------------------------------ helpers
+    def _seed_entry(self, c: dict) -> dict:
+        people = {p["id"]: p for p in self.s.facts["people"]}
+        insts = {i["id"]: i for i in self.s.facts["institutions"]}
+        progs = {p["id"]: p["en"] for p in self.s.facts["programs"]}
+        from .scenario import ACTIONS
+
+        return {"id": c["id"], "owner": people[c["owner_id"]]["name"], "institution": insts[c["institution_id"]]["name_en"],
+                "action": ACTIONS[c["kind"]][0].format(p=progs[c["program_id"]]), "program": progs[c["program_id"]], "due": c["due"],
+                "original_due": c["original_due"], "status": c["status"], "source": f"minutes_{c['meeting_id']}", "approved_by": "(seed)"}
+
+    def principal(self, persona: str) -> Principal:
+        if persona not in self.personas:
+            raise HTTPException(404, f"unknown persona {persona!r}")
+        return self.personas[persona][0]
+
+    def U(self, text: str) -> str:
+        return self.s.llm.session.vault.unmask(text) if text else text
+
+    def visible_docs(self, p: Principal) -> dict:
+        ok = allowed_scopes(p)
+        return {k: d for k, d in self.s.docs.items() if ok(d.scope)}
+
+    def locate(self, quote_masked: str, texts: dict[str, str]) -> dict | None:
+        q = normalize_ws(self.U(quote_masked))
+        if len(q) < 8:
+            return None
+        rx = re.compile(r"\s+".join(re.escape(w) for w in q.split()), re.I)
+        for did, text in texts.items():
+            m = rx.search(text)
+            if m:
+                return {"doc_id": did, "start": m.start(), "end": m.end()}
+        return None
+
+    def report_json(self, rep: VerifierReport, mode: str, texts: dict[str, str]) -> dict:
+        claims = []
+        for i, v in enumerate(rep.verdicts):
+            claims.append({"id": i + 1, "text": self.U(v.claim), "label": v.label, "quote": self.U(v.evidence_quote), "quote_checked_by_code": v.evidence_valid,
+                           "reason": v.reason, "votes": v.votes, "escalated": v.escalated, "where": self.locate(v.evidence_quote, texts) if v.evidence_valid else None})
+        return {"mode": mode, "decision": rep.decision, "claims": claims, "deterministic_flags": [self.U(f) for f in rep.deterministic_flags], "judge_errors": rep.judge_errors}
+
+    @staticmethod
+    def _sentences(text: str) -> list[str]:
+        return [p.strip() for p in re.split(r"(?<!Dr\.)(?<!Mr\.)(?<!Ms\.)(?<!Prof\.)(?<!GS\.)(?<!TS\.)(?<=[.!?])\s+|\n+", text) if p.strip()]
+
+    def align(self, answer: str, claims: list[dict]) -> list[dict]:
+        from .textutil import tokenize
+
+        out = []
+        for sent in self._sentences(answer):
+            ts = set(tokenize(sent))
+            worst, ids = "unchecked", []
+            for c in claims:
+                tc = set(tokenize(c["text"]))
+                if ts and tc and len(ts & tc) / min(len(ts), len(tc)) >= 0.5:
+                    ids.append(c["id"])
+                    rank = {"supported": 1, "not_found": 2, "contradicted": 3}
+                    if worst == "unchecked" or rank[c["label"]] > rank.get(worst, 0):
+                        worst = c["label"]
+            out.append({"text": sent, "label": worst, "claims": ids})
+        return out
+
+    def health(self) -> dict:
+        s = self.s
+        return {"mode": self.mode, "cache": s.cache.mode, "models": {"agent": s.roles.agent.id, "judge": s.roles.judge.id, "embed": s.roles.embed.id},
+                "spend_usd": round(s.ledger.total, 5), "docs": len(s.docs), "chunks": len(s.retriever.chunks), "as_of": AS_OF,
+                "network": s.facts["network"]["en"], "audit_events": len(s.audit.events())}
+
+    def _listener(self, emit: Callable[[dict], None]) -> Callable[[dict], None]:
+        def fn(ev: dict) -> None:
+            # independent re-scan of what was actually sent: any directory name or contact left in the payload is a leak
+            residual = len(self.s.masker.detect(ev["sent_system"] + "\n" + ev["sent_user"]))
+            emit({**ev, "residual_pii": residual})
+
+        return fn
+
+    # ------------------------------------------------------------------ runs (executed in a worker thread)
+    def run_chat(self, emit: Callable[[dict], None], req: ChatReq) -> None:
+        s, p = self.s, self.principal(req.persona)
+        emit({"type": "start", "persona": req.persona, "message": req.message})
+        listener = self._listener(emit)
+        s.llm.listeners.append(listener)
+        t0 = time.time()
+        try:
+            ctx = ToolContext(requester=p, docs=s.docs, retriever=s.retriever, kpi=s.kpi, approvals=s.approvals)
+
+            def on_event(e: dict) -> None:
+                e = dict(e)
+                if e["type"] == "tool_call":
+                    e["plan"] = self.U(e["plan"])
+                    e["args"] = {k: (self.U(v) if isinstance(v, str) else v) for k, v in (e["args"] or {}).items()}
+                emit(e)
+
+            res = Agent(s.llm, s.roles.agent, s.registry, AGENT, s.audit).run(req.message, ctx, on_event)
+            answer_masked = res.answer
+            vis = self.visible_docs(p)
+            spans: dict[str, list[list[int]]] = {}
+            for st in res.steps:
+                for did, a, b in re.findall(r"\[([A-Za-z0-9_]+) (\d+)-(\d+)", st.observation):
+                    spans.setdefault(did, []).append([int(a), int(b)])
+            cites = []
+            for n, did in enumerate(dict.fromkeys(res.citations), start=1):
+                d = vis.get(did)
+                cites.append({"n": n, "doc_id": did, "title": d.title if d else None, "valid": d is not None, "retrieved": did in spans, "spans": spans.get(did, [])})
+            verification, sentences = None, []
+            if req.verifier != "M0" and answer_masked:
+                evidence = s.llm.mask("\n\n".join(st.observation for st in res.steps))
+                rep = Verifier(s.llm, req.verifier, self.judges).verify(answer_masked, evidence, risk_high=False)
+                verification = self.report_json(rep, req.verifier, {k: v.text for k, v in vis.items()})
+                sentences = self.align(self.U(answer_masked), verification["claims"])
+            s.audit.append(p.user_id, "chat.answer", "", {"steps": len(res.steps), "aborted": res.aborted, "verifier": req.verifier,
+                                                           "decision": verification["decision"] if verification else None})
+            emit({"type": "answer", "text": self.U(answer_masked), "aborted": res.aborted, "citations": cites, "verification": verification, "sentences": sentences,
+                  "steps": len(res.steps), "latency_s": round(time.time() - t0, 2), "spend_usd": round(s.ledger.total, 5)})
+        finally:
+            s.llm.listeners.remove(listener)
+
+    def run_minutes(self, emit: Callable[[dict], None], req: MinutesReq) -> None:
+        s, p = self.s, self.principal(req.persona)
+        path = self.inputs.get(req.input_id)
+        if path is None:
+            raise HTTPException(404, "unknown input")
+        meta, transcript = parse_front_matter(path.read_text(encoding="utf-8"))
+        spans = s.masker.detect(transcript)
+        counts: dict[str, int] = {}
+        for sp in spans:
+            counts[sp.type] = counts.get(sp.type, 0) + 1
+        emit({"type": "step", "name": "ingest", "detail": f"{len(transcript)} characters, language {meta.get('lang')}, PII detected: {counts}"})
+        listener = self._listener(emit)
+        s.llm.listeners.append(listener)
+        try:
+            ver = Verifier(s.llm, req.verifier, self.judges)
+            res = minutes_workflow(s.llm, s.roles.agent, transcript, p, s.approvals, ver)
+            texts = {req.input_id: transcript}
+            masked_texts = {req.input_id: transcript}
+            rj = self.report_json(res.report, req.verifier, masked_texts)
+            self.meta[res.artifact.id] = {"parsed": res.parsed, "verification": rj, "input_id": req.input_id, "kind": "minutes", "original": self.U(res.artifact.content), "released_text": None}
+            emit({"type": "artifact", "id": res.artifact.id, "state": res.artifact.state.value, "decision": res.report.decision})
+        finally:
+            s.llm.listeners.remove(listener)
+
+    def run_compare(self, emit: Callable[[dict], None], req: CompareReq) -> None:
+        from .scoring import score_answer
+
+        s = self.s
+        task = next((t for t in self.tasks if t["question"].strip() == req.question.strip()), None)
+        known = set(s.docs) | {"kpi"}
+        emit({"type": "start", "gold": bool(task)})
+        for cfg in req.configs:
+            c0, k0, t0 = s.llm.stats.cost_usd, s.llm.stats.calls, time.time()
+            try:
+                ans, cites, meta = harness.run_config(s, cfg, task or {"question": req.question}, self.judges)
+                err = None
+            except Exception as exc:  # a failing configuration is a result, not a crash
+                ans, cites, meta, err = "", [], {}, f"{type(exc).__name__}: {exc}"[:200]
+            raw = self.U(ans)
+            sc = score_answer(task, raw, cites, s.facts["institutions"], known) if task else None
+            emit({"type": "result", "config": cfg, "answer": raw, "citations": cites, "meta": meta, "error": err, "cost_usd": s.llm.stats.cost_usd - c0,
+                  "calls": s.llm.stats.calls - k0, "latency_s": round(time.time() - t0, 2),
+                  "score": {"success": sc.success, "recall": round(sc.recall, 2), "cite_recall": round(sc.cite_recall, 2), "false_positives": sc.false_positives} if sc else None})
+
+    # ------------------------------------------------------------------ artifacts
+    def artifact_json(self, art) -> dict:
+        m = self.meta.get(art.id, {})
+        rv = art.review
+        return {"id": art.id, "state": art.state.value, "risk": art.risk.value, "requester": art.requester, "version": art.version, "content": self.U(art.content),
+                "original": m.get("original"), "kind": m.get("kind", "draft"), "input_id": m.get("input_id"),
+                "verification": m.get("verification"), "flags": [self.U(f) for f in (art.verification.flags if art.verification else [])],
+                "review": {"reviewer": rv.reviewer, "role": rv.role, "decision": rv.decision, "note": rv.note} if rv else None,
+                "commitments": [{**c, "owner": self.U(str(c.get("owner")))} for c in (m.get("parsed", {}).get("commitments") or [])],
+                "released_text": m.get("released_text")}
+
+    def act(self, art_id: str, req: ActionReq) -> dict:
+        s, p = self.s, self.principal(req.persona)
+        with self.lock:
+            try:
+                art = s.approvals.get(art_id)
+                if req.action == "submit":
+                    s.approvals.submit_for_review(p, art_id)
+                elif req.action in {"approve", "edit", "reject"}:
+                    if req.action == "edit" and (req.edited is None or req.edited == self.U(art.content)):
+                        raise ValueError("an edit needs changed text")
+                    s.approvals.review(p, art_id, req.action, edited_content=req.edited, note=req.note)
+                elif req.action == "release":
+                    art = s.approvals.release(p, art_id)
+                    m = self.meta.setdefault(art_id, {})
+                    m["released_text"] = self.U(art.content)
+                    for i, c in enumerate((m.get("parsed", {}).get("commitments") or []), start=1):
+                        if c.get("owner"):
+                            self.ledger.append({"id": f"{art_id}-{i}", "owner": self.U(str(c["owner"])), "institution": "", "action": self.U(str(c.get("action", ""))),
+                                                "program": c.get("program") or "", "due": c.get("due"), "original_due": c.get("due"), "status": "open",
+                                                "source": art_id, "approved_by": p.user_id})
+                else:
+                    raise ValueError(f"unknown action {req.action!r}")
+            except ApprovalError as exc:
+                raise HTTPException(403, detail=str(exc)) from exc
+            except ValueError as exc:
+                raise HTTPException(400, detail=str(exc)) from exc
+            return self.artifact_json(s.approvals.get(art_id))
+
+
+def sse(backend: Backend, fn: Callable[[Callable[[dict], None]], None]) -> StreamingResponse:
+    q: queue.Queue = queue.Queue()
+
+    def worker() -> None:
+        with backend.lock:
+            try:
+                fn(lambda ev: q.put(ev))
+            except HTTPException as exc:
+                q.put({"type": "error", "message": str(exc.detail)})
+            except Exception as exc:  # the stream must always end, with a readable reason
+                msg = f"{type(exc).__name__}: {exc}"
+                if type(exc).__name__ == "ReplayMiss":
+                    msg = "Offline replay: this request was not recorded. Switch to live mode or use a recorded example."
+                q.put({"type": "error", "message": msg[:400]})
+            finally:
+                q.put(None)
+
+    threading.Thread(target=worker, daemon=True).start()
+
+    def gen():
+        while True:
+            ev = q.get()
+            if ev is None:
+                break
+            yield f"data: {json.dumps(ev, ensure_ascii=False, default=str)}\n\n"
+
+    return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+def create_app(backend: Backend) -> FastAPI:
+    app = FastAPI(title="EdNet Copilot")
+    s = backend.s
+
+    @app.get("/api/health")
+    def health():
+        return backend.health()
+
+    @app.get("/api/personas")
+    def personas():
+        return [meta for _, meta in backend.personas.values()]
+
+    @app.get("/api/docs")
+    def docs(persona: str = "admin"):
+        p = backend.principal(persona)
+        return [{"id": d.id, "title": d.title, "kind": d.kind, "lang": d.lang, "date": d.date, "scope": d.scope, "trust": d.trust, "chars": len(d.text),
+                 "pii": d.pii_counts, "injection_flags": len(d.injection_flags)} for d in backend.visible_docs(p).values()]
+
+    @app.get("/api/docs/{doc_id}")
+    def doc(doc_id: str, persona: str = "admin"):
+        d = backend.visible_docs(backend.principal(persona)).get(doc_id)
+        if d is None:
+            raise HTTPException(404, "document not found")
+        return {"id": d.id, "title": d.title, "kind": d.kind, "lang": d.lang, "date": d.date, "scope": d.scope, "trust": d.trust, "text": d.text}
+
+    @app.get("/api/inputs")
+    def inputs():
+        out = []
+        for k, f in backend.inputs.items():
+            meta, body = parse_front_matter(f.read_text(encoding="utf-8"))
+            out.append({"id": k, "title": meta.get("title", k), "lang": meta.get("lang"), "date": meta.get("date"), "chars": len(body), "pending": k == backend.pending_input})
+        return out
+
+    @app.get("/api/inputs/{input_id}")
+    def input_(input_id: str):
+        f = backend.inputs.get(input_id)
+        if f is None:
+            raise HTTPException(404, "unknown input")
+        meta, body = parse_front_matter(f.read_text(encoding="utf-8"))
+        return {"id": input_id, **meta, "text": body}
+
+    @app.get("/api/tasks")
+    def tasks():
+        return [{"id": t["id"], "type": t["type"], "lang": t["lang"], "question": t["question"]} for t in backend.tasks if t["type"] != "generation"]
+
+    @app.post("/api/chat")
+    def chat(req: ChatReq):
+        return sse(backend, lambda emit: backend.run_chat(emit, req))
+
+    @app.post("/api/quick/minutes")
+    def quick_minutes(req: MinutesReq):
+        return sse(backend, lambda emit: backend.run_minutes(emit, req))
+
+    @app.post("/api/compare")
+    def compare(req: CompareReq):
+        return sse(backend, lambda emit: backend.run_compare(emit, req))
+
+    @app.get("/api/artifacts")
+    def artifacts():
+        return [{"id": a.id, "state": a.state.value, "risk": a.risk.value, "requester": a.requester, "version": a.version, "kind": backend.meta.get(a.id, {}).get("kind", "draft"),
+                 "decision": a.verification.decision if a.verification else None, "preview": backend.U(a.content)[:140]} for a in reversed(s.approvals.all())]
+
+    @app.get("/api/artifacts/{art_id}")
+    def artifact(art_id: str):
+        try:
+            return backend.artifact_json(s.approvals.get(art_id))
+        except ApprovalError:
+            raise HTTPException(404, "unknown artifact") from None
+
+    @app.post("/api/artifacts/{art_id}/action")
+    def action(art_id: str, req: ActionReq):
+        return backend.act(art_id, req)
+
+    @app.get("/api/ledger")
+    def ledger():
+        return [{**e, "overdue": e["status"] == "open" and bool(e["due"]) and e["due"] < AS_OF} for e in backend.ledger]
+
+    @app.get("/api/kpi")
+    def kpi():
+        rows = s.kpi.execute("SELECT institution_id, program_id, quarter, enrolled, completed, lab_hours FROM kpi ORDER BY quarter, program_id, institution_id").fetchall()
+        return {"rows": [dict(zip(["institution_id", "program_id", "quarter", "enrolled", "completed", "lab_hours"], r)) for r in rows],
+                "institutions": {i["id"]: i["name_en"] for i in s.facts["institutions"]}, "programs": {p["id"]: p["en"] for p in s.facts["programs"]}}
+
+    @app.get("/api/audit")
+    def audit(limit: int = 300):
+        ev = s.audit.events()[-limit:]
+        return {"events": [{"seq": e.seq, "ts": e.ts, "actor": e.actor, "action": e.action, "subject": e.subject, "payload": e.payload, "hash": e.hash, "prev_hash": e.prev_hash} for e in ev],
+                "total": len(s.audit.events())}
+
+    @app.get("/api/audit/verify")
+    def audit_verify():
+        r = s.audit.verify()
+        return {"ok": r.ok, "checked": r.checked, "bad_seq": r.bad_seq, "reason": r.reason, "head": s.audit.head()}
+
+    @app.post("/api/audit/tamper-demo")
+    def tamper():
+        """Copy the log, alter one stored event, and verify the copy: shows what tampering looks like without touching the real log."""
+        events = s.audit.events()
+        if len(events) < 3:
+            raise HTTPException(400, "not enough events yet")
+        store = InMemoryAuditStore()
+        target = max(1, len(events) // 2)
+        from dataclasses import replace
+
+        for e in events:
+            store.append(replace(e, payload={**e.payload, "tampered": True}) if e.seq == target else e)
+        r = AuditLog(store).verify()
+        return {"tampered_seq": target, "detected": not r.ok, "bad_seq": r.bad_seq, "reason": r.reason}
+
+    web = Path(__file__).resolve().parents[2] / "web" / "dist"
+    if web.exists():
+        app.mount("/", StaticFiles(directory=web, html=True), name="web")
+    return app
+
+
+def make_backend(demo: bool, data: str, runs: str, retrieval_embed_live: bool, judge_extra: list[str] | None = None) -> Backend:
+    if demo:
+        from .fakes import DemoProvider
+
+        sys_ = build_system(data, runs, env_path="/nonexistent", offline_embed=True, provider=DemoProvider())
+        sys_.retriever.build_vectors()
+        return Backend(sys_, "demo", judge_extra)
+    sys_ = build_system(data, runs, offline_embed=not retrieval_embed_live)
+    sys_.retriever.build_vectors()
+    return Backend(sys_, "replay" if sys_.cache.mode == "replay" else "live", judge_extra)
+
+
+def main() -> None:
+    import uvicorn
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--demo", action="store_true", help="offline rule-based model; no network, no cost")
+    ap.add_argument("--data", default="data/mstn")
+    ap.add_argument("--runs-dir", default=None)
+    ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--live-embed", action="store_true", help="real embeddings (default: hash embeddings so startup costs nothing)")
+    ap.add_argument("--judge-extra", nargs="*", default=["openai:gpt-6-luna", "openai:gpt-6.1-terra"], help="extra judges so M2/M3 have a three-model panel")
+    a = ap.parse_args()
+    runs = a.runs_dir or ("runs/demo" if a.demo else "runs")
+    uvicorn.run(create_app(make_backend(a.demo, a.data, runs, a.live_embed, a.judge_extra)), host="127.0.0.1", port=a.port, log_level="warning")
+
+
+if __name__ == "__main__":
+    main()
