@@ -155,12 +155,14 @@ def e2(sys_: System, modes: list[str], judge_extra: list[str], limit: int | None
         for mode in modes:
             v = Verifier(sys_.llm, mode, judges, seed=seed)
             pairs = []
+            errs = 0
             c0, t0, k0 = sys_.llm.stats.cost_usd, time.time(), sys_.llm.stats.calls
             for srcs, items in by_src.items():
                 distractors = rng.sample([d for d in docs if d not in srcs and docs[d].scope == "network"], 2)  # sources are not a perfect pointer
                 text = "\n\n".join(f"[{i}]\n{sys_.llm.mask(docs[i].text)}" for i in list(srcs) + distractors)
                 masked = [sys_.llm.mask(c["text"]) for c in items]
                 rep = v.verify("(claim bank)", text, claims=masked, risk_high=False)
+                errs += rep.judge_errors
                 for c, vd in zip(items, rep.verdicts):
                     pairs.append((c["label"], vd.label))
                     fh.write(json.dumps({"mode": mode, "claim": c["id"], "kind": c["kind"], "gold": c["label"], "pred": vd.label, "valid_quote": vd.evidence_valid,
@@ -168,7 +170,7 @@ def e2(sys_: System, modes: list[str], judge_extra: list[str], limit: int | None
             m = confusion(pairs)
             lab = m["labels"]
             print(f"{mode}: acc={m['accuracy']:.3f} kappa={m['kappa']:.3f}  contradicted P/R={lab['contradicted']['precision']:.2f}/{lab['contradicted']['recall']:.2f}  "
-                  f"not_found P/R={lab['not_found']['precision']:.2f}/{lab['not_found']['recall']:.2f}  calls={sys_.llm.stats.calls - k0} cost=${sys_.llm.stats.cost_usd - c0:.3f} t={time.time() - t0:.0f}s")
+                  f"not_found P/R={lab['not_found']['precision']:.2f}/{lab['not_found']['recall']:.2f}  judge_errors={errs} calls={sys_.llm.stats.calls - k0} cost=${sys_.llm.stats.cost_usd - c0:.3f} t={time.time() - t0:.0f}s")
 
 
 # ---------------------------------------------------------------------------- pilot

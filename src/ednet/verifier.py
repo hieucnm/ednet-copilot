@@ -123,7 +123,7 @@ class Verifier:
         order = list(range(len(claims)))
         self._rng.shuffle(order)  # a fresh shuffle per call to reduce position bias
         user = "SOURCES:\n<source_data>\n" + sources + "\n</source_data>\n\nCLAIMS:\n" + "\n".join(f"{n + 1}. {claims[i]}" for n, i in enumerate(order))
-        data = self.llm.complete_json(spec, JUDGE_SYSTEM, user, max_tokens=300 + 200 * len(claims), label=f"verify.judge.{spec.id}")
+        data = self.llm.complete_json(spec, JUDGE_SYSTEM, user, max_tokens=400 + 350 * len(claims), label=f"verify.judge.{spec.id}")
         if not isinstance(data, list):
             raise BadModelOutput("judge output must be a JSON array")
         by_pos = {int(d.get("id", -1)): d for d in data if isinstance(d, dict)}
