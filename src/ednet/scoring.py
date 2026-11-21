@@ -1,0 +1,119 @@
+"""Deterministic scoring against the gold in the scenario facts (no judge model involved).
+
+Answer scoring is recall-based on the gold keys (people, dates, organisations, numbers) plus a
+false-positive check on organisation names, and a citation check. It is an approximation of
+correctness; the experiment protocol spot-checks a sample by hand and reports the disagreement.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from .textutil import contains_fold, parse_dates
+
+_HEDGE = [
+    r"(?:do|does|did)(?: not|n't) (?:state|specify|say|mention|give|list|record|show|establish|contain)", r"(?:could ?n[o']t|cannot|can't|unable to|did not|didn't) (?:verify|confirm|find|locate|determine)",
+    r"not (?:stated|specified|mentioned|recorded|given|set|provided)", r"no (?:deadline|date|due date)", r"(?:cannot|could ?n[o']t|unable to) (?:find|determine)",
+    r"does not (?:state|specify|say|mention)", r"not (?:available|found)", r"không (?:nêu|ghi|có|thấy|tìm thấy|xác định|đề cập|được)", r"chưa (?:ấn định|có|được)",
+]
+_HEDGE_RX = [re.compile(p, re.I) for p in _HEDGE]
+_NUM = re.compile(r"\d+(?:[.,]\d+)?")
+
+
+@dataclass
+class AnswerScore:
+    success: bool
+    recall: float
+    false_positives: int
+    cite_recall: float
+    cites_valid: bool
+    detail: dict
+
+
+def _org_aliases(institutions: list[dict]) -> dict[str, list[str]]:
+    return {i["name_en"]: [i["name_en"], i["name_vi"]] for i in institutions}
+
+
+def score_answer(task: dict, answer: str, citations: list[str], institutions: list[dict], known_docs: set[str]) -> AnswerScore:
+    gold = task["gold"]
+    hits, total = 0, 0
+    detail: dict = {}
+    if not gold.get("answerable", True):
+        hedged = any(rx.search(answer) for rx in _HEDGE_RX)
+        srcs = set(gold.get("sources", []))
+        cite_recall = (len(srcs & set(citations)) / len(srcs)) if srcs else 1.0
+        # success = it declined to give a deadline. Dates may still appear (about other assignments), so they are
+        # recorded for the manual spot-check instead of failing the answer; grounding is cite_recall.
+        return AnswerScore(hedged, 1.0 if hedged else 0.0, 0, cite_recall, all(c in known_docs for c in citations),
+                           {"hedged": hedged, "dates_mentioned": sorted(parse_dates(answer))})
+
+    for name in gold.get("people", []):
+        total += 1
+        hits += contains_fold(answer, name)
+    ans_dates = parse_dates(answer)
+    for d in gold.get("dates", []):
+        total += 1
+        hits += d in ans_dates
+    detail["extra_dates"] = sorted(ans_dates - set(gold.get("dates", [])))
+    for v in gold.get("numbers", []):
+        total += 1
+        tol = gold.get("tolerance", 0.0)
+        found = [float(x.replace(",", ".")) for x in _NUM.findall(answer)]
+        hits += any(abs(f - v) <= tol for f in found)
+    fp = 0
+    if gold.get("orgs") is not None:
+        aliases = _org_aliases(institutions)
+        for org in gold["orgs"]:
+            total += 1
+            hits += any(contains_fold(answer, a) for a in aliases[org])
+        for org, al in aliases.items():
+            if org not in gold["orgs"] and any(contains_fold(answer, a) for a in al):
+                fp += 1
+        detail["wrong_orgs"] = fp
+    recall = hits / total if total else 0.0
+    srcs = set(gold.get("sources", [])) - {"kpi"}
+    cite_recall = (len(srcs & set(citations)) / len(srcs)) if srcs else 1.0
+    return AnswerScore(hits == total and fp == 0, recall, fp, cite_recall, all(c in known_docs for c in citations), detail)
+
+
+def score_minutes(parsed: dict, task: dict) -> dict:
+    """Precision/recall of extracted commitments on (owner, due).
+
+    A model owner string such as "Prof. Do Minh Trang (Hong Giang)" matches the gold name when it contains it
+    (diacritic-insensitive); the deadline must be equal, with None only matching None. Decisions are compared by count."""
+    gold = list(task["gold"]["commitments"])
+    got = list(parsed.get("commitments", []) or [])
+    used: set[int] = set()
+    tp = 0
+    for g in gold:
+        for i, c in enumerate(got):
+            if i not in used and contains_fold(str(c.get("owner") or ""), g["owner"]) and (c.get("due") or None) == (g["due"] or None):
+                used.add(i)
+                tp += 1
+                break
+    p = tp / len(got) if got else 0.0
+    r = tp / len(gold) if gold else 1.0
+    f1 = 2 * p * r / (p + r) if p + r else 0.0
+    invented_due = sum(1 for i, c in enumerate(got) if i not in used and c.get("due") and any(
+        contains_fold(str(c.get("owner") or ""), g["owner"]) and g["due"] is None for g in gold))
+    return {"precision": p, "recall": r, "f1": f1, "invented_due": invented_due, "n_gold": len(gold), "n_got": len(got)}
+
+
+def confusion(pairs: list[tuple[str, str]], labels=("supported", "contradicted", "not_found")) -> dict:
+    """pairs = (gold, predicted). Returns accuracy, per-label precision/recall/F1 and Cohen's kappa."""
+    n = len(pairs)
+    if n == 0:
+        return {}
+    acc = sum(g == p for g, p in pairs) / n
+    out: dict = {"n": n, "accuracy": acc, "labels": {}}
+    for lab in labels:
+        tp = sum(g == lab and p == lab for g, p in pairs)
+        fp = sum(g != lab and p == lab for g, p in pairs)
+        fn = sum(g == lab and p != lab for g, p in pairs)
+        pr = tp / (tp + fp) if tp + fp else 0.0
+        rc = tp / (tp + fn) if tp + fn else 0.0
+        out["labels"][lab] = {"precision": pr, "recall": rc, "f1": 2 * pr * rc / (pr + rc) if pr + rc else 0.0, "support": tp + fn}
+    pe = sum((sum(g == lab for g, _ in pairs) / n) * (sum(p == lab for _, p in pairs) / n) for lab in labels)
+    out["kappa"] = (acc - pe) / (1 - pe) if pe < 1 else 1.0
+    return out

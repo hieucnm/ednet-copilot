@@ -1,0 +1,233 @@
+"""Experiment harness: pilot, E1 (agent vs workflow vs long-context), E2 (verifier modes on the claim bank).
+
+    python -m ednet.harness pilot            # small, cheap smoke run; prints real token usage and cost
+    python -m ednet.harness e1 --runs 3      # configs C0, C0b, C1, C2, C3 over the QA-type tasks
+    python -m ednet.harness e2 --modes M1 M2 M3
+
+Every call goes through the gateway (mask, budget, cache, audit). With LLM_CACHE_MODE=record the first
+run pays and later identical runs replay for free. Results are JSONL under runs/<experiment>/.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import time
+from collections import defaultdict
+from pathlib import Path
+from statistics import mean, pstdev
+
+from .agent import Agent
+from .identity import ROLE_NETWORK_ADMIN, Principal
+from .llm import BadModelOutput
+from .models import ModelRoles, parse_spec
+from .retrieval import Retriever
+from .scoring import confusion, score_answer, score_minutes
+from .tools import ToolContext
+from .verifier import Verifier
+from .wiring import System, build_system
+from .workflows import QA_SYSTEM, minutes_workflow, qa_workflow
+
+ADMIN = Principal("admin-eval", ROLE_NETWORK_ADMIN)
+QA_TYPES = {"single_doc", "multi_doc", "kpi", "multi_step", "unanswerable"}
+CONFIGS = ["C0", "C0b", "C1", "C2", "C3"]
+
+
+def _tasks(sys_: System) -> list[dict]:
+    return json.loads((sys_.data_dir / "tasks.json").read_text(encoding="utf-8"))
+
+
+def _claims(sys_: System) -> list[dict]:
+    return json.loads((sys_.data_dir / "claims.json").read_text(encoding="utf-8"))
+
+
+def _judges(roles: ModelRoles, extra: list[str]) -> list:
+    return [roles.judge] + [parse_spec(s) for s in extra]
+
+
+# ---------------------------------------------------------------------------- E1 configurations
+def run_c0(sys_: System, task: dict) -> tuple[str, list[str], dict]:
+    """One call, no documents (the proposal-era baseline). Expected to lose: it has no access to the network's data."""
+    out = sys_.llm.complete_json(sys_.roles.agent, QA_SYSTEM, f"QUESTION: {sys_.llm.mask(task['question'])}", max_tokens=800, label="e1.c0")
+    return str(out.get("answer", "")), [str(c) for c in out.get("citations", [])], {}
+
+
+def run_c0b(sys_: System, task: dict) -> tuple[str, list[str], dict]:
+    """Long-context: the whole network corpus in the prompt (the strong simple baseline)."""
+    block = "\n".join(f"<source id=\"{d.id}\">\n{sys_.llm.mask(d.text)}\n</source>" for d in sys_.docs.values() if d.scope == "network")
+    out = sys_.llm.complete_json(sys_.roles.agent, QA_SYSTEM, f"{block}\n\nQUESTION: {sys_.llm.mask(task['question'])}", max_tokens=1200, label="e1.c0b")
+    return str(out.get("answer", "")), [str(c) for c in out.get("citations", [])], {}
+
+
+def run_c1(sys_: System, task: dict) -> tuple[str, list[str], dict]:
+    r = qa_workflow(sys_.llm, sys_.roles.agent, task["question"], sys_.retriever, ADMIN)
+    return r.answer, r.citations, {"retrieved": r.sources}
+
+
+def _agent_run(sys_: System, task: dict, extra: str = "") -> tuple[object, ToolContext]:
+    ctx = ToolContext(requester=ADMIN, docs=sys_.docs, retriever=sys_.retriever, kpi=sys_.kpi, approvals=sys_.approvals)
+    agent = Agent(sys_.llm, sys_.roles.agent, sys_.registry, Principal("agent", "agent"), sys_.audit)
+    return agent.run(task["question"] + extra, ctx), ctx
+
+
+def run_c2(sys_: System, task: dict) -> tuple[str, list[str], dict]:
+    res, _ = _agent_run(sys_, task)
+    return res.answer, res.citations, {"steps": len(res.steps), "aborted": res.aborted}
+
+
+def run_c3(sys_: System, task: dict, judges: list, mode: str = "M1") -> tuple[str, list[str], dict]:
+    """Agent + verifier: claims of the final answer are checked against what the tools returned; one revision on 'block'."""
+    res, _ = _agent_run(sys_, task)
+    verifier = Verifier(sys_.llm, mode, judges)
+    meta = {"steps": len(res.steps), "aborted": res.aborted, "revised": False}
+    if res.answer:
+        evidence = sys_.llm.mask("\n\n".join(s.observation for s in res.steps))  # same (masked) space as the answer, so quotes can be checked
+        rep = verifier.verify(res.answer, evidence, risk_high=False)
+        meta["verifier"] = rep.decision
+        if rep.decision == "block":
+            flags = "; ".join(f"{v.label}: {v.claim[:100]}" for v in rep.verdicts if v.label == "contradicted")[:600]
+            res2, _ = _agent_run(sys_, task, f"\n\n(A verifier found these claims contradicted by the sources, fix them: {flags})")
+            meta.update(revised=True, steps=meta["steps"] + len(res2.steps))
+            if res2.answer:
+                res = res2
+    return res.answer, res.citations, meta
+
+
+def run_config(sys_: System, cfg: str, task: dict, judges: list) -> tuple[str, list[str], dict]:
+    return {"C0": run_c0, "C0b": run_c0b, "C1": run_c1, "C2": run_c2}.get(cfg, lambda s, t: run_c3(s, t, judges))(sys_, task)
+
+
+def e1(sys_: System, runs: int, configs: list[str], limit: int | None, out_dir: Path, judge_extra: list[str]) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    tasks = [t for t in _tasks(sys_) if t["type"] in QA_TYPES][:limit]
+    known = set(sys_.docs) | {"kpi"}
+    judges = _judges(sys_.roles, judge_extra)
+    path = out_dir / "e1.jsonl"
+    with path.open("a", encoding="utf-8") as fh:
+        for run in range(runs):
+            for cfg in configs:
+                for t in tasks:
+                    c0, t0 = sys_.llm.stats.cost_usd, time.time()
+                    calls0 = sys_.llm.stats.calls
+                    try:
+                        ans, cites, meta = run_config(sys_, cfg, t, judges)
+                        err = None
+                    except Exception as exc:  # a failed run is a data point, not a crash
+                        ans, cites, meta, err = "", [], {}, f"{type(exc).__name__}: {exc}"[:200]
+                    ans = sys_.llm.session.vault.unmask(ans)  # answers come back in token space; gold holds real names
+                    sc = score_answer(t, ans, cites, sys_.facts["institutions"], known)
+                    rec = {"task": t["id"], "type": t["type"], "lang": t["lang"], "config": cfg, "run": run, "success": sc.success, "recall": sc.recall,
+                           "fp": sc.false_positives, "cite_recall": sc.cite_recall, "cites_valid": sc.cites_valid, "cost_usd": sys_.llm.stats.cost_usd - c0,
+                           "latency_s": time.time() - t0, "calls": sys_.llm.stats.calls - calls0, "error": err, "answer": ans[:600], **meta}
+                    fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                    fh.flush()
+    print(f"wrote {path}; total spend so far ${sys_.ledger.total:.3f}")
+    summarize_e1(path)
+
+
+def summarize_e1(path: Path) -> None:
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    by: dict[tuple, list] = defaultdict(list)
+    for r in rows:
+        by[(r["config"], r["run"])].append(r)
+    cfgs = sorted({k[0] for k in by})
+    print(f"{'config':6} {'success mean±sd':18} {'cost/task $':>11} {'latency s':>9} {'calls':>6}")
+    for c in cfgs:
+        runs = [v for k, v in by.items() if k[0] == c]
+        sr = [mean(x["success"] for x in v) for v in runs]
+        allr = [x for v in runs for x in v]
+        print(f"{c:6} {mean(sr):.3f} ± {pstdev(sr) if len(sr) > 1 else 0:.3f}   {mean(x['cost_usd'] for x in allr):11.4f} {mean(x['latency_s'] for x in allr):9.1f} {mean(x['calls'] for x in allr):6.1f}")
+
+
+# ---------------------------------------------------------------------------- E2 on the claim bank
+def e2(sys_: System, modes: list[str], judge_extra: list[str], limit: int | None, out_dir: Path, seed: int = 0) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    claims = _claims(sys_)[:limit]
+    rng = random.Random(seed)
+    docs = sys_.docs
+    judges = _judges(sys_.roles, judge_extra)
+    path = out_dir / "e2.jsonl"
+    by_src: dict[tuple, list[dict]] = defaultdict(list)
+    for c in claims:
+        by_src[tuple(c["source_docs"])].append(c)
+    with path.open("a", encoding="utf-8") as fh:
+        for mode in modes:
+            v = Verifier(sys_.llm, mode, judges, seed=seed)
+            pairs = []
+            c0, t0, k0 = sys_.llm.stats.cost_usd, time.time(), sys_.llm.stats.calls
+            for srcs, items in by_src.items():
+                distractors = rng.sample([d for d in docs if d not in srcs and docs[d].scope == "network"], 2)  # sources are not a perfect pointer
+                text = "\n\n".join(f"[{i}]\n{sys_.llm.mask(docs[i].text)}" for i in list(srcs) + distractors)
+                masked = [sys_.llm.mask(c["text"]) for c in items]
+                rep = v.verify("(claim bank)", text, claims=masked, risk_high=False)
+                for c, vd in zip(items, rep.verdicts):
+                    pairs.append((c["label"], vd.label))
+                    fh.write(json.dumps({"mode": mode, "claim": c["id"], "kind": c["kind"], "gold": c["label"], "pred": vd.label, "valid_quote": vd.evidence_valid,
+                                         "votes": vd.votes, "escalated": vd.escalated, "lang": c["lang"]}, ensure_ascii=False) + "\n")
+            m = confusion(pairs)
+            lab = m["labels"]
+            print(f"{mode}: acc={m['accuracy']:.3f} kappa={m['kappa']:.3f}  contradicted P/R={lab['contradicted']['precision']:.2f}/{lab['contradicted']['recall']:.2f}  "
+                  f"not_found P/R={lab['not_found']['precision']:.2f}/{lab['not_found']['recall']:.2f}  calls={sys_.llm.stats.calls - k0} cost=${sys_.llm.stats.cost_usd - c0:.3f} t={time.time() - t0:.0f}s")
+
+
+# ---------------------------------------------------------------------------- pilot
+def pilot(sys_: System, out_dir: Path, judge_extra: list[str]) -> None:
+    """Tiny end-to-end run on the real providers. Purpose: real token counts, real prices, first failures."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    print(f"roles: agent={sys_.roles.agent.id} judge={sys_.roles.judge.id} embed={sys_.roles.embed.id}")
+    sys_.retriever.build_vectors()
+    print(f"[embed] chunks={len(sys_.retriever.chunks)} spend=${sys_.ledger.total:.4f}")
+    tasks = _tasks(sys_)
+    known = set(sys_.docs) | {"kpi"}
+    picks = [next(t for t in tasks if t["type"] == ty) for ty in ("single_doc", "multi_doc", "kpi", "unanswerable")]
+    judges = _judges(sys_.roles, judge_extra)
+    for t in picks:
+        for cfg in ("C1", "C2"):
+            c0 = sys_.llm.stats.cost_usd
+            ans, cites, meta = run_config(sys_, cfg, t, judges)
+            ans = sys_.llm.session.vault.unmask(ans)
+            sc = score_answer(t, ans, cites, sys_.facts["institutions"], known)
+            print(f"[{cfg}] {t['id']} {t['type']:12} success={sc.success} recall={sc.recall:.2f} cites={cites} {meta} cost=${sys_.llm.stats.cost_usd - c0:.4f}")
+    gen = next(t for t in tasks if t["type"] == "generation" and t["lang"] == "en")
+    transcript = (sys_.data_dir / "inputs" / f"{gen['input_doc']}.md").read_text(encoding="utf-8").split("\n---\n", 1)[1]
+    c0 = sys_.llm.stats.cost_usd
+    v = Verifier(sys_.llm, "M1", judges)
+    try:
+        r = minutes_workflow(sys_.llm, sys_.roles.agent, transcript, ADMIN, sys_.approvals, v)
+        vault = sys_.llm.session.vault
+        parsed = {"commitments": [{**c, "owner": vault.unmask(str(c.get("owner") or ""))} for c in (r.parsed.get("commitments") or [])]}
+        print(f"[F1] {gen['id']} state={r.artifact.state.value} verifier={r.report.decision} extraction={score_minutes(parsed, gen)} cost=${sys_.llm.stats.cost_usd - c0:.4f}")
+    except BadModelOutput as exc:
+        print(f"[F1] failed: {exc}")
+    print(f"[done] calls={sys_.llm.stats.calls} in={sys_.llm.stats.input_tokens} out={sys_.llm.stats.output_tokens} cache_hits={sys_.llm.stats.cache_hits}")
+    print(f"[spend] total=${sys_.ledger.total:.4f} by label: " + ", ".join(f"{k}=${v:.4f}" for k, v in sorted(sys_.ledger.by_label().items())))
+    print(f"[audit] events={len(sys_.audit.events())} chain_ok={sys_.audit.verify().ok}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("cmd", choices=["pilot", "e1", "e2"])
+    ap.add_argument("--data", default="data/mstn")
+    ap.add_argument("--runs-dir", default="runs")
+    ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--configs", nargs="*", default=CONFIGS)
+    ap.add_argument("--modes", nargs="*", default=["M1", "M2", "M3"])
+    ap.add_argument("--judge-extra", nargs="*", default=[], help="extra judge specs for M2/M3, e.g. openai:gpt-6-luna openai:gpt-6.1-terra")
+    ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--offline-embed", action="store_true", help="hash embedder instead of the API (no embedding cost)")
+    a = ap.parse_args()
+    sys_ = build_system(a.data, a.runs_dir, offline_embed=a.offline_embed)
+    out = Path(a.runs_dir) / a.cmd
+    if a.cmd != "pilot":
+        sys_.retriever.build_vectors()
+    if a.cmd == "pilot":
+        pilot(sys_, out, a.judge_extra)
+    elif a.cmd == "e1":
+        e1(sys_, a.runs, a.configs, a.limit, out, a.judge_extra)
+    else:
+        e2(sys_, a.modes, a.judge_extra, a.limit, out)
+
+
+if __name__ == "__main__":
+    main()

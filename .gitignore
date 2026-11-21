@@ -28,3 +28,6 @@ docs/slide/build/
 
 # cấu hình công cụ cục bộ
 .claude/settings.local.json
+
+# kết quả chạy thí nghiệm, cache LLM, audit (sinh ra, không commit)
+runs/
