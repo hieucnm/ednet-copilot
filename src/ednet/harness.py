@@ -68,6 +68,13 @@ def run_c1(sys_: System, task: dict) -> tuple[str, list[str], dict]:
     return r.answer, r.citations, {"retrieved": r.sources}
 
 
+def analytics_fn(sys_: System):
+    from .analytics import compute, overview_text
+
+    as_of = sys_.facts.get("as_of") or time.strftime("%Y-%m-%d")
+    return lambda q: overview_text(compute(sys_.kpi, sys_.facts, as_of, q))
+
+
 RETRIEVAL = ["hybrid"]  # set by --retrieval (ablation): bm25 | vector | hybrid
 _E1_REGISTRY: list = []
 
@@ -83,7 +90,8 @@ def _registry(sys_: System):
 
 
 def _agent_run(sys_: System, task: dict, extra: str = "") -> tuple[object, ToolContext]:
-    ctx = ToolContext(requester=ADMIN, docs=sys_.docs, retriever=sys_.retriever, kpi=sys_.kpi, approvals=sys_.approvals, retrieval_mode=RETRIEVAL[0])
+    ctx = ToolContext(requester=ADMIN, docs=sys_.docs, retriever=sys_.retriever, kpi=sys_.kpi, approvals=sys_.approvals, retrieval_mode=RETRIEVAL[0],
+                      templates=sys_.templates, model_id=sys_.roles.agent.id, analytics=analytics_fn(sys_))
     agent = Agent(sys_.llm, sys_.roles.agent, _registry(sys_), Principal("agent", "agent"), sys_.audit, system_template=sys_.pack.prompt(AGENT_SYSTEM, template=True))
     return agent.run(task["question"] + extra, ctx), ctx
 

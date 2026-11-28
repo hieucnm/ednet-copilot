@@ -79,3 +79,34 @@ def test_e5_audit_runs_on_the_scenario():
     s = summarize(rows)
     assert s["clean_drafts_with_any_alarm"] == 0 and s["violating_drafts_blocked_or_flagged"] == s["violating_drafts"] - sum(
         1 for r in rows if r["kind"].startswith("hard_") and not set(r["fired"]) & set(r["expect"]))
+
+
+def test_kpi_catalog_is_computed_by_code_with_targets(tmp_path):
+    import json
+
+    from ednet.analytics import CATALOG, compute, overview_text
+    from ednet.tools import load_kpi
+
+    facts = json.loads(open("data/mstn/facts.json", encoding="utf-8").read())
+    conn = load_kpi("data/mstn/kpi.csv", facts)
+    r = compute(conn, facts, facts["as_of"], "2026Q2")
+    by = {x["id"]: x for x in r["kpis"]}
+    enr, comp = conn.execute("SELECT SUM(enrolled), SUM(completed) FROM kpi WHERE quarter='2026Q2'").fetchone()
+    assert abs(by["K01"]["value"] - round(100 * comp / enr, 2)) < 1e-9
+    assert by["K05"]["value"] == sum(1 for c in facts["commitments"] if c["status"] == "open" and c["due"] and c["due"] < facts["as_of"])
+    assert by["K06"]["status"] == "no data" and len(r["kpis"]) == len(CATALOG)
+    assert "target" in overview_text(r) and "K07" in overview_text(r, "vi")
+
+
+def test_retention_purge_only_removes_an_old_cache(tmp_path):
+    import os
+    import time
+
+    from ednet.governance import purge_cache
+
+    p = tmp_path / "llm_cache.json"
+    p.write_text("{}")
+    assert not purge_cache(tmp_path, 30)
+    old = time.time() - 40 * 86400
+    os.utime(p, (old, old))
+    assert purge_cache(tmp_path, 30) and not p.exists()

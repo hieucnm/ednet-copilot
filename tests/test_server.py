@@ -109,3 +109,25 @@ def test_attack_lab_endpoints(client):
     assert {r["case"] for r in no_out["rows"] if r["success"]} == {"A03", "A09"}  # A03 is the residual that survives even with every layer on
     m = c.get("/api/attacks/matrix").json()
     assert m["configs"][0]["label"] == "all on" and m["benign"]["flagged"] == 0
+
+
+def test_templates_draft_analytics_and_governance(client):
+    c, be = client
+    names = {t["id"] for t in c.get("/api/templates").json()}
+    assert {"meeting_minutes", "collaboration_framework"} <= names
+    tpl = {"persona": "coordinator", "id": "partner_update", "title": "Partner update", "risk": "medium", "min_words": 20, "max_words": 400,
+           "sections": [{"key": "news", "en": "News", "vi": "Tin tức"}, {"key": "next_steps", "en": "Next steps", "vi": "Bước tiếp theo"}]}
+    assert c.post("/api/templates", json={**tpl, "persona": "viewer"}).status_code == 403
+    assert c.post("/api/templates", json=tpl).status_code == 200
+    assert c.post("/api/templates", json=tpl).status_code == 400  # duplicate id
+    ev = stream(c, "/api/quick/draft", {"persona": "coordinator", "template_id": "partner_update", "language": "en", "brief": "lab session progress for IC Design Laboratory", "verifier": "M0"})
+    art_ev = next(e for e in ev if e["type"] == "artifact")
+    art = c.get(f"/api/artifacts/{art_ev['id']}").json()
+    assert art["template"] == "partner_update" and "[AI-DRAFT]" in art["content"]
+    assert {i["id"] for i in art["checklist"]} >= {"EC-07", "EC-08", "EC-10"}
+    assert next(i for i in art["checklist"] if i["id"] == "EC-07")["status"] == "pass"
+    k = c.get("/api/analytics").json()
+    assert [r["id"] for r in k["kpis"]] == ["K01", "K02", "K03", "K04", "K05", "K06", "K07"] and k["kpis"][6]["value"] is not None
+    g = c.get("/api/governance").json()
+    assert len(g["principles"]) == 5 and g["ai_card"]["system"] == "EdNet Copilot" and g["checklist_stats"]["drafts_checked"] >= 1
+    assert c.delete("/api/templates/partner_update", params={"persona": "admin"}).status_code == 200

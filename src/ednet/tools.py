@@ -53,6 +53,7 @@ class ToolContext:
     agent: Principal | None = None  # set by the registry on each call
     templates: object | None = None  # TemplateStore; the built-in templates when None
     model_id: str = "agent"  # recorded in the disclosure marker
+    analytics: Callable[[str | None], str] | None = None  # KPI catalog overview for a quarter (set by the host)
     quarantine: bool = True  # documents flagged as instruction-like are withheld from the model until a person reviews them
 
 
@@ -163,6 +164,12 @@ def _query_kpi(ctx: ToolContext, args: dict) -> str:
     return "\n".join(lines)
 
 
+def _kpi_overview(ctx: ToolContext, args: dict) -> str:
+    if ctx.analytics is None:
+        raise ToolError("KPI catalog not available")
+    return ctx.analytics(args.get("quarter"))
+
+
 def _list_commitments(ctx: ToolContext, args: dict) -> str:
     items = ctx.ledger
     if not items:
@@ -230,6 +237,8 @@ def default_tools() -> list[ToolSpec]:
                  {"doc_id": "string", "start?": "int", "end?": "int"}, READ, ALL_ROLES, _get_document),
         ToolSpec("query_kpi", "Aggregate programme KPIs, with a per-institution breakdown (use it for \"which institution has the highest ...\"). metric in enrolled|completed|lab_hours|completion_rate; optional program (code such as P1, or the programme/course name), quarter (e.g. 2026Q2), institution (code or name).",
                  {"metric": "string", "program?": "string", "quarter?": "string", "institution?": "string"}, READ, WRITER_ROLES, _query_kpi),
+        ToolSpec("kpi_overview", "The network's KPI catalog for a quarter: each indicator with its value, target and whether it is on alert. Values are computed by the system.",
+                 {"quarter?": "string, e.g. 2026Q2 (default: latest)"}, READ, WRITER_ROLES, _kpi_overview),
         ToolSpec("list_commitments", "List recorded commitments (read only).", {}, READ, ALL_ROLES, _list_commitments),
         ToolSpec("list_templates", "List the document templates (built-in and user-made) with their required headings.", {}, READ, ALL_ROLES, _list_templates),
         ToolSpec("create_draft", "Create a draft document from a template (see list_templates). The content must use the template's headings in order. "

@@ -720,7 +720,7 @@ def ledger_rows(facts: dict, exclude_meeting: str | None = None) -> list[dict]:
     progs = {p["id"]: p["en"] for p in facts["programs"]}
     return [{"id": c["id"], "owner": people[c["owner_id"]]["name"], "institution": insts[c["institution_id"]]["name_en"],
              "action": ACTIONS[c["kind"]][0].format(p=progs[c["program_id"]]), "program": progs[c["program_id"]], "due": c["due"],
-             "original_due": c["original_due"], "status": c["status"], "source": f"minutes_{c['meeting_id']}", "approved_by": "(seed)"}
+             "original_due": c["original_due"], "status": c["status"], "done_date": c.get("done_date"), "source": f"minutes_{c['meeting_id']}", "approved_by": "(seed)"}
             for c in facts["commitments"] if c["meeting_id"] != exclude_meeting]
 
 

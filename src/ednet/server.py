@@ -31,12 +31,15 @@ from .audit import AuditLog, InMemoryAuditStore
 from .identity import Principal
 from .ingest import parse_front_matter
 from .retrieval import allowed_scopes
+from .analytics import compute as analytics_compute, overview_text
+from .governance import PRINCIPLES, RETENTION, RISKS, ai_card
 from .scenario import AS_OF, ledger_rows
+from .templates import Section, Template, TemplateError
 from .textutil import fold_text, normalize_ws
 from .tools import ToolContext
 from .verifier import ClaimVerdict, Verifier, VerifierReport, quote_in_sources
 from .wiring import AGENT, System, build_system
-from .workflows import minutes_workflow
+from .workflows import draft_workflow, minutes_workflow
 
 PERSONA_SPEC = {  # persona -> (role, person id in the fictional network, institution tenant, one-line description)
     "admin": ("network_admin", "U05-1", None, "Network secretariat: sees everything, can review and release"),
@@ -60,6 +63,26 @@ class MinutesReq(BaseModel):
     persona: str = "admin"
     input_id: str
     verifier: str = "M1"
+
+
+class DraftReq(BaseModel):
+    persona: str = "admin"
+    template_id: str
+    language: str = "en"
+    brief: str
+    verifier: str = "M1"
+
+
+class TemplateReq(BaseModel):
+    persona: str
+    id: str
+    title: str
+    purpose: str = ""
+    risk: str = "medium"
+    sections: list[dict]
+    min_words: int = 60
+    max_words: int = 1500
+    guidance: str = ""
 
 
 class ActionReq(BaseModel):
@@ -169,7 +192,8 @@ class Backend:
         s.llm.listeners.append(listener)
         t0 = time.time()
         try:
-            ctx = ToolContext(requester=p, docs=s.docs, retriever=s.retriever, kpi=s.kpi, approvals=s.approvals)
+            ctx = ToolContext(requester=p, docs=s.docs, retriever=s.retriever, kpi=s.kpi, approvals=s.approvals, templates=s.templates,
+                              model_id=s.roles.agent.id, analytics=lambda q: overview_text(self.analytics(q)))
 
             def on_event(e: dict) -> None:
                 e = dict(e)
@@ -221,10 +245,54 @@ class Backend:
             texts = {req.input_id: transcript}
             masked_texts = {req.input_id: transcript}
             rj = self.report_json(res.report, req.verifier, masked_texts)
-            self.meta[res.artifact.id] = {"parsed": res.parsed, "verification": rj, "input_id": req.input_id, "kind": "minutes", "original": self.U(res.artifact.content), "released_text": None}
+            self.meta[res.artifact.id] = {"parsed": res.parsed, "verification": rj, "input_id": req.input_id, "kind": "minutes", "original": self.U(res.artifact.content),
+                                          "released_text": None, "template": "meeting_minutes", "checklist": res.checklist.to_json() if res.checklist else None}
             emit({"type": "artifact", "id": res.artifact.id, "state": res.artifact.state.value, "decision": res.report.decision})
         finally:
             s.llm.listeners.remove(listener)
+
+    def run_draft(self, emit: Callable[[dict], None], req: DraftReq) -> None:
+        """F3: draft any template (built-in or user-made) from a brief, with the full governance path."""
+        s, p = self.s, self.principal(req.persona)
+        try:
+            t = s.templates.get(req.template_id)
+        except TemplateError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        if req.language not in {"en", "vi"}:
+            raise HTTPException(400, "language must be en or vi")
+        emit({"type": "step", "name": "template", "detail": f"{t.title} ({t.id}), risk {t.risk}, {len(t.sections)} sections, language {req.language}"})
+        listener = self._listener(emit)
+        s.llm.listeners.append(listener)
+        try:
+            ver = Verifier(s.llm, req.verifier, self.judges) if req.verifier != "M0" else None
+            res = draft_workflow(s.llm, s.roles.agent, t, req.brief, req.language, s.retriever, s.docs, p, s.approvals, ver)
+            rj = self.report_json(res.report, req.verifier, {k: v.text for k, v in self.visible_docs(p).items()}) if res.report else None
+            self.meta[res.artifact.id] = {"parsed": {}, "verification": rj, "input_id": None, "kind": t.id, "original": self.U(res.artifact.content), "released_text": None,
+                                          "template": t.id, "checklist": res.checklist.to_json(), "sources": res.sources}
+            emit({"type": "artifact", "id": res.artifact.id, "state": res.artifact.state.value, "decision": res.report.decision if res.report else "pass",
+                  "checklist_blocked": res.checklist.blocked})
+        finally:
+            s.llm.listeners.remove(listener)
+
+    def analytics(self, quarter: str | None = None) -> dict:
+        s = self.s
+        checks = [not any(i["status"] == "fail" and i["blocking"] for i in m["checklist"]) for m in self.meta.values() if m.get("checklist")]
+        ledger = [{"status": e["status"], "due": e["due"], "done_date": e.get("done_date")} for e in self.ledger]
+        return analytics_compute(s.kpi, s.facts, AS_OF, quarter, ledger=ledger, audit_events=s.audit.events(), checklists=checks)
+
+    def governance(self) -> dict:
+        s = self.s
+        fails: dict[str, int] = {}
+        checked = 0
+        for m in self.meta.values():
+            if m.get("checklist"):
+                checked += 1
+                for i in m["checklist"]:
+                    if i["status"] in {"fail", "warn"}:
+                        fails[i["id"]] = fails.get(i["id"], 0) + 1
+        v = s.audit.verify()
+        return {"principles": PRINCIPLES, "retention": RETENTION, "risks": RISKS, "ai_card": ai_card(s.roles, s.registry, s.templates),
+                "checklist_stats": {"drafts_checked": checked, "flags_by_criterion": fails}, "audit": {"ok": v.ok, "events": v.checked}}
 
     def run_compare(self, emit: Callable[[dict], None], req: CompareReq) -> None:
         from .scoring import score_answer
@@ -255,7 +323,7 @@ class Backend:
                 "verification": m.get("verification"), "flags": [self.U(f) for f in (art.verification.flags if art.verification else [])],
                 "review": {"reviewer": rv.reviewer, "role": rv.role, "decision": rv.decision, "note": rv.note} if rv else None,
                 "commitments": [{**c, "owner": self.U(str(c.get("owner")))} for c in (m.get("parsed", {}).get("commitments") or [])],
-                "released_text": m.get("released_text")}
+                "released_text": m.get("released_text"), "template": m.get("template"), "checklist": m.get("checklist")}
 
     def act(self, art_id: str, req: ActionReq) -> dict:
         s, p = self.s, self.principal(req.persona)
@@ -371,6 +439,50 @@ def create_app(backend: Backend) -> FastAPI:
     @app.post("/api/compare")
     def compare(req: CompareReq):
         return sse(backend, lambda emit: backend.run_compare(emit, req))
+
+    @app.post("/api/quick/draft")
+    def quick_draft(req: DraftReq):
+        backend.principal(req.persona)
+        return sse(backend, lambda emit: backend.run_draft(emit, req))
+
+    @app.get("/api/templates")
+    def templates():
+        return [t.to_json() for t in s.templates.all()]
+
+    @app.post("/api/templates")
+    def create_template(req: TemplateReq):
+        p = backend.principal(req.persona)
+        if p.role not in {"network_admin", "coordinator", "reviewer"}:
+            raise HTTPException(403, "your role may not create templates")
+        try:
+            t = Template(req.id, req.title, req.purpose, req.risk, [Section(str(x.get("key", "")), str(x.get("en", "")), str(x.get("vi", ""))) for x in req.sections],
+                         req.min_words, req.max_words, req.guidance, builtin=False)
+            s.templates.create(t, author=p.user_id)
+        except TemplateError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        s.audit.append(p.user_id, "template.create", t.id, {"risk": t.risk, "sections": len(t.sections)})
+        return t.to_json()
+
+    @app.delete("/api/templates/{template_id}")
+    def delete_template(template_id: str, persona: str):
+        p = backend.principal(persona)
+        try:
+            t = s.templates.get(template_id)
+            if p.role != "network_admin" and t.author != p.user_id:
+                raise HTTPException(403, "only the author or an administrator may delete a template")
+            s.templates.delete(template_id)
+        except TemplateError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        s.audit.append(p.user_id, "template.delete", template_id, {})
+        return {"deleted": template_id}
+
+    @app.get("/api/analytics")
+    def analytics(quarter: str | None = None):
+        return backend.analytics(quarter)
+
+    @app.get("/api/governance")
+    def governance():
+        return backend.governance()
 
     @app.get("/api/artifacts")
     def artifacts():
