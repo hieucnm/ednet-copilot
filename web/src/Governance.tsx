@@ -17,7 +17,7 @@ export function ChecklistTable({ items }: { items: CheckItem[] }) {
       <table className="tbl">
         <tbody>{items.map((i) => (
           <tr key={i.id}>
-            <td style={{ width: 54 }}><code>{i.id}</code></td>
+            <td style={{ width: 64, whiteSpace: "nowrap" }}><code>{i.id}</code></td>
             <td>{i.text}{i.origin === "agentic" && <span className="faint"> · agent-specific</span>}{i.detail && <div className="faint" style={{ fontSize: 12 }}>{i.detail}</div>}</td>
             <td style={{ width: 96, textAlign: "right" }}><Pill tone={STATUS_TONE[i.status]}>{i.status.replace("_", " ")}</Pill></td>
           </tr>))}
@@ -129,7 +129,7 @@ export function GovernancePage() {
       <div className="grid2" style={{ alignItems: "start" }}>
         <div className="card" style={{ padding: 16 }}>
           <div className="row wrap"><strong>Ethics checklist</strong><span className="muted">{stats.drafts_checked} draft(s) checked so far</span></div>
-          <table className="tbl" style={{ marginTop: 8 }}><tbody>{g.ai_card.checklist.map((c) => <tr key={c.id}><td><code>{c.id}</code></td><td>{c.text}<div className="faint" style={{ fontSize: 12 }}>{c.method}{c.origin === "agentic" ? " · added for agents" : " · from the proposal"}</div></td>
+          <table className="tbl" style={{ marginTop: 8 }}><tbody>{g.ai_card.checklist.map((c) => <tr key={c.id}><td style={{ whiteSpace: "nowrap" }}><code>{c.id}</code></td><td>{c.text}<div className="faint" style={{ fontSize: 12 }}>{c.method}{c.origin === "agentic" ? " · added for agents" : " · core"}</div></td>
             <td style={{ textAlign: "right" }}>{c.blocking ? <Pill tone="bad">blocks</Pill> : <Pill>warns</Pill>}<div className="faint" style={{ fontSize: 12 }}>{stats.flags_by_criterion[c.id] ?? 0} flagged</div></td></tr>)}</tbody></table>
         </div>
         <div>

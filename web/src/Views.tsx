@@ -104,7 +104,7 @@ export function Audit({ refreshKey, toast }: { refreshKey: number; toast: (m: st
 
 // ------------------------------------------------------------------ Lab: compare configurations on one question
 const CFG = [
-  { k: "C0", t: "No documents", d: "One model call, question only. The proposal-era baseline." },
+  { k: "C0", t: "No documents", d: "One model call, question only. The simplest baseline." },
   { k: "C0b", t: "Whole corpus in the prompt", d: "Long-context baseline: every network document pasted in." },
   { k: "C1", t: "Retrieve then answer", d: "Fixed workflow: hybrid search, one answer call." },
   { k: "C2", t: "Agent with tools", d: "Plan, search, read, query data, answer." },

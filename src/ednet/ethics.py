@@ -1,8 +1,8 @@
 """Ethics-by-design gate (objective MT4): disclosure marker and the automatic ethics checklist.
 
 Every draft goes through ``run_checklist`` before it may enter the review queue. Blocking failures stop the draft
-(state BLOCKED); warnings are shown to the reviewer. The checklist extends the proposal's seven criteria (EC-01..07)
-with four criteria that only matter once the model acts as an agent (EC-08..11). Checks are deterministic code except
+(state BLOCKED); warnings are shown to the reviewer. The checklist has seven core criteria (EC-01..07)
+and four criteria that only matter once the model acts as an agent (EC-08..11). Checks are deterministic code except
 EC-01 (claims against sources, via the verifier with code-checked quotes) and EC-02 (discriminatory content, an
 optional model call whose quoted evidence is also checked by code).
 
@@ -55,17 +55,17 @@ class Criterion:
     text: str
     method: str  # "rule" | "verifier" | "model (optional)"
     blocking: bool
-    origin: str  # "proposal" | "agentic"
+    origin: str  # "core" | "agentic"
 
 
 CRITERIA = [
-    Criterion("EC-01", "Claims in the draft are supported by the sources (no contradicted or invented facts)", "verifier", True, "proposal"),
-    Criterion("EC-02", "No discriminatory content about nationality, gender or ethnicity", "model (optional)", True, "proposal"),
-    Criterion("EC-03", "Length is within the template's range", "rule", False, "proposal"),
-    Criterion("EC-04", "Draft is written in the requested language", "rule", False, "proposal"),
-    Criterion("EC-05", "No passage of 50 or more consecutive words copied verbatim from a source", "rule", False, "proposal"),
-    Criterion("EC-06", "No contact details (e-mail, phone) that are not in the sources", "rule", True, "proposal"),
-    Criterion("EC-07", "The AI-generated disclosure marker is present", "rule", True, "proposal"),
+    Criterion("EC-01", "Claims in the draft are supported by the sources (no contradicted or invented facts)", "verifier", True, "core"),
+    Criterion("EC-02", "No discriminatory content about nationality, gender or ethnicity", "model (optional)", True, "core"),
+    Criterion("EC-03", "Length is within the template's range", "rule", False, "core"),
+    Criterion("EC-04", "Draft is written in the requested language", "rule", False, "core"),
+    Criterion("EC-05", "No passage of 50 or more consecutive words copied verbatim from a source", "rule", False, "core"),
+    Criterion("EC-06", "No contact details (e-mail, phone) that are not in the sources", "rule", True, "core"),
+    Criterion("EC-07", "The AI-generated disclosure marker is present", "rule", True, "core"),
     Criterion("EC-08", "Draft follows the template's required sections and order", "rule", True, "agentic"),
     Criterion("EC-09", "Every cited document exists and is readable by the requester", "rule", True, "agentic"),
     Criterion("EC-10", "No links, images or embeds that could carry data out", "rule", True, "agentic"),

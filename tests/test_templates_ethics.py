@@ -56,7 +56,7 @@ def test_disclosure_is_added_by_code_and_release_is_refused_without_it():
 def test_checklist_covers_proposal_and_agentic_criteria():
     ids = [c.id for c in CRITERIA]
     assert ids == [f"EC-{i:02d}" for i in range(1, 12)]
-    assert {c.origin for c in CRITERIA} == {"proposal", "agentic"}
+    assert {c.origin for c in CRITERIA} == {"core", "agentic"}
     good = add_disclosure(skeleton(MIN, "en", {"agenda": "The committee reviewed the shared courses and the laboratory plan for the next term."}), "m", MIN.id, "en")
     res = run_checklist(good, template=MIN, lang="en", sources="The committee reviewed things.", known_docs={"minutes_M1"})
     assert not res.blocked and {i.id for i in res.items if i.status == "fail"} == set()
