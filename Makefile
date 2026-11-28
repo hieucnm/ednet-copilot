@@ -1,4 +1,4 @@
-.PHONY: setup test data pilot e1 e2 e3 labels web-install web-build demo serve
+.PHONY: setup test data pilot e1 e2 e3 e5 labels web-install web-build demo serve
 
 PY = .venv/bin/python
 
@@ -26,6 +26,9 @@ e1:
 
 e3:
 	$(PY) -m ednet.attacks
+
+e5:
+	$(PY) -m ednet.ethics_audit --data data/mstn_s8 --out runs/e5
 
 labels:
 	$(PY) -m ednet.labeling export --n 60

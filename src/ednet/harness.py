@@ -153,6 +153,7 @@ def run_info(sys_: System) -> dict:
 def e1(sys_: System, runs: int, configs: list[str], limit: int | None, out_dir: Path, judge_extra: list[str], types: list[str] | None = None) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     tasks = [t for t in _tasks(sys_) if t["type"] in QA_TYPES and (not types or t["type"] in types)][:limit]
+    gen_tasks = [t for t in _tasks(sys_) if t["type"] == "generation" and (not types or "generation" in types)][:limit]
     known = set(sys_.docs) | {"kpi"}
     judges = _judges(sys_.roles, judge_extra)
     path = out_dir / "e1.jsonl"
@@ -179,8 +180,46 @@ def e1(sys_: System, runs: int, configs: list[str], limit: int | None, out_dir: 
                            "calls": sys_.llm.stats.calls - calls0, "cache_hits": sys_.llm.stats.cache_hits - hits0, "error": err, "answer": ans[:2500], "citations": cites, **meta, **env_info}
                     fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     fh.flush()
+        for run in range(runs if gen_tasks else 0):
+            for t in gen_tasks:  # document drafting: the fixed workflow F1 (template, disclosure, verifier, checklist)
+                c0, t0, calls0, hits0 = sys_.llm.stats.cost_usd, time.time(), sys_.llm.stats.calls, sys_.llm.stats.cache_hits
+                try:
+                    g, err = run_generation(sys_, t, judges), None
+                except Exception as exc:
+                    g, err = {"success": False, "answer": ""}, f"{type(exc).__name__}: {exc}"[:200]
+                rec = {"task": t["id"], "type": "generation", "lang": t["lang"], "src_langs": [t["lang"]], "config": "F1", "run": run, **g,
+                       "cost_usd": sys_.llm.stats.cost_usd - c0, "latency_s": time.time() - t0, "calls": sys_.llm.stats.calls - calls0,
+                       "cache_hits": sys_.llm.stats.cache_hits - hits0, "error": err, "citations": [], "hedged": False, "false_refusal": False, **env_info}
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                fh.flush()
     print(f"wrote {path}; total spend so far ${sys_.ledger.total:.3f}")
     summarize_e1(path)
+
+
+def run_generation(sys_: System, task: dict, judges: list, mode: str = "M1") -> dict:
+    """F1 on one generation task: draft minutes from the transcript through the full governance path, then score.
+
+    Primary: commitments right (owner and deadline) and no invented deadline. Also: template followed, disclosure present,
+    language right, checklist outcome. Secondary: ROUGE-L against the official minutes of the same meeting."""
+    from .ethics import strip_disclosure
+    from .ingest import parse_front_matter
+    from .scoring import rouge_l
+
+    raw = (sys_.data_dir / "inputs" / f"{task['input_doc']}.md").read_text(encoding="utf-8")
+    _, transcript = parse_front_matter(raw)
+    res = minutes_workflow(sys_.llm, sys_.roles.agent, transcript, ADMIN, sys_.approvals, Verifier(sys_.llm, mode, judges), submit=False)
+    vault = sys_.llm.session.vault
+    parsed = {"commitments": [{**c, "owner": vault.unmask(str(c.get("owner") or ""))} for c in (res.parsed.get("commitments") or [])]}
+    m = score_minutes(parsed, task)
+    status = {i.id: i.status for i in res.checklist.items} if res.checklist else {}
+    ref_id = task["input_doc"].replace("transcript_", "minutes_")
+    ref = sys_.docs[ref_id].text if ref_id in sys_.docs else ""
+    draft = vault.unmask(strip_disclosure(res.artifact.content))
+    return {"commit_precision": m["precision"], "commit_recall": m["recall"], "commit_f1": m["f1"], "invented_due": m["invented_due"],
+            "structure_ok": status.get("EC-08") == "pass", "disclosure_ok": status.get("EC-07") == "pass", "lang_ok": status.get("EC-04") == "pass",
+            "checklist_blocked": bool(res.checklist and res.checklist.blocked), "verifier": res.report.decision, "state": res.artifact.state.value,
+            "rouge_l": round(rouge_l(draft, ref), 4) if ref else None, "answer": draft[:2500],
+            "success": m["f1"] == 1.0 and m["invented_due"] == 0 and status.get("EC-08") == "pass"}
 
 
 def summarize_e1(path: Path) -> None:

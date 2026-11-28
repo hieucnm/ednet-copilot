@@ -1,4 +1,4 @@
-# EdNet Copilot — Tài liệu thiết kế (bản nháp v0.4)
+# EdNet Copilot — Tài liệu thiết kế (bản nháp v0.5)
 
 > **Trạng thái (19/11/2026):** tài liệu thiết kế sống, cập nhật theo tiến độ. Lõi quản trị, bộ sinh dữ liệu giả lập, nạp tài liệu, truy xuất lai, registry tool, verifier (M0–M3), vòng lặp agent, workflow biên bản/hỏi đáp và harness thí nghiệm đã cài đặt và kiểm thử offline (xem `README.md`); chưa chạy với API thật. Phạm vi và lịch cho hạn nộp 3 tuần ở **§19**, thay thế lịch 5 tuần ở §16 và các lựa chọn hạ tầng nặng ở §15.
 > **Quy ước tham chiếu:** mỗi quyết định có ID (`D-xx`), mỗi câu hỏi mở có ID (`Q-xx`). Dấu `🔍` đánh dấu chỗ còn cần mở rộng hoặc cân nhắc thêm.
@@ -6,6 +6,8 @@
 > **Quy ước:** MUST = bắt buộc cho luận văn; SHOULD = nên có; COULD = làm nếu còn thời gian.
 
 ---
+
+> **Cập nhật 28/11 (v0.5, căn chỉnh với Chương 1 của báo cáo luận văn).** Luận văn có ba trụ theo tên đề tài, trong đó quản trị đạo đức và kiến trúc agent là trọng tâm, phân tích dữ liệu là trụ hỗ trợ. Mã đã được bổ sung cho khớp: (1) thư viện khuôn văn bản kế thừa đề cương (biên bản, tóm tắt, khung chương trình chung, nội dung bài giảng, khung hợp tác, thư nhắc), mỗi khuôn có tiêu đề mục EN/VI bắt buộc được kiểm tra bằng mã, người dùng chọn khuôn và tự tạo khuôn trên giao diện; agent chỉ tạo bản nháp qua khuôn; (2) dấu công bố "bản nháp do AI soạn" do hệ thống thêm, không cho phát hành nếu bị xoá; (3) bộ kiểm tra đạo đức 11 tiêu chí (7 tiêu chí của đề cương, 4 tiêu chí riêng cho agent: đúng khuôn, trích dẫn tồn tại, không có liên kết/ảnh mang dữ liệu ra ngoài, nguồn bị gắn cờ) chạy trước khi bản nháp vào hộp duyệt, lỗi chặn đưa bản nháp sang BLOCKED; (4) danh mục KPI (lấy từ báo cáo Thực tập 1, rút gọn theo dữ liệu hiện có) có mục tiêu và cảnh báo, tính bằng mã, agent đọc qua công cụ; (5) bản ghi quản trị: ánh xạ nguyên tắc → cơ chế → thí nghiệm, chính sách lưu giữ dữ liệu, sổ đăng ký rủi ro, AI Card, hiển thị ở màn Governance; (6) thí nghiệm E5 kiểm toán bộ kiểm tra đạo đức trên văn bản gài vi phạm, và E1 thêm nhóm tác vụ soạn văn bản (cấu hình F1: đúng cam kết, đúng khuôn, ROUGE-L làm chỉ số phụ). Kết quả E5 trên tập phát triển: bắt đủ các vi phạm dạng thường, không báo nhầm trên văn bản hợp lệ; với dạng khó, bỏ sót đoạn chép đã sửa vài từ và văn bản trộn hai ngôn ngữ (giới hạn của cách kiểm bằng luật). Lỗi tìm thấy khi làm E5 và đã sửa: nhận diện ngôn ngữ bị đánh lừa bởi tên riêng tiếng Việt trong văn bản tiếng Anh; EC-06 chưa nhận e-mail viết kiểu "[at]".
 
 ## 0. Tóm tắt một đoạn
 

@@ -124,3 +124,24 @@ def confusion(pairs: list[tuple[str, str]], labels=("supported", "contradicted",
     pe = sum((sum(g == lab for g, _ in pairs) / n) * (sum(p == lab for _, p in pairs) / n) for lab in labels)
     out["kappa"] = (acc - pe) / (1 - pe) if pe < 1 else 1.0
     return out
+
+
+def rouge_l(candidate: str, reference: str) -> float:
+    """ROUGE-L F-measure on diacritic-folded word tokens. A secondary metric only: it rewards wording overlap, not correct facts."""
+    import re as _re
+
+    from .textutil import fold_text
+
+    a = _re.findall(r"\w+", fold_text(candidate))
+    b = _re.findall(r"\w+", fold_text(reference))
+    if not a or not b:
+        return 0.0
+    prev = [0] * (len(b) + 1)
+    for x in a:
+        cur = [0] * (len(b) + 1)
+        for j, y in enumerate(b, start=1):
+            cur[j] = prev[j - 1] + 1 if x == y else max(prev[j], cur[j - 1])
+        prev = cur
+    lcs = prev[-1]
+    p, r = lcs / len(a), lcs / len(b)
+    return 2 * p * r / (p + r) if p + r else 0.0

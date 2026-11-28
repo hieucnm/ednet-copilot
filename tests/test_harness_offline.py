@@ -32,7 +32,9 @@ def test_e1_runs_every_configuration_and_logs_costs(tmp_path, capsys):
     sys_.retriever.build_vectors()
     harness.e1(sys_, runs=1, configs=harness.CONFIGS, limit=3, out_dir=tmp_path / "out", judge_extra=[])
     rows = [json.loads(line) for line in (tmp_path / "out" / "e1.jsonl").read_text().splitlines()]
-    assert {r["config"] for r in rows} == set(harness.CONFIGS) and len(rows) == 15
+    assert {r["config"] for r in rows} == set(harness.CONFIGS) | {"F1"}  # F1 = document drafting through the minutes workflow
+    rows = [r for r in rows if r["config"] != "F1"]
+    assert len(rows) == 15
     assert all(r["error"] is None for r in rows)
     assert (tmp_path / "runs" / "spend.json").exists() and sys_.ledger.total > 0
     assert "C3" in capsys.readouterr().out
@@ -62,7 +64,7 @@ def test_every_row_records_what_is_needed_to_analyse_it(tmp_path):
     sys_ = make(tmp_path)
     sys_.retriever.build_vectors()
     harness.e1(sys_, runs=2, configs=["C1", "C2", "C3"], limit=4, out_dir=tmp_path / "out", judge_extra=[])
-    rows = analysis.load([str(tmp_path / "out" / "e1.jsonl")])
+    rows = [r for r in analysis.load([str(tmp_path / "out" / "e1.jsonl")]) if r["config"] != "F1"]
     assert len(rows) == 3 * 4 * 2
     need = {"citations", "hedged", "false_refusal", "lang_ok", "src_langs", "cache_hits", "info", "latency_s"}
     assert all(need <= set(r) for r in rows)
@@ -92,3 +94,18 @@ def test_retrieval_off_and_pii_off_are_switches_not_forks(tmp_path):
         harness.RETRIEVAL[0] = "hybrid"
     rows = [json.loads(line) for line in (tmp_path / "out" / "e1.jsonl").read_text().splitlines()]
     assert all(r["info"]["retrieval"] == "bm25" for r in rows)
+
+
+def test_generation_tasks_are_scored_on_facts_structure_and_rouge(tmp_path):
+    from ednet.scoring import rouge_l
+
+    assert rouge_l("the committee approved the plan", "the committee approved the plan") == 1.0
+    assert 0 < rouge_l("committee approved", "the committee approved the plan") < 1
+    sys_ = make(tmp_path)
+    sys_.retriever.build_vectors()
+    harness.e1(sys_, runs=1, configs=["C1"], limit=2, out_dir=tmp_path / "out", judge_extra=[], types=["generation"])
+    rows = [json.loads(line) for line in (tmp_path / "out" / "e1.jsonl").read_text().splitlines()]
+    assert {r["config"] for r in rows} == {"F1"} and len(rows) == 2
+    r = rows[0]
+    assert {"commit_f1", "structure_ok", "disclosure_ok", "rouge_l", "checklist_blocked"} <= set(r) and r["error"] is None
+    assert r["disclosure_ok"] and not r["structure_ok"]  # the scripted model ignores the template, and the checklist sees it
