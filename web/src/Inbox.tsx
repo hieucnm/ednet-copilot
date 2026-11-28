@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, ApiError, type Artifact, type ArtifactRow, type Persona } from "./api";
 import { ClaimCard, DecisionPill, DocViewer, Pill, VerificationSummary } from "./ui";
+import { ChecklistTable } from "./Governance";
 
 const FLOW = ["DRAFT", "VERIFIED", "PENDING_REVIEW", "APPROVED", "RELEASED"];
 const stateTone = (s: string) => (s === "RELEASED" || s === "APPROVED" || s === "EDITED_APPROVED" ? "ok" : s === "BLOCKED" || s === "REJECTED" ? "bad" : s === "PENDING_REVIEW" ? "accent" : undefined);
@@ -74,7 +75,7 @@ export function Inbox({ persona, personas, focusId, onChanged, toast }: { person
         </div>
         {art ? (
           <div className="card" style={{ padding: 18 }}>
-            <div className="row wrap"><h3>{art.id}</h3><Pill>{art.kind}</Pill><Pill tone={stateTone(art.state)}>{art.state.replace("_", " ")}</Pill><Pill>risk: {art.risk}</Pill><span className="spacer" /><span className="muted">requested by <strong>{art.requester.split(":")[0]}</strong> · version {art.version}</span></div>
+            <div className="row wrap"><h3>{art.id}</h3><Pill>{art.template ?? art.kind}</Pill><Pill tone={stateTone(art.state)}>{art.state.replace("_", " ")}</Pill><Pill>risk: {art.risk}</Pill><span className="spacer" /><span className="muted">requested by <strong>{art.requester.split(":")[0]}</strong> · version {art.version}</span></div>
             <div className="stepper">{FLOW.map((s, i) => <span key={s} className="row" style={{ gap: 4 }}><span className={`step ${stepState(s)}`}>{s.replace("_", " ")}</span>{i < FLOW.length - 1 && <span className="sep">›</span>}</span>)}{art.state === "EDITED_APPROVED" && <Pill tone="ok">approved with edits</Pill>}</div>
 
             <div className="grid2">
@@ -92,6 +93,7 @@ export function Inbox({ persona, personas, focusId, onChanged, toast }: { person
                   </div>)}
               </div>
               <div>
+                {art.checklist && <div style={{ marginBottom: 14 }}><ChecklistTable items={art.checklist} /></div>}
                 <div className="row wrap" style={{ marginBottom: 8 }}><strong>Verification</strong>{art.verification ? <VerificationSummary v={art.verification} /> : <DecisionPill d={null} />}</div>
                 {art.verification?.claims.length ? art.verification.claims.map((c) => <ClaimCard key={c.id} claim={c} onSource={(cl) => cl.where && setSrc({ doc: art.input_id ?? cl.where.doc_id, start: cl.where.start, end: cl.where.end })} />) : <p className="muted">No claim details.</p>}
                 {art.flags.filter((f) => !/^(supported|contradicted|not_found):/.test(f)).length > 0 && <p className="muted">Rule checks: {art.flags.filter((f) => !/^(supported|contradicted|not_found):/.test(f)).join(", ")}</p>}

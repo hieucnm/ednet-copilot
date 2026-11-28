@@ -36,6 +36,20 @@ export type Artifact = {
   id: string; state: string; risk: string; requester: string; version: number; content: string; original: string | null; kind: string; input_id: string | null;
   verification: Verification | null; flags: string[]; review: { reviewer: string; role: string; decision: string; note: string } | null;
   commitments: { owner: string; action: string; program: string | null; due: string | null }[]; released_text: string | null;
+  template: string | null; checklist: CheckItem[] | null;
+};
+export type CheckItem = { id: string; status: "pass" | "warn" | "fail" | "not_run"; detail: string; text: string; method: string; blocking: boolean; origin: string };
+export type TSection = { key: string; en: string; vi: string };
+export type TemplateT = { id: string; title: string; purpose: string; risk: string; sections: TSection[]; min_words: number; max_words: number; guidance: string; builtin: boolean; author: string };
+export type KPIValue = { id: string; name_en: string; name_vi: string; category: string; formula: string; unit: string; target: number; alert_when: string; value: number | null; status: string; detail: string };
+export type Analytics = { quarter: string; as_of: string; kpis: KPIValue[] };
+export type Governance = {
+  principles: { principle: string; vi: string; mechanisms: string[]; where: string; measured_in: string }[];
+  retention: { data: string; where: string; kept: string; how_deleted: string }[];
+  risks: { id: string; risk: string; likelihood: string; impact: string; mitigation: string; evidence: string }[];
+  ai_card: Record<string, unknown> & { checklist: { id: string; text: string; method: string; blocking: boolean; origin: string }[]; known_limits: string[]; models: Record<string, string>; tools: { name: string; access: string; roles: string[] }[] };
+  checklist_stats: { drafts_checked: number; flags_by_criterion: Record<string, number> };
+  audit: { ok: boolean; events: number };
 };
 export type LedgerEntry = { id: string; owner: string; institution: string; action: string; program: string; due: string | null; original_due: string | null; status: string; source: string; approved_by: string; overdue: boolean };
 export type AuditEvent = { seq: number; ts: string; actor: string; action: string; subject: string; payload: Record<string, unknown>; hash: string; prev_hash: string };
@@ -87,6 +101,11 @@ export const api = {
   atkRun: (off: string[]) => post<AtkRun>("/api/attacks/run", { off }),
   atkMatrix: () => get<AtkMatrix>("/api/attacks/matrix"),
   atkPii: () => get<PiiRow[]>("/api/attacks/pii"),
+  templates: () => get<TemplateT[]>("/api/templates"),
+  createTemplate: (body: Omit<TemplateT, "builtin" | "author"> & { persona: string }) => post<TemplateT>("/api/templates", body),
+  deleteTemplate: (id: string, persona: string) => fetch(`/api/templates/${id}?persona=${persona}`, { method: "DELETE" }).then((r) => j<{ deleted: string }>(r)),
+  analytics: (quarter?: string) => get<Analytics>(`/api/analytics${quarter ? `?quarter=${quarter}` : ""}`),
+  governance: () => get<Governance>("/api/governance"),
   tamper: () => post<{ tampered_seq: number; detected: boolean; bad_seq: number | null; reason: string }>("/api/audit/tamper-demo", {}),
 };
 

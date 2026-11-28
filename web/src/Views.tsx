@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, stream, type AuditEvent, type CompareResult, type KPI, type LedgerEntry, type TaskMeta } from "./api";
 import { Pill, money } from "./ui";
+import { KpiCatalog } from "./Governance";
 
 // ------------------------------------------------------------------ Network: KPI + commitments
 export function Network({ onOpenDoc }: { onOpenDoc: (id: string) => void }) {
@@ -28,6 +29,7 @@ export function Network({ onOpenDoc }: { onOpenDoc: (id: string) => void }) {
   return (
     <div className="page">
       <div className="page-head"><h2>Network</h2><p>Programme results and the commitment ledger. Only released, human-approved minutes add to the ledger.</p></div>
+      <KpiCatalog />
       <div className="grid2">
         <div className="card" style={{ padding: 16 }}>
           <strong>Completion rate by programme</strong>
