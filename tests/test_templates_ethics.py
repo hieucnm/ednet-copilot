@@ -71,7 +71,7 @@ def test_language_detection_is_not_fooled_by_vietnamese_names():
     assert detect_lang("Ông Nam sẽ gửi danh sách cho các trường trong tuần này.") == "vi"
 
 
-def test_e5_audit_runs_on_the_scenario():
+def test_ethics_audit_runs_on_the_scenario():
     from ednet.ethics_audit import build_corpus, run, summarize
 
     items = build_corpus("data/mstn")

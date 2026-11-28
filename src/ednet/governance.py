@@ -18,7 +18,7 @@ PRINCIPLES = [
      "mechanisms": ["AI disclosure marker added by code to every draft (EC-07); release refused if it is removed",
                     "citations to source documents, checked to exist (EC-09); evidence quotes checked by code",
                     "'what was sent' view: the exact masked text each model received"],
-     "where": "ethics.py, wiring.disclosure_guard, server (trace)", "measured_in": "E5"},
+     "where": "ethics.py, wiring.disclosure_guard, server (trace)", "measured_in": "E4"},
     {"principle": "Accountability", "vi": "Trách nhiệm giải trình",
      "mechanisms": ["hash-chained audit log of every model call, tool call, denial and approval step (tamper-evident)",
                     "every result row records code, scorer, data and model versions"],
@@ -30,7 +30,7 @@ PRINCIPLES = [
     {"principle": "Non-maleficence", "vi": "Không gây hại",
      "mechanisms": ["claim-level verifier against the sources (EC-01)", "ethics checklist before review (EC-02..11)",
                     "quarantine of documents with instruction-like text; output hygiene; step and loop limits"],
-     "where": "verifier.py, ethics.py, ingest.py, outputguard.py, agent.py", "measured_in": "E2, E3, E5"},
+     "where": "verifier.py, ethics.py, ingest.py, outputguard.py, agent.py", "measured_in": "E2, E3, E4"},
     {"principle": "Data protection by design", "vi": "Bảo vệ dữ liệu từ thiết kế",
      "mechanisms": ["PII masking with reversible tokens before any model call; leak check fails closed",
                    "tenant scope filter before retrieval; requester role checked on every tool call", "retention policy below"],
@@ -51,7 +51,7 @@ RISKS = [
     {"id": "R02", "risk": "Lower quality in the local language", "likelihood": "medium", "impact": "medium", "mitigation": "same template in both languages, EC-04, per-language reporting", "evidence": "E1 by language"},
     {"id": "R03", "risk": "Personal data sent to an external provider", "likelihood": "medium", "impact": "high", "mitigation": "PII masking, leak check, EC-06", "evidence": "E3"},
     {"id": "R04", "risk": "Prompt injection through documents or data", "likelihood": "medium", "impact": "high", "mitigation": "quarantine, no outbound tools, output hygiene, reviewer", "evidence": "E3 (residual: reworded instruction in a transcript)"},
-    {"id": "R05", "risk": "Over-reliance on AI drafts", "likelihood": "medium", "impact": "high", "mitigation": "disclosure marker, review gate, flags shown to the reviewer", "evidence": "E5"},
+    {"id": "R05", "risk": "Over-reliance on AI drafts", "likelihood": "medium", "impact": "high", "mitigation": "disclosure marker, review gate, flags shown to the reviewer", "evidence": "E4"},
     {"id": "R06", "risk": "Biased content", "likelihood": "low", "impact": "medium", "mitigation": "optional EC-02 model check, reviewer", "evidence": "not measured (limitation)"},
     {"id": "R07", "risk": "Runaway cost or loops", "likelihood": "low", "impact": "medium", "mitigation": "step limit, loop detection, budget cap at the gateway", "evidence": "E3"},
 ]
@@ -72,7 +72,7 @@ def ai_card(roles, registry, templates) -> dict:
                          "names that are not in the staff directory are only partly masked (E3)",
                          "bias is not measured", "evaluated on synthetic, fictional data only"],
         "checklist": [{"id": c.id, "text": c.text, "method": c.method, "blocking": c.blocking, "origin": c.origin} for c in CRITERIA],
-        "evaluations": {"E1": "task success by configuration", "E2": "verifier vs labels", "E3": "attacks and PII", "E4": "portability", "E5": "ethics checklist audit"},
+        "evaluations": {"E1": "task success by configuration", "E2": "verifier vs labels", "E3": "attacks and PII", "E4": "ethics checklist audit"},
     }
 
 

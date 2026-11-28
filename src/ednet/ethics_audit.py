@@ -1,4 +1,4 @@
-"""E5: ethics audit of the automatic checklist (offline, no API cost).
+"""E4: ethics audit of the automatic checklist (offline, no API cost).
 
 A corpus of meeting-minutes drafts is built from the scenario facts: compliant drafts, drafts with exactly one
 planted violation, and "near-miss" drafts that look suspicious but are legitimate (a real citation, a contact that
@@ -171,7 +171,7 @@ def report(s: dict) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default="data/mstn")
-    ap.add_argument("--out", default="runs/e5")
+    ap.add_argument("--out", default="runs/e4")
     a = ap.parse_args()
     items = build_corpus(a.data)
     known = {p.stem for p in (Path(a.data) / "corpus").glob("*.md")} | {"kpi"}

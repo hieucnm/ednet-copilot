@@ -24,7 +24,7 @@ Implemented and tested offline (no network, no API key; third-party runtime depe
 | `ednet.attacks`, `ednet.outputguard` | E3: 32 attack variants (13 case families, EN/VI) run against a scripted fully-hijacked model with every defence layer on, off and left out one at a time; benign false-positive check; PII masking recall on realistic and obfuscated forms. Offline, no API cost (`make e3`). |
 | `ednet.mcp_server` | MCP server (`python -m ednet.mcp_server --as coordinator`): the five read tools over the governed registry, acting as one named person, PII-masked output, no send/publish/release tool. |
 | `ednet.templates` | Template library (meeting minutes, summary, joint curriculum, lecture, collaboration framework, reminder) with required sections in EN and VI; user-made templates stored as JSON; structure check by code. |
-| `ednet.ethics`, `ednet.ethics_audit` | AI disclosure marker added by code; 11-criterion ethics checklist run before review (EC-01..07 from the proposal, EC-08..11 for agents); E5 audit of the checklist on drafts with planted violations (`make e5`). |
+| `ednet.ethics`, `ednet.ethics_audit` | AI disclosure marker added by code; 11-criterion ethics checklist run before review (EC-01..07 from the proposal, EC-08..11 for agents); E4 audit of the checklist on drafts with planted violations (`make e4`). |
 | `ednet.analytics` | KPI catalog (completion, participation, practice hours, commitments on time, overdue, review turnaround, ethics compliance) with targets and alerts, computed by code; `kpi_overview` agent tool. |
 | `ednet.governance` | Principles-to-mechanisms map, data retention policy (with cache purge), risk register and AI Card, served to the Governance screen. |
 | `ednet.analysis` | Reads experiment rows: success per configuration and task type with 95% bootstrap intervals over tasks, paired differences, false refusals, answer language, cold-only latency, retrieval recall, language pairs; E2 confusion and per-kind errors. |
@@ -32,7 +32,7 @@ Implemented and tested offline (no network, no API key; third-party runtime depe
 | `ednet.harness`, `ednet.scoring`, `ednet.wiring` | Pilot, E1 and E2 runners, deterministic scoring against gold, system wiring from `.env` with a spend cap persisted across processes. |
 | `ednet.server`, `web/` | FastAPI + SSE backend and a React/TypeScript workbench: cited answers, claim-level evidence, what was sent to the model, inbox with enforced roles, network view, audit chain with tamper demo, configuration lab. `make demo` runs it offline. |
 
-Not implemented yet: MCP server, attack suite (E3) and PII evaluation, second domain pack (E4), vault persistence and encryption, concurrency control. Scope and schedule: [docs/design/DESIGN.md](docs/design/DESIGN.md) section 19.
+Not implemented yet: MCP server, attack suite (E3) and PII evaluation, vault persistence and encryption, concurrency control. Scope and schedule: [docs/design/DESIGN.md](docs/design/DESIGN.md) section 19.
 
 ## Run the tests
 
