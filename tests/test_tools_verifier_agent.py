@@ -51,9 +51,16 @@ def test_get_document_does_not_leak_other_tenants(tmp_path):
 def test_create_draft_stays_a_draft_and_agent_cannot_release(tmp_path):
     env = build_env(tmp_path)
     ctx = tool_ctx(env, ADMIN)
-    out = env.registry.call(AGENT, ctx, "create_draft", {"type": "reminder", "content": "Please send the slides."})
+    from ednet.templates import TemplateStore, skeleton
+
+    out = env.registry.call(AGENT, ctx, "create_draft", {"template": "reminder_letter", "content": skeleton(TemplateStore().get("reminder_letter"), "en", {"items": "Please send the slides for IC Design Laboratory by 5 May 2026."})})
     art = env.approvals.get(ctx.drafts[0])
-    assert art.state == State.DRAFT and art.requester == ADMIN.user_id and "DRAFT" in out
+    from ednet.ethics import has_disclosure
+
+    assert art.state == State.VERIFIED and art.requester == ADMIN.user_id and "not released" in out
+    assert has_disclosure(art.content)  # added by the system, not by the model
+    with pytest.raises(Exception, match="does not follow template"):
+        env.registry.call(AGENT, ctx, "create_draft", {"template": "meeting_minutes", "content": "just a note"})
     from ednet.approval import PermissionDenied
 
     with pytest.raises(PermissionDenied):
@@ -158,7 +165,10 @@ def _minutes_json(sc, m, wrong_date=False):
         if wrong_date and due:
             due = "2027-01-01"
         items.append({"owner": sc.person(c.owner_id).name, "action": c.kind, "program": c.program_id, "due": due})
-    return {"minutes_markdown": "# Minutes\n" + "\n".join(f"- {i['owner']} due {i['due']}" for i in items), "decisions": [], "commitments": items}
+    from ednet.templates import TemplateStore, skeleton
+
+    md = skeleton(TemplateStore().get("meeting_minutes"), "en", {"actions": "\n".join(f"- {i['owner']} due {i['due']}" for i in items)})
+    return {"minutes_markdown": md, "decisions": [], "commitments": items}
 
 
 def test_minutes_workflow_reaches_review_and_blocks_contradictions(tmp_path):

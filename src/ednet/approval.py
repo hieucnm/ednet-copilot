@@ -89,8 +89,10 @@ class Artifact:
 
 
 class ApprovalService:
-    def __init__(self, audit: AuditLog) -> None:
+    def __init__(self, audit: AuditLog, release_guard=None) -> None:
+        """``release_guard(artifact) -> reason | None`` is a last check before release (e.g. the AI disclosure is still there)."""
         self._audit = audit
+        self._release_guard = release_guard
         self._items: dict[str, Artifact] = {}
         self._ids = itertools.count(1)
 
@@ -218,6 +220,10 @@ class ApprovalService:
         else:
             if art.state != State.VERIFIED:
                 self._deny(actor, "release", art, f"must be VERIFIED, is {art.state.value}", InvalidTransition)
+        if self._release_guard is not None:
+            reason = self._release_guard(art)
+            if reason:
+                self._deny(actor, "release", art, reason)
         art.state = State.RELEASED
         art.released_hash = content_hash(art.content)
         self._log(actor, "approval.release", art, {"released_hash": art.released_hash})

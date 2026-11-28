@@ -84,9 +84,30 @@ def _minutes(req: LLMRequest) -> str:
             commitments.append({"owner": names[0], "action": action, "program": None, "due": dates[0] if dates else None})
         if re.search(r"decide|propose that we|đề xuất", ln):
             decisions.append(ln.split(":", 1)[1].strip())
-    md = "# Minutes\n\n## Decisions\n" + "\n".join(f"- {d}" for d in decisions) + "\n\n## Action items\n" + "\n".join(
-        f"- {c['owner']}: {c['action']}" + (f", due {c['due']}" if c["due"] else "") for c in commitments)
+    from .templates import TemplateStore, skeleton
+
+    lang = "vi" if "in Vietnamese" in req.system else "en"
+    md = skeleton(TemplateStore().get("meeting_minutes"), lang, {
+        "info": "Steering committee meeting (offline demo draft)." if lang == "en" else "Cuộc họp ban điều hành (bản nháp trình diễn ngoại tuyến).",
+        "agenda": "; ".join(_sentences(text)[:3])[:400],
+        "decisions": "\n".join(f"- {d}" for d in decisions),
+        "actions": "\n".join(f"- {c['owner']}: {c['action']}" + (f", due {c['due']}" if c["due"] else "") for c in commitments)})
     return json.dumps({"minutes_markdown": md, "decisions": decisions, "commitments": commitments})
+
+
+def _draft(req: LLMRequest) -> str:
+    """Offline stand-in for template drafting: fills each required section with the best-matching source sentence."""
+    from .templates import Section, Template, skeleton
+
+    lang = "vi" if "in Vietnamese" in req.system else "en"
+    heads = re.findall(r"^## (.+)$", req.system.split("must follow this template:", 1)[-1], flags=re.M)
+    srcs = re.findall(r'<source id="([^"]+)">\n(.*?)\n</source>', req.user, flags=re.S)
+    brief = req.user.rsplit("BRIEF:", 1)[-1]
+    sents = [(d, x) for d, t in srcs for x in _sentences(t)]
+    sents.sort(key=lambda p: -_overlap(brief, p[1]))
+    t = Template("demo", "demo", "", "medium", [Section(f"s{i}", h, h) for i, h in enumerate(heads)] or [Section("s0", "Summary", "Tóm tắt")])
+    fill = {f"s{i}": (f"{sents[i][1]} [{sents[i][0]}]" if i < len(sents) else "") for i in range(len(heads))}
+    return json.dumps({"markdown": skeleton(t, lang, fill), "citations": sorted({d for d, _ in sents[: len(heads)]})})
 
 
 class DemoProvider:
@@ -106,6 +127,8 @@ class DemoProvider:
             text = _extract(req)
         elif "meeting minutes" in s:
             text = _minutes(req)
+        elif "You draft documents" in s:
+            text = _draft(req)
         elif "answers questions" in s:
             text = json.dumps({"answer": "offline demo answer", "citations": []})
         else:

@@ -19,7 +19,9 @@ from .identity import ROLE_AGENT, ROLE_SYSTEM, Principal
 from .ingest import IngestedDoc, ingest_dir
 from .llm import LLMClient
 from .models import ModelRoles
+from .ethics import has_disclosure
 from .pack import Pack, load_pack
+from .templates import TemplateStore
 from .pii import NullMasker, PIIMasker, PIIVault, Person
 from .retrieval import Retriever
 from .tools import ToolRegistry, load_kpi
@@ -72,6 +74,7 @@ class System:
     data_dir: Path
     cache: RecordReplayCache
     pack: Pack = None  # type: ignore[assignment]
+    templates: TemplateStore = None  # type: ignore[assignment]
 
 
 def _prime_vault(masker: PIIMasker, vault: PIIVault, facts: dict, docs: dict, data_dir: Path) -> None:
@@ -85,6 +88,13 @@ def _prime_vault(masker: PIIMasker, vault: PIIVault, facts: dict, docs: dict, da
         masker.mask(docs[doc_id].text, vault)
     for f in sorted((data_dir / "inputs").glob("*.md")):
         masker.mask(f.read_text(encoding="utf-8").split("\n---\n", 1)[-1], vault)
+
+
+def disclosure_guard(art) -> str | None:
+    """Transparency: a document that came from the AI cannot be released once its disclosure marker has been removed."""
+    if getattr(art, "requester", None) is not None and not has_disclosure(art.content):
+        return "the AI-generated disclosure marker was removed; restore it before release"
+    return None
 
 
 def build_system(data_dir: str | Path = "data/mstn", runs_dir: str | Path = "runs", env_path: str | Path = ".env", offline_embed: bool = False, provider=None, pii: bool = True) -> System:
@@ -119,4 +129,5 @@ def build_system(data_dir: str | Path = "data/mstn", runs_dir: str | Path = "run
             return egw.embed(roles.embed.id, texts, session, SYSTEM, label="embed").vectors
 
     retriever = Retriever(chunks, embed)
-    return System(roles, llm, ToolRegistry(audit), ApprovalService(audit), audit, ledger, docs, retriever, load_kpi(data_dir / "kpi.csv", facts), masker, facts, data_dir, cache, load_pack(data_dir))
+    return System(roles, llm, ToolRegistry(audit), ApprovalService(audit, release_guard=disclosure_guard), audit, ledger, docs, retriever, load_kpi(data_dir / "kpi.csv", facts), masker, facts, data_dir, cache, load_pack(data_dir),
+                  TemplateStore(runs_dir / "templates.json"))

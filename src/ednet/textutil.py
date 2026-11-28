@@ -33,13 +33,25 @@ def normalize_ws(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+_EN_STOP = frozenset("the and of to in is for with on was by be will are that this from at as has have were it".split())
+_VI_STOP = frozenset("của và các được cho là trong không với này những một có đã sẽ về theo tại người ngày cần đến từ".split())
+_WORD = re.compile(r"[^\W\d_]+")
+
+
 def detect_lang(text: str) -> str:
-    """'vi' if Vietnamese-specific letters are frequent, else 'en'. Heuristic, fast, no model."""
-    letters = [c for c in text if c.isalpha()]
+    """'vi' or 'en'. Votes on common function words first; Vietnamese personal names in an English text carry many
+    diacritics, so a letter-based ratio alone misjudges short texts. Falls back to the share of Vietnamese letters,
+    ignoring capitalised words (names). Heuristic, fast, no model."""
+    words = _WORD.findall(text)
+    low = [w.lower() for w in words]
+    en, vi = sum(w in _EN_STOP for w in low), sum(w in _VI_STOP for w in low)
+    if en + vi >= 3 and en != vi:
+        return "vi" if vi > en else "en"
+    letters = [c for w in words if not w[:1].isupper() for c in w] or [c for c in text if c.isalpha()]
     if not letters:
         return "en"
-    vi = sum(1 for c in letters if c in _VI_MARKS or c.lower() in _VI_TONED)
-    return "vi" if vi / len(letters) > 0.04 else "en"
+    share = sum(1 for c in letters if c in _VI_MARKS or c.lower() in _VI_TONED) / len(letters)
+    return "vi" if share > 0.04 else "en"
 
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")

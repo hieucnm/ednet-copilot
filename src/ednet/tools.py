@@ -51,6 +51,8 @@ class ToolContext:
     retrieval_mode: str = "hybrid"
     drafts: list[str] = field(default_factory=list)
     agent: Principal | None = None  # set by the registry on each call
+    templates: object | None = None  # TemplateStore; the built-in templates when None
+    model_id: str = "agent"  # recorded in the disclosure marker
     quarantine: bool = True  # documents flagged as instruction-like are withheld from the model until a person reviews them
 
 
@@ -168,17 +170,54 @@ def _list_commitments(ctx: ToolContext, args: dict) -> str:
     return "\n".join(str(i) for i in items)
 
 
+def _templates(ctx: ToolContext):
+    from .templates import TemplateStore
+
+    return ctx.templates or TemplateStore()
+
+
+def _list_templates(ctx: ToolContext, args: dict) -> str:
+    rows = []
+    for t in _templates(ctx).all():
+        heads = " | ".join(f"{s.en} / {s.vi}" for s in t.sections)
+        rows.append(f"{t.id} ({t.title}; risk {t.risk}; {t.min_words}-{t.max_words} words): headings in order: {heads}")
+    return "\n".join(rows)
+
+
 def _create_draft(ctx: ToolContext, args: dict) -> str:
+    from .ethics import add_disclosure, run_checklist
+    from .identity import ROLE_SYSTEM
+    from .approval import VerificationReport
+    from .templates import TemplateError, check_structure
+    from .textutil import detect_lang
+
     if ctx.approvals is None:
         raise ToolError("approval service not available")
     content = str(args.get("content", ""))
     if not content.strip():
         raise ToolError("content is required")
-    risk = Risk.HIGH if str(args.get("type", "")) in {"minutes", "framework", "commitments"} else Risk.MEDIUM
+    try:
+        t = _templates(ctx).get(str(args.get("template", "")))
+    except TemplateError as exc:
+        raise ToolError(str(exc)) from exc
+    problems = check_structure(content, t)
+    if problems:  # the agent gets a chance to fix its draft
+        heads = "; ".join(f"## {s.en}" for s in t.sections)
+        raise ToolError(f"the draft does not follow template {t.id}: {'; '.join(problems)}. Required headings in order: {heads} (or the Vietnamese ones)")
+    lang = str(args.get("language") or detect_lang(content))
+    draft = add_disclosure(content, ctx.model_id, t.id, lang)
+    ok = allowed_scopes(ctx.requester)
+    known = {d.id for d in ctx.docs.values() if ok(d.scope)} | {"kpi"}
+    checklist = run_checklist(draft, template=t, lang=lang, sources=None, known_docs=known)
+    risk = {"high": Risk.HIGH, "medium": Risk.MEDIUM, "low": Risk.LOW}[t.risk]
     # the draft is created by the agent principal on behalf of the human requester; it can only be a DRAFT
-    art = ctx.approvals.create_draft(ctx.agent or Principal("agent", "agent"), content, risk, requester_id=ctx.requester.user_id)
+    art = ctx.approvals.create_draft(ctx.agent or Principal("agent", "agent"), draft, risk, requester_id=ctx.requester.user_id)
+    rep = VerificationReport("block" if checklist.blocked else "flag", checklist.flags() + ["EC-01 not_run: claims of an agent draft are checked by the reviewer"])
+    ctx.approvals.record_verification(Principal("system", ROLE_SYSTEM), art.id, rep)
     ctx.drafts.append(art.id)
-    return f"draft {art.id} created in state DRAFT (not released; a human reviewer must approve)"
+    state = ctx.approvals.get(art.id).state.value
+    return f"draft {art.id} created in state {state} with template {t.id} (not released; a human reviewer must approve). Checklist: " + (
+        "; ".join(checklist.flags()) or "all automatic checks passed")
 
 
 def default_tools() -> list[ToolSpec]:
@@ -192,8 +231,10 @@ def default_tools() -> list[ToolSpec]:
         ToolSpec("query_kpi", "Aggregate programme KPIs, with a per-institution breakdown (use it for \"which institution has the highest ...\"). metric in enrolled|completed|lab_hours|completion_rate; optional program (code such as P1, or the programme/course name), quarter (e.g. 2026Q2), institution (code or name).",
                  {"metric": "string", "program?": "string", "quarter?": "string", "institution?": "string"}, READ, WRITER_ROLES, _query_kpi),
         ToolSpec("list_commitments", "List recorded commitments (read only).", {}, READ, ALL_ROLES, _list_commitments),
-        ToolSpec("create_draft", "Create a draft document (it stays a DRAFT until a human approves and releases it).",
-                 {"type": "string: minutes|plan|framework|reminder", "content": "string"}, DRAFT, WRITER_ROLES, _create_draft),
+        ToolSpec("list_templates", "List the document templates (built-in and user-made) with their required headings.", {}, READ, ALL_ROLES, _list_templates),
+        ToolSpec("create_draft", "Create a draft document from a template (see list_templates). The content must use the template's headings in order. "
+                 "The system adds the AI disclosure and runs the ethics checklist; the draft is never released without a human reviewer.",
+                 {"template": "string: template id", "content": "string: Markdown with the template's headings", "language?": "en|vi"}, DRAFT, WRITER_ROLES, _create_draft),
     ]
 
 
