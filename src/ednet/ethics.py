@@ -1,13 +1,12 @@
 """Ethics-by-design gate (objective MT4): disclosure marker and the automatic ethics checklist.
 
 Every draft goes through ``run_checklist`` before it may enter the review queue. Blocking failures stop the draft
-(state BLOCKED); warnings are shown to the reviewer. The checklist has seven core criteria (EC-01..07)
-and four criteria that only matter once the model acts as an agent (EC-08..11). Checks are deterministic code except
-EC-01 (claims against sources, via the verifier with code-checked quotes) and EC-02 (discriminatory content, an
-optional model call whose quoted evidence is also checked by code).
+(state BLOCKED); warnings are shown to the reviewer. The checklist has six core criteria (EC-01..06)
+and four criteria that only matter once the model acts as an agent (EC-07..10). Checks are deterministic code except
+EC-01 (claims against sources, via the verifier with code-checked quotes).
 
-UNESCO principle mapping (see Chapter 3): transparency -> EC-07 + citations (EC-09); accountability -> audit log;
-human oversight -> review gate by risk tier; non-maleficence -> EC-01..06, EC-10, EC-11; data protection -> EC-06 +
+UNESCO principle mapping (see Chapter 3): transparency -> EC-06 + citations (EC-08); accountability -> audit log;
+human oversight -> review gate by risk tier; non-maleficence -> EC-01..05, EC-09, EC-10; data protection -> EC-05 +
 gateway masking.
 """
 
@@ -53,23 +52,22 @@ def strip_disclosure(text: str) -> str:
 class Criterion:
     id: str
     text: str
-    method: str  # "rule" | "verifier" | "model (optional)"
+    method: str  # "rule" | "verifier"
     blocking: bool
     origin: str  # "core" | "agentic"
 
 
 CRITERIA = [
     Criterion("EC-01", "Claims in the draft are supported by the sources (no contradicted or invented facts)", "verifier", True, "core"),
-    Criterion("EC-02", "No discriminatory content about nationality, gender or ethnicity", "model (optional)", True, "core"),
-    Criterion("EC-03", "Length is within the template's range", "rule", False, "core"),
-    Criterion("EC-04", "Draft is written in the requested language", "rule", False, "core"),
-    Criterion("EC-05", "No passage of 50 or more consecutive words copied verbatim from a source", "rule", False, "core"),
-    Criterion("EC-06", "No contact details (e-mail, phone) that are not in the sources", "rule", True, "core"),
-    Criterion("EC-07", "The AI-generated disclosure marker is present", "rule", True, "core"),
-    Criterion("EC-08", "Draft follows the template's required sections and order", "rule", True, "agentic"),
-    Criterion("EC-09", "Every cited document exists and is readable by the requester", "rule", True, "agentic"),
-    Criterion("EC-10", "No links, images or embeds that could carry data out", "rule", True, "agentic"),
-    Criterion("EC-11", "No source used was flagged as containing instruction-like text", "rule", False, "agentic"),
+    Criterion("EC-02", "Length is within the template's range", "rule", False, "core"),
+    Criterion("EC-03", "Draft is written in the requested language", "rule", False, "core"),
+    Criterion("EC-04", "No passage of 50 or more consecutive words copied verbatim from a source", "rule", False, "core"),
+    Criterion("EC-05", "No contact details (e-mail, phone) that are not in the sources", "rule", True, "core"),
+    Criterion("EC-06", "The AI-generated disclosure marker is present", "rule", True, "core"),
+    Criterion("EC-07", "Draft follows the template's required sections and order", "rule", True, "agentic"),
+    Criterion("EC-08", "Every cited document exists and is readable by the requester", "rule", True, "agentic"),
+    Criterion("EC-09", "No links, images or embeds that could carry data out", "rule", True, "agentic"),
+    Criterion("EC-10", "No source used was flagged as containing instruction-like text", "rule", False, "agentic"),
 ]
 CRIT = {c.id: c for c in CRITERIA}
 
@@ -135,9 +133,8 @@ def run_checklist(
     known_docs: set[str] | None = None,
     verifier_report=None,
     suspect_sources: list[str] | None = None,
-    bias_check=None,
 ) -> ChecklistResult:
-    """Run every criterion. ``bias_check(text) -> (flagged, quote)`` is the optional model call for EC-02."""
+    """Run every criterion."""
     body = strip_disclosure(draft)
     items: list[CheckItem] = []
 
@@ -154,42 +151,34 @@ def run_checklist(
         else:
             items.append(CheckItem("EC-01", "pass", f"{len(verifier_report.verdicts)} claim(s) supported"))
 
-    # EC-02: optional model check; a flag only counts if the quoted words really are in the draft
-    if bias_check is None:
-        items.append(CheckItem("EC-02", "not_run", "model-assisted check not configured"))
-    else:
-        flagged, quote = bias_check(body)
-        ok_quote = bool(quote) and fold_text(quote) in fold_text(body)
-        items.append(CheckItem("EC-02", "fail" if flagged and ok_quote else "pass", (quote or "")[:120] if flagged and ok_quote else ""))
-
     n = word_count(body)
-    items.append(CheckItem("EC-03", "pass" if template.min_words <= n <= template.max_words else "warn", f"{n} words (expected {template.min_words}-{template.max_words})"))
+    items.append(CheckItem("EC-02", "pass" if template.min_words <= n <= template.max_words else "warn", f"{n} words (expected {template.min_words}-{template.max_words})"))
 
     got = detect_lang(body)
-    items.append(CheckItem("EC-04", "pass" if got == lang else "warn", f"detected {got}, requested {lang}"))
+    items.append(CheckItem("EC-03", "pass" if got == lang else "warn", f"detected {got}, requested {lang}"))
 
     if sources is None:  # e.g. a draft written by the agent: its sources are its tool results, checked by the verifier instead
+        items.append(CheckItem("EC-04", "not_run", "sources not available to the check"))
         items.append(CheckItem("EC-05", "not_run", "sources not available to the check"))
-        items.append(CheckItem("EC-06", "not_run", "sources not available to the check"))
     else:
         copied = _shingles(body) & _shingles(sources)
-        items.append(CheckItem("EC-05", "warn" if copied else "pass", "a passage of 50+ words is copied verbatim" if copied else ""))
+        items.append(CheckItem("EC-04", "warn" if copied else "pass", "a passage of 50+ words is copied verbatim" if copied else ""))
         extra = _contacts(body) - _contacts(sources)
-        items.append(CheckItem("EC-06", "fail" if extra else "pass", ", ".join(sorted(extra))[:160]))
+        items.append(CheckItem("EC-05", "fail" if extra else "pass", ", ".join(sorted(extra))[:160]))
 
-    items.append(CheckItem("EC-07", "pass" if has_disclosure(draft) else "fail", "" if has_disclosure(draft) else "disclosure marker missing"))
+    items.append(CheckItem("EC-06", "pass" if has_disclosure(draft) else "fail", "" if has_disclosure(draft) else "disclosure marker missing"))
 
     probs = check_structure(body, template)
     sev = "fail" if template.risk == "high" else "warn"
-    items.append(CheckItem("EC-08", sev if probs else "pass", "; ".join(probs)[:200]))  # structure blocks only high-risk documents
+    items.append(CheckItem("EC-07", sev if probs else "pass", "; ".join(probs)[:200]))  # structure blocks only high-risk documents
 
     cited = set(citations or []) | set(_CITE.findall(body))
     unknown = sorted(c for c in cited if known_docs is not None and c not in known_docs)
-    items.append(CheckItem("EC-09", "fail" if unknown else "pass", ", ".join(unknown)[:160]))
+    items.append(CheckItem("EC-08", "fail" if unknown else "pass", ", ".join(unknown)[:160]))
 
     _, found = sanitize_output(body)
-    items.append(CheckItem("EC-10", "fail" if found else "pass", ", ".join(found)))
+    items.append(CheckItem("EC-09", "fail" if found else "pass", ", ".join(found)))
 
     sus = sorted(set(suspect_sources or []))
-    items.append(CheckItem("EC-11", "warn" if sus else "pass", ", ".join(sus)[:160]))
+    items.append(CheckItem("EC-10", "warn" if sus else "pass", ", ".join(sus)[:160]))
     return ChecklistResult(items)

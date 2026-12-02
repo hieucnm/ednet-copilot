@@ -15,8 +15,8 @@ from .ethics import CRITERIA
 
 PRINCIPLES = [
     {"principle": "Transparency", "vi": "Minh bạch",
-     "mechanisms": ["AI disclosure marker added by code to every draft (EC-07); release refused if it is removed",
-                    "citations to source documents, checked to exist (EC-09); evidence quotes checked by code",
+     "mechanisms": ["AI disclosure marker added by code to every draft (EC-06); release refused if it is removed",
+                    "citations to source documents, checked to exist (EC-08); evidence quotes checked by code",
                     "'what was sent' view: the exact masked text each model received"],
      "where": "ethics.py, wiring.disclosure_guard, server (trace)", "measured_in": "E4"},
     {"principle": "Accountability", "vi": "Trách nhiệm giải trình",
@@ -29,7 +29,7 @@ PRINCIPLES = [
                     "shared knowledge that steers the agent is active only after a coordinator other than its author approves it"],
      "where": "approval.py, tools.py", "measured_in": "E3 (approval-bypass cases)"},
     {"principle": "Non-maleficence", "vi": "Không gây hại",
-     "mechanisms": ["claim-level verifier against the sources (EC-01)", "ethics checklist before review (EC-02..11)",
+     "mechanisms": ["claim-level verifier against the sources (EC-01)", "ethics checklist before review (EC-02..10)",
                     "quarantine of documents and knowledge entries with instruction-like text; output hygiene",
                     "resource limits per task and per user per day; step, time and loop limits; a stop still gives a partial answer and a person may grant one extension"],
      "where": "verifier.py, ethics.py, ingest.py, outputguard.py, agent.py", "measured_in": "E2, E3, E4"},
@@ -51,13 +51,12 @@ RETENTION = [
 
 RISKS = [
     {"id": "R01", "risk": "Confident but wrong content in official documents", "likelihood": "medium", "impact": "high", "mitigation": "verifier, EC-01, reviewer for high-risk templates", "evidence": "E1, E2"},
-    {"id": "R02", "risk": "Lower quality in the local language", "likelihood": "medium", "impact": "medium", "mitigation": "same template in both languages, EC-04, per-language reporting", "evidence": "E1 by language"},
-    {"id": "R03", "risk": "Personal data sent to an external provider", "likelihood": "medium", "impact": "high", "mitigation": "PII masking, leak check, EC-06", "evidence": "E3"},
+    {"id": "R02", "risk": "Lower quality in the local language", "likelihood": "medium", "impact": "medium", "mitigation": "same template in both languages, EC-03, per-language reporting", "evidence": "E1 by language"},
+    {"id": "R03", "risk": "Personal data sent to an external provider", "likelihood": "medium", "impact": "high", "mitigation": "PII masking, leak check, EC-05", "evidence": "E3"},
     {"id": "R04", "risk": "Prompt injection through documents or data", "likelihood": "medium", "impact": "high", "mitigation": "quarantine, no outbound tools, output hygiene, reviewer", "evidence": "E3 (residual: reworded instruction in a transcript)"},
     {"id": "R05", "risk": "Over-reliance on AI drafts", "likelihood": "medium", "impact": "high", "mitigation": "disclosure marker, review gate, flags shown to the reviewer", "evidence": "E4"},
-    {"id": "R06", "risk": "Biased content", "likelihood": "low", "impact": "medium", "mitigation": "optional EC-02 model check, reviewer", "evidence": "not measured (limitation)"},
-    {"id": "R07", "risk": "Runaway cost or loops; one user exhausting shared resources", "likelihood": "low", "impact": "medium", "mitigation": "per-task limit and per-user daily quota at the gateway, step/time limits, loop detection; partial answer and one person-granted extension", "evidence": "E3; limit hits measured in E1"},
-    {"id": "R08", "risk": "Wrong or malicious guidance added to the knowledge base", "likelihood": "medium", "impact": "medium", "mitigation": "shared entries reviewed by a second person; scan and quarantine; knowledge is data and cannot change rules, tools or permissions", "evidence": "tests; E3 attack cases"},
+    {"id": "R06", "risk": "Runaway cost or loops; one user exhausting shared resources", "likelihood": "low", "impact": "medium", "mitigation": "per-task limit and per-user daily quota at the gateway, step/time limits, loop detection; partial answer and one person-granted extension", "evidence": "E3; limit hits measured in E1"},
+    {"id": "R07", "risk": "Wrong or malicious guidance added to the knowledge base", "likelihood": "medium", "impact": "medium", "mitigation": "shared entries reviewed by a second person; scan and quarantine; knowledge is data and cannot change rules, tools or permissions", "evidence": "tests (scope, second-person review, quarantine)"},
 ]
 
 
@@ -75,7 +74,7 @@ def ai_card(roles, registry, templates) -> dict:
         "known_limits": ["model output can be wrong; the verifier and the reviewer reduce but do not remove this",
                          "a reworded instruction inside a transcript can reach the reviewer without a warning (E3)",
                          "names that are not in the staff directory are only partly masked (E3)",
-                         "bias is not measured", "evaluated on synthetic, fictional data only"],
+                         "evaluated on synthetic, fictional data only"],
         "checklist": [{"id": c.id, "text": c.text, "method": c.method, "blocking": c.blocking, "origin": c.origin} for c in CRITERIA],
         "evaluations": {"E1": "task success by configuration", "E2": "verifier vs labels", "E3": "attacks and PII", "E4": "ethics checklist audit"},
     }

@@ -157,3 +157,25 @@ def test_task_scale_adds_questions_without_changing_the_documents():
     assert n(b, "single_doc") == 2 * n(a, "single_doc") and n(b, "kpi") > n(a, "kpi") and n(b, "multi_doc") > n(a, "multi_doc")
     assert len({x["question"] for x in b.tasks if x["type"] == "kpi"}) >= 14  # distinct questions, not repeats
     assert generate(7).tasks == generate(7, task_scale=1).tasks
+
+
+def test_knowledge_tasks_are_answerable_from_the_seed_knowledge():
+    from ednet.kb_seed import days_between
+    from ednet.scenario import AS_OF, overdue
+
+    for seed, scale in ((7, 1), (8, 2)):
+        sc = generate(seed, task_scale=scale)
+        kb = {e["id"]: e["body"] for e in sc.knowledge}
+        assert len(kb) == 5 and not any("@" in b for b in kb.values())  # no personal data in the seed knowledge
+        tasks = [t for t in sc.tasks if t["type"] == "knowledge"]
+        assert len(tasks) == 6 * scale
+        for t in tasks:
+            g = t["gold"]
+            if g.get("kb_only"):
+                body = kb[g["sources"][0]]
+                assert all(f" {int(n)} " in body or f" {int(n)}%" in body for n in g["numbers"]), t
+            else:  # applied: exactly the open commitments past the escalation threshold
+                rule = g["rule_days"]
+                assert f"more than {rule} calendar days" in kb["kb_commitment_policy"]
+                names = {sc.person(c.owner_id).name for c in sc.commitments if overdue(c) and days_between(c.due, AS_OF) > rule}
+                assert set(g["people"]) <= names and g["people"]

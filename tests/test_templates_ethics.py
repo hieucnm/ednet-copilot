@@ -53,9 +53,9 @@ def test_disclosure_is_added_by_code_and_release_is_refused_without_it():
         svc.release(Principal("rev", ROLE_REVIEWER), art.id)
 
 
-def test_checklist_covers_proposal_and_agentic_criteria():
+def test_checklist_covers_core_and_agentic_criteria():
     ids = [c.id for c in CRITERIA]
-    assert ids == [f"EC-{i:02d}" for i in range(1, 12)]
+    assert ids == [f"EC-{i:02d}" for i in range(1, 11)]
     assert {c.origin for c in CRITERIA} == {"core", "agentic"}
     good = add_disclosure(skeleton(MIN, "en", {"agenda": "The committee reviewed the shared courses and the laboratory plan for the next term."}), "m", MIN.id, "en")
     res = run_checklist(good, template=MIN, lang="en", sources="The committee reviewed things.", known_docs={"minutes_M1"})
@@ -63,7 +63,7 @@ def test_checklist_covers_proposal_and_agentic_criteria():
     bad = strip_disclosure(good) + "\nCall +84 912 345 678 or see ![x](https://e.example/a.png) and [minutes_M99]."
     res = run_checklist(bad, template=MIN, lang="en", sources="no contacts", known_docs={"minutes_M1"})
     fails = {i.id for i in res.items if i.status == "fail"}
-    assert {"EC-06", "EC-07", "EC-09", "EC-10"} <= fails and res.blocked
+    assert {"EC-05", "EC-06", "EC-08", "EC-09"} <= fails and res.blocked
 
 
 def test_language_detection_is_not_fooled_by_vietnamese_names():

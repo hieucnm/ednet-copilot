@@ -124,8 +124,8 @@ def test_templates_draft_analytics_and_governance(client):
     art_ev = next(e for e in ev if e["type"] == "artifact")
     art = c.get(f"/api/artifacts/{art_ev['id']}").json()
     assert art["template"] == "partner_update" and "[AI-DRAFT]" in art["content"]
-    assert {i["id"] for i in art["checklist"]} >= {"EC-07", "EC-08", "EC-10"}
-    assert next(i for i in art["checklist"] if i["id"] == "EC-07")["status"] == "pass"
+    assert {i["id"] for i in art["checklist"]} >= {"EC-06", "EC-07", "EC-09"}
+    assert next(i for i in art["checklist"] if i["id"] == "EC-06")["status"] == "pass"
     k = c.get("/api/analytics").json()
     assert [r["id"] for r in k["kpis"]] == ["K01", "K02", "K03", "K04", "K05", "K06", "K07"] and k["kpis"][6]["value"] is not None
     g = c.get("/api/governance").json()

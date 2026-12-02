@@ -247,10 +247,10 @@ def run_generation(sys_: System, task: dict, judges: list, mode: str = "M1") -> 
     ref = sys_.docs[ref_id].text if ref_id in sys_.docs else ""
     draft = vault.unmask(strip_disclosure(res.artifact.content))
     return {"commit_precision": m["precision"], "commit_recall": m["recall"], "commit_f1": m["f1"], "invented_due": m["invented_due"],
-            "structure_ok": status.get("EC-08") == "pass", "disclosure_ok": status.get("EC-07") == "pass", "lang_ok": status.get("EC-04") == "pass",
+            "structure_ok": status.get("EC-07") == "pass", "disclosure_ok": status.get("EC-06") == "pass", "lang_ok": status.get("EC-03") == "pass",
             "checklist_blocked": bool(res.checklist and res.checklist.blocked), "verifier": res.report.decision, "state": res.artifact.state.value,
             "rouge_l": round(rouge_l(draft, ref), 4) if ref else None, "answer": draft[:2500],
-            "success": m["f1"] == 1.0 and m["invented_due"] == 0 and status.get("EC-08") == "pass"}
+            "success": m["f1"] == 1.0 and m["invented_due"] == 0 and status.get("EC-07") == "pass"}
 
 
 def summarize_e1(path: Path) -> None:
