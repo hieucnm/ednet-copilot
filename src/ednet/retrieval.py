@@ -30,10 +30,14 @@ class Hit:
 
 
 def allowed_scopes(principal: Principal) -> Callable[[str], bool]:
+    """network: everyone; inst:<id>: that institution (and the network administrator); user:<id>: that person only.
+
+    Personal knowledge (scope user:<id>) is private even from the administrator: it is the person's own working notes."""
+    me = f"user:{principal.user_id}"
     if principal.role == ROLE_NETWORK_ADMIN:
-        return lambda scope: True
+        return lambda scope: not scope.startswith("user:") or scope == me
     own = f"inst:{principal.institution}" if principal.institution else None
-    return lambda scope: scope == "network" or (own is not None and scope == own)
+    return lambda scope: scope == "network" or (own is not None and scope == own) or scope == me
 
 
 class HashEmbedder:
@@ -83,6 +87,7 @@ class Retriever:
         self._bm25 = BM25([self.index_text(c) for c in chunks])
         self._embed = embed
         self._vecs: list[list[float]] | None = None
+        self._vec_cache: dict[tuple[str, str], list[float]] = {}
         self._rrf_k = rrf_k
 
     @staticmethod
@@ -91,12 +96,22 @@ class Retriever:
         return f"{c.title} ({c.date})\n{c.text}"
 
     def build_vectors(self, batch: int = 64) -> None:
+        """Embed every chunk not embedded yet (vectors are cached by chunk id and text, so a change re-embeds only new text)."""
         if self._embed is None:
             return
-        vecs: list[list[float]] = []
-        for i in range(0, len(self.chunks), batch):
-            vecs.extend(self._embed([self.index_text(c) for c in self.chunks[i : i + batch]]))
-        self._vecs = vecs
+        missing = [c for c in self.chunks if (c.id, c.text) not in self._vec_cache]
+        for i in range(0, len(missing), batch):
+            part = missing[i : i + batch]
+            for c, v in zip(part, self._embed([self.index_text(c) for c in part])):
+                self._vec_cache[(c.id, c.text)] = v
+        self._vecs = [self._vec_cache[(c.id, c.text)] for c in self.chunks]
+
+    def replace_doc(self, doc_id: str, chunks: list[Chunk]) -> None:
+        """Remove a document's chunks and add new ones (empty list = delete). Used when knowledge entries change."""
+        self.chunks = [c for c in self.chunks if c.doc_id != doc_id] + list(chunks)
+        self._bm25 = BM25([self.index_text(c) for c in self.chunks])
+        if self._vecs is not None:
+            self.build_vectors()
 
     def search(self, query: str, principal: Principal, k: int = 5, mode: str = "hybrid", doc_filter: Iterable[str] | None = None) -> list[Hit]:
         ok = allowed_scopes(principal)

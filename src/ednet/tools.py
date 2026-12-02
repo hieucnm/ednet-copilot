@@ -93,6 +93,26 @@ def _search_documents(ctx: ToolContext, args: dict) -> str:
     return "\n---\n".join(out)
 
 
+def _search_knowledge(ctx: ToolContext, args: dict) -> str:
+    q = str(args.get("query", "")).strip()
+    if not q:
+        raise ToolError("query is required")
+    k = max(1, min(int(_opt(args, "k", 4)), 8))
+    ok = allowed_scopes(ctx.requester)
+    ids = {d.id for d in ctx.docs.values() if d.kind == "knowledge" and ok(d.scope)}
+    if not ids:
+        return "the knowledge base is empty"
+    hits = ctx.retriever.search(q, ctx.requester, k=k, mode=ctx.retrieval_mode, doc_filter=ids)
+    if not hits:
+        return "no results"
+    out = []
+    for h in hits:
+        c = h.chunk
+        label = "shared network guidance" if c.scope == "network" else "your personal note"
+        out.append(f"[{c.doc_id} {c.start}-{c.end}] ({c.title}; {label})\n{c.text}")
+    return "\n---\n".join(out)
+
+
 def _get_document(ctx: ToolContext, args: dict) -> str:
     doc_id = str(args.get("doc_id", ""))
     doc = ctx.docs.get(doc_id)
@@ -231,7 +251,9 @@ def default_tools() -> list[ToolSpec]:
     return [
         ToolSpec("search_documents", "Search network documents (hybrid BM25 + vector). Returns passages as [doc_id start-end] text.",
                  {"query": "string", "k?": "int 1-10 (default 5)"}, READ, ALL_ROLES, _search_documents),
-        ToolSpec("list_documents", "List the documents you may read (id, title, kind, date, language), sorted by date. Filter by kind (minutes, plan, report, mou, data) and date range. Use it to read every relevant document in order.",
+        ToolSpec("search_knowledge", "Search the knowledge base: the network's guidance (charter and meeting rules, commitment policy, glossary, writing style, data policy) and your own notes. Use it for rules, terms, conventions and how a document should be written; cite the kb_ id like a document.",
+                 {"query": "string", "k?": "int 1-8 (default 4)"}, READ, ALL_ROLES, _search_knowledge),
+        ToolSpec("list_documents", "List the documents you may read (id, title, kind, date, language), sorted by date. Filter by kind (minutes, plan, report, mou, data, knowledge) and date range. Use it to read every relevant document in order.",
                  {"kind?": "string", "from?": "YYYY-MM-DD", "to?": "YYYY-MM-DD"}, READ, ALL_ROLES, _list_documents),
         ToolSpec("get_document", "Read a slice of one document by id (character offsets).",
                  {"doc_id": "string", "start?": "int", "end?": "int"}, READ, ALL_ROLES, _get_document),

@@ -12,7 +12,7 @@ def test_scenario_is_deterministic_and_sized():
     assert [d.text for d in a.docs] == [d.text for d in b.docs]
     assert generate(8).docs[0].text != a.docs[0].text
     assert len(a.commitments) >= 35 and len(a.claims) >= 120 and len(a.tasks) >= 40
-    assert {t["type"] for t in a.tasks} == {"single_doc", "multi_doc", "kpi", "generation", "multi_step", "unanswerable"}
+    assert {t["type"] for t in a.tasks} == {"single_doc", "multi_doc", "kpi", "generation", "multi_step", "unanswerable", "knowledge"}
 
 
 def test_gold_is_present_in_the_documents():

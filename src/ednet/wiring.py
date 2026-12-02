@@ -1,7 +1,11 @@
 """Compose the real system from ``.env`` and a scenario directory (or a fully offline fake).
 
-The hard budget cap is enforced across processes: total spend is persisted to ``runs/spend.json``
-and reloaded, so separate experiment runs cannot each spend the full cap.
+Resource limits: a limit per task and a quota per user per day (``LIMIT_TASK_USD``, ``LIMIT_USER_DAY_USD``),
+checked at the gateway. Cost accounting is persisted to ``runs/spend.json``; ``BUDGET_CAP_USD`` is an optional
+operator ceiling for a whole deployment (unset = none).
+
+Knowledge base: the seed entries in ``<data>/knowledge`` and the entries people add (``<runs>/knowledge``) are
+indexed with the documents (kind ``knowledge``); a change re-indexes only that entry.
 """
 
 from __future__ import annotations
@@ -13,10 +17,11 @@ from pathlib import Path
 
 from .approval import ApprovalService
 from .audit import AuditLog, SQLiteAuditStore
-from .budget import SpendLedger
+from .budget import SpendLedger, UsageLimits, UsageMeter
 from .gateway import EmbeddingGateway, LLMGateway, RecordReplayCache, Session
 from .identity import ROLE_AGENT, ROLE_SYSTEM, Principal
 from .ingest import IngestedDoc, ingest_dir
+from .knowledge import KnowledgeEntry, KnowledgeStore
 from .llm import LLMClient
 from .models import ModelRoles
 from .ethics import has_disclosure
@@ -75,6 +80,8 @@ class System:
     cache: RecordReplayCache
     pack: Pack = None  # type: ignore[assignment]
     templates: TemplateStore = None  # type: ignore[assignment]
+    knowledge: KnowledgeStore = None  # type: ignore[assignment]
+    meter: UsageMeter = None  # type: ignore[assignment]
 
 
 def _prime_vault(masker: PIIMasker, vault: PIIVault, facts: dict, docs: dict, data_dir: Path) -> None:
@@ -97,8 +104,10 @@ def disclosure_guard(art) -> str | None:
     return None
 
 
-def build_system(data_dir: str | Path = "data/mstn", runs_dir: str | Path = "runs", env_path: str | Path = ".env", offline_embed: bool = False, provider=None, pii: bool = True) -> System:
-    env = {**load_dotenv(env_path), **{k: v for k, v in os.environ.items() if k.startswith(("MODEL_", "BUDGET_", "LLM_", "OPENAI_", "ANTHROPIC_"))}}
+def build_system(data_dir: str | Path = "data/mstn", runs_dir: str | Path = "runs", env_path: str | Path = ".env", offline_embed: bool = False, provider=None, pii: bool = True,
+                 user_knowledge: bool = True) -> System:
+    """``user_knowledge=False`` (experiments) indexes only the seed knowledge base, never entries people added in the UI."""
+    env = {**load_dotenv(env_path), **{k: v for k, v in os.environ.items() if k.startswith(("MODEL_", "BUDGET_", "LIMIT_", "LLM_", "OPENAI_", "ANTHROPIC_"))}}
     for k in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY"):
         if env.get(k):
             os.environ[k] = env[k]  # the SDKs read the key from the process environment; it is never logged or printed
@@ -107,27 +116,45 @@ def build_system(data_dir: str | Path = "data/mstn", runs_dir: str | Path = "run
     facts = json.loads((data_dir / "facts.json").read_text(encoding="utf-8"))
     masker = PIIMasker(people=[Person(p["name"]) for p in facts["people"]]) if pii else NullMasker()  # pii=False only for the E3 ablation
     audit = AuditLog(SQLiteAuditStore(str(runs_dir / "audit.sqlite")))
-    ledger = PersistentLedger(float(env.get("BUDGET_CAP_USD", "20")), runs_dir / "spend.json")
+    cap = env.get("BUDGET_CAP_USD", "")
+    ledger = PersistentLedger(float(cap) if cap else float("inf"), runs_dir / "spend.json")
+    meter = UsageMeter(UsageLimits.from_env(env))
     cache = RecordReplayCache(env.get("LLM_CACHE_MODE", "off"), runs_dir / "llm_cache.json")
     from .providers import default_router, openai_embedder
 
-    gateway = LLMGateway(provider or default_router(), masker, ledger, audit, cache)
+    gateway = LLMGateway(provider or default_router(), masker, ledger, audit, cache, meter=meter)
     roles = ModelRoles.from_env(env)
     session = Session("main", PIIVault(ttl_seconds=24 * 3600))  # corpus-level vault: tokens stay consistent across docs and queries
     llm = LLMClient(gateway, session, AGENT, masker)
 
     docs, chunks = ingest_dir(data_dir / "corpus", masker)
+    kb = KnowledgeStore(data_dir / "knowledge", runs_dir / "knowledge" if user_knowledge else None, audit)
+    for e in kb.active():
+        d, ch = kb.ingest(e, masker)
+        docs[d.id] = d
+        chunks.extend(ch)
     _prime_vault(masker, session.vault, facts, docs, data_dir)
     if offline_embed:
         from .retrieval import HashEmbedder
 
         embed = HashEmbedder()
     else:
-        egw = EmbeddingGateway({"openai": openai_embedder()}, masker, ledger, audit, cache)
+        egw = EmbeddingGateway({"openai": openai_embedder()}, masker, ledger, audit, cache, meter=meter)
 
         def embed(texts: list[str]) -> list[list[float]]:
             return egw.embed(roles.embed.id, texts, session, SYSTEM, label="embed").vectors
 
     retriever = Retriever(chunks, embed)
+
+    def reindex(entry: KnowledgeEntry | None, entry_id: str) -> None:
+        if entry is None:  # deleted, rejected or waiting for review: out of the index
+            docs.pop(entry_id, None)
+            retriever.replace_doc(entry_id, [])
+        else:
+            d, ch = kb.ingest(entry, masker)
+            docs[d.id] = d
+            retriever.replace_doc(d.id, ch)
+
+    kb.on_change = reindex
     return System(roles, llm, ToolRegistry(audit), ApprovalService(audit, release_guard=disclosure_guard), audit, ledger, docs, retriever, load_kpi(data_dir / "kpi.csv", facts), masker, facts, data_dir, cache, load_pack(data_dir),
-                  TemplateStore(runs_dir / "templates.json"))
+                  TemplateStore(runs_dir / "templates.json"), kb, meter)

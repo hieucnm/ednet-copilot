@@ -1007,5 +1007,123 @@
    ],
    "answerable": false
   }
+ },
+ {
+  "id": "T45",
+  "type": "knowledge",
+  "lang": "en",
+  "question": "How many working days do members have to object to the draft minutes?",
+  "gold": {
+   "numbers": [
+    6
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_charter"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T46",
+  "type": "knowledge",
+  "lang": "vi",
+  "question": "Một cam kết còn mở quá hạn hiện tại bao nhiêu ngày thì được báo cáo lên chủ tịch Ban điều hành?",
+  "gold": {
+   "numbers": [
+    20
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_commitment_policy"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T47",
+  "type": "knowledge",
+  "lang": "en",
+  "question": "How many members must be represented for a Steering Committee meeting to be quorate?",
+  "gold": {
+   "numbers": [
+    8
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_charter"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T48",
+  "type": "knowledge",
+  "lang": "vi",
+  "question": "Một thành viên phải hoàn thành đúng hạn tối thiểu bao nhiêu phần trăm cam kết để được coi là đạt chuẩn?",
+  "gold": {
+   "numbers": [
+    75
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_commitment_policy"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T49",
+  "type": "knowledge",
+  "lang": "vi",
+  "question": "Theo quy định về cam kết của mạng lưới, tính đến ngày 31 tháng 10 năm 2026, những cam kết nào của Học viện Kỹ thuật Cao Nguyên phải được báo cáo lên chủ tịch Ban điều hành? Nêu người phụ trách và hạn hiện tại.",
+  "gold": {
+   "people": [
+    "Đỗ Thị Dũng"
+   ],
+   "dates": [
+    "2026-05-22"
+   ],
+   "not_people": [
+    "Huỳnh Ngọc Hạnh"
+   ],
+   "sources": [
+    "kb_commitment_policy",
+    "minutes_M3",
+    "minutes_M4"
+   ],
+   "answerable": true,
+   "kb_only": false,
+   "rule_days": 20
+  }
+ },
+ {
+  "id": "T50",
+  "type": "knowledge",
+  "lang": "en",
+  "question": "Under the network's commitment policy, which commitments of Phu Xuan Technical University must be escalated to the chair as of 31 October 2026? Give each owner and current deadline.",
+  "gold": {
+   "people": [
+    "Bùi Hữu Uyên"
+   ],
+   "dates": [
+    "2026-05-04"
+   ],
+   "not_people": [
+    "Trần Anh Việt"
+   ],
+   "sources": [
+    "kb_commitment_policy",
+    "minutes_M2",
+    "minutes_M3"
+   ],
+   "answerable": true,
+   "kb_only": false,
+   "rule_days": 20
+  }
  }
 ]

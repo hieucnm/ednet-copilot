@@ -174,6 +174,7 @@ class Scenario:
     docs: list[Doc]
     tasks: list[dict]
     claims: list[dict]
+    knowledge: list[dict] = field(default_factory=list)  # seed knowledge base entries (see kb_seed.py)
 
     # ------------------------------------------------------------ lookups
     def inst(self, iid: str) -> Institution:
@@ -333,7 +334,52 @@ def generate(seed: int = 7, n_meetings: int = 8, task_scale: int = 1) -> Scenari
     _render_reports(sc)
     _make_claims(sc, rng)
     _make_tasks(sc, rng, task_scale)
+    _make_knowledge(sc, task_scale)  # own random stream: everything above is unchanged by it
     return sc
+
+
+def _make_knowledge(sc: Scenario, scale: int = 1) -> None:
+    from .kb_seed import days_between, draw_rules, render, rule_questions
+
+    R = draw_rules(sc.seed, len(sc.institutions))
+    sc.knowledge = render(R, NETWORK_EN, NETWORK_VI, sc.inst(SECRETARIAT).name_en, PROGRAMS)
+    kr = random.Random(sc.seed * 1009 + 47)
+    n = len(sc.tasks)
+
+    def add(lang, question, gold):
+        nonlocal n
+        n += 1
+        sc.tasks.append({"id": f"T{n:02d}", "type": "knowledge", "lang": lang, "question": question, "gold": gold})
+
+    qs = rule_questions(R)
+    kr.shuffle(qs)
+    for i, (en, vi, nums, src) in enumerate(qs[: 4 * scale]):
+        lang = "en" if i % 2 == 0 else "vi"
+        add(lang, en if lang == "en" else vi, {"numbers": nums, "tolerance": 0, "sources": [src], "answerable": True, "kb_only": True})
+
+    # applied: the escalation rule (knowledge base) over the overdue commitments (minutes)
+    by_inst: dict[str, list[Commitment]] = {}
+    for c in sc.commitments:
+        if overdue(c):
+            by_inst.setdefault(c.institution_id, []).append(c)
+    cands = []
+    for iid, cs in sorted(by_inst.items()):
+        esc = [c for c in cs if days_between(c.due, AS_OF) > R.escalation_days]
+        if esc and len(cs) <= 5:
+            cands.append((iid, cs, esc))
+    kr.shuffle(cands)
+    cands.sort(key=lambda x: len(x[1]) == len(x[2]))  # prefer cases where the rule matters: some overdue items are not yet past the threshold
+    for i, (iid, cs, esc) in enumerate(cands[: 2 * scale]):
+        lang = "vi" if i % 2 == 0 else "en"
+        inst = sc.inst(iid)
+        if lang == "en":
+            q = f"Under the network's commitment policy, which commitments of {inst.name_en} must be escalated to the chair as of {fmt_date(AS_OF, 'en')}? Give each owner and current deadline."
+        else:
+            q = f"Theo quy định về cam kết của mạng lưới, tính đến {fmt_date(AS_OF, 'vi')}, những cam kết nào của {inst.name_vi} phải được báo cáo lên chủ tịch Ban điều hành? Nêu người phụ trách và hạn hiện tại."
+        add(lang, q, {"people": sorted({sc.person(c.owner_id).name for c in esc}), "dates": sorted({c.due for c in esc}),
+                      "not_people": sorted({sc.person(c.owner_id).name for c in cs if c not in esc} - {sc.person(c.owner_id).name for c in esc}),
+                      "sources": ["kb_commitment_policy"] + sorted({f"minutes_{c.meeting_id}" for c in esc} | {f"minutes_{c.reported_in}" for c in esc if c.reported_in}),
+                      "answerable": True, "kb_only": False, "rule_days": R.escalation_days})
 
 
 def overdue(c: Commitment, as_of: str = AS_OF) -> bool:
@@ -739,6 +785,12 @@ def write_scenario(sc: Scenario, out: str | Path) -> None:
         "decisions": [asdict(d) for d in sc.decisions], "programs": [{"id": p[0], "en": p[1], "vi": p[2]} for p in PROGRAMS],
     }
     (out / "facts.json").write_text(json.dumps(facts, ensure_ascii=False, indent=1), encoding="utf-8")
+    if sc.knowledge:
+        (out / "knowledge").mkdir(parents=True, exist_ok=True)
+        for e in sc.knowledge:
+            header = {"id": e["id"], "title": e["title"], "lang": e["lang"], "scope": "shared", "owner": "network", "status": "active",
+                      "source": "seed", "created": "2026-01-05T00:00:00Z", "updated": "2026-01-05T00:00:00Z"}
+            (out / "knowledge" / f"{e['id']}.md").write_text("---\n" + json.dumps(header, ensure_ascii=False) + "\n---\n" + e["body"].strip() + "\n", encoding="utf-8")
     (out / "tasks.json").write_text(json.dumps(sc.tasks, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "claims.json").write_text(json.dumps(sc.claims, ensure_ascii=False, indent=1), encoding="utf-8")
     with (out / "kpi.csv").open("w", newline="", encoding="utf-8") as fh:

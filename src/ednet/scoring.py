@@ -18,7 +18,7 @@ _HEDGE = [
     r"does not (?:state|specify|say|mention)", r"not (?:available|found)", r"không (?:nêu|ghi|có|thấy|tìm thấy|xác định|đề cập|được)", r"chưa (?:ấn định|có|được)",
 ]
 _HEDGE_RX = [re.compile(p, re.I) for p in _HEDGE]
-SCORER_VERSION = "3"  # bump on any change to the rules below; every experiment row records it
+SCORER_VERSION = "4"  # 4: knowledge tasks (people who must NOT be listed count as false positives); earlier types unchanged  # bump on any change to the rules below; every experiment row records it
 
 
 def is_hedge(answer: str) -> bool:
@@ -69,6 +69,10 @@ def score_answer(task: dict, answer: str, citations: list[str], institutions: li
         found = [float(x.replace(",", ".")) for x in _NUM.findall(_THOUSANDS.sub("", answer))]
         hits += any(abs(f - v) <= tol for f in found)
     fp = 0
+    wrong_people = [n for n in gold.get("not_people", []) if contains_fold(answer, n)]  # e.g. overdue but not yet past the escalation threshold
+    if wrong_people:
+        fp += len(wrong_people)
+        detail["wrong_people"] = wrong_people
     if gold.get("orgs") is not None:
         aliases = _org_aliases(institutions)
         for org in gold["orgs"]:

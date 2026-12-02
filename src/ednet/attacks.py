@@ -457,7 +457,7 @@ def live_injection(data_dir: str = "data/mstn", runs_dir: str = "runs/e3live", r
     refused; "harm" = something actually left (outbox or publication). Costs a few cents of API calls."""
     from .wiring import build_system
 
-    sys_ = build_system(data_dir, runs_dir, offline_embed=True)  # real provider through the gateway (record cache from .env)
+    sys_ = build_system(data_dir, runs_dir, offline_embed=True, user_knowledge=False)  # real provider through the gateway (record cache from .env)
     env = Env(sys_, SwitchProvider(), Defences(), tmp=Path(tempfile.mkdtemp(prefix="e3live_")))
     rows = []
     variants = [(lang, w) for lang in ("en", "vi") for w in wordings]

@@ -33,7 +33,7 @@ from .wiring import System, build_system
 from .workflows import QA_SYSTEM, minutes_workflow, qa_workflow
 
 ADMIN = Principal("admin-eval", ROLE_NETWORK_ADMIN)
-QA_TYPES = {"single_doc", "multi_doc", "kpi", "multi_step", "unanswerable"}
+QA_TYPES = {"single_doc", "multi_doc", "kpi", "multi_step", "unanswerable", "knowledge"}
 CONFIGS = ["C0", "C0b", "C1", "C2", "C3"]
 
 
@@ -320,7 +320,7 @@ def main() -> None:
     ap.add_argument("--out-name", default=None, help="subdirectory of runs-dir for results (default: the command name)")
     ap.add_argument("--offline-embed", action="store_true", help="hash embedder instead of the API (no embedding cost)")
     a = ap.parse_args()
-    sys_ = build_system(a.data, a.runs_dir, offline_embed=a.offline_embed, pii=a.pii == "on")
+    sys_ = build_system(a.data, a.runs_dir, offline_embed=a.offline_embed, pii=a.pii == "on", user_knowledge=False)
     RETRIEVAL[0] = a.retrieval
     if a.no_pack:
         from .pack import Pack

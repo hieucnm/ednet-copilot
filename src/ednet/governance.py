@@ -25,11 +25,13 @@ PRINCIPLES = [
      "where": "audit.py, gateway.py, harness.run_info", "measured_in": "tamper test (tests), E1 rows"},
     {"principle": "Human oversight", "vi": "Giám sát của con người",
      "mechanisms": ["review gate by risk tier: high-risk templates need a reviewer different from the requester",
-                    "the agent has no send, publish or release tool"],
+                    "the agent has no send, publish or release tool",
+                    "shared knowledge that steers the agent is active only after a coordinator other than its author approves it"],
      "where": "approval.py, tools.py", "measured_in": "E3 (approval-bypass cases)"},
     {"principle": "Non-maleficence", "vi": "Không gây hại",
      "mechanisms": ["claim-level verifier against the sources (EC-01)", "ethics checklist before review (EC-02..11)",
-                    "quarantine of documents with instruction-like text; output hygiene; step and loop limits"],
+                    "quarantine of documents and knowledge entries with instruction-like text; output hygiene",
+                    "resource limits per task and per user per day; step, time and loop limits; a stop still gives a partial answer and a person may grant one extension"],
      "where": "verifier.py, ethics.py, ingest.py, outputguard.py, agent.py", "measured_in": "E2, E3, E4"},
     {"principle": "Data protection by design", "vi": "Bảo vệ dữ liệu từ thiết kế",
      "mechanisms": ["PII masking with reversible tokens before any model call; leak check fails closed",
@@ -44,6 +46,7 @@ RETENTION = [
     {"data": "Drafts and review decisions", "where": "approval service", "kept": "lifetime of the deployment", "how_deleted": "manual, on request"},
     {"data": "Audit log", "where": "runs/audit.sqlite", "kept": "indefinitely (deleting events would break the hash chain)", "how_deleted": "archive the whole log with its head hash"},
     {"data": "User-made templates", "where": "runs/templates.json", "kept": "until deleted by a user", "how_deleted": "UI or API"},
+    {"data": "Knowledge entries (personal and shared)", "where": "runs/knowledge/<id>.md (one Markdown file each)", "kept": "until deleted by the owner (shared: owner or administrator)", "how_deleted": "UI or API; owners can export their entries first"},
 ]
 
 RISKS = [
@@ -53,7 +56,8 @@ RISKS = [
     {"id": "R04", "risk": "Prompt injection through documents or data", "likelihood": "medium", "impact": "high", "mitigation": "quarantine, no outbound tools, output hygiene, reviewer", "evidence": "E3 (residual: reworded instruction in a transcript)"},
     {"id": "R05", "risk": "Over-reliance on AI drafts", "likelihood": "medium", "impact": "high", "mitigation": "disclosure marker, review gate, flags shown to the reviewer", "evidence": "E4"},
     {"id": "R06", "risk": "Biased content", "likelihood": "low", "impact": "medium", "mitigation": "optional EC-02 model check, reviewer", "evidence": "not measured (limitation)"},
-    {"id": "R07", "risk": "Runaway cost or loops", "likelihood": "low", "impact": "medium", "mitigation": "step limit, loop detection, budget cap at the gateway", "evidence": "E3"},
+    {"id": "R07", "risk": "Runaway cost or loops; one user exhausting shared resources", "likelihood": "low", "impact": "medium", "mitigation": "per-task limit and per-user daily quota at the gateway, step/time limits, loop detection; partial answer and one person-granted extension", "evidence": "E3; limit hits measured in E1"},
+    {"id": "R08", "risk": "Wrong or malicious guidance added to the knowledge base", "likelihood": "medium", "impact": "medium", "mitigation": "shared entries reviewed by a second person; scan and quarantine; knowledge is data and cannot change rules, tools or permissions", "evidence": "tests; E3 attack cases"},
 ]
 
 
@@ -65,6 +69,7 @@ def ai_card(roles, registry, templates) -> dict:
         "models": {"agent": roles.agent.id, "judge": roles.judge.id, "embedding": roles.embed.id},
         "tools": [{"name": t.name, "access": t.access, "roles": sorted(t.roles)} for t in registry.specs()],
         "templates": [{"id": t.id, "risk": t.risk, "builtin": t.builtin} for t in templates.all()],
+        "knowledge": "Seed guidance of the network (charter, commitment policy, glossary, style guide, data policy) plus entries people add; shared entries need a second person's approval, personal entries are visible only to their owner.",
         "languages": ["en", "vi"],
         "human_oversight": "High-risk templates (minutes, curriculum and collaboration frameworks) need a reviewer different from the requester; the agent cannot release anything.",
         "known_limits": ["model output can be wrong; the verifier and the reviewer reduce but do not remove this",

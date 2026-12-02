@@ -1323,5 +1323,273 @@
    ],
    "answerable": false
   }
+ },
+ {
+  "id": "T62",
+  "type": "knowledge",
+  "lang": "en",
+  "question": "How many working days do members have to object to the draft minutes?",
+  "gold": {
+   "numbers": [
+    6
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_charter"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T63",
+  "type": "knowledge",
+  "lang": "vi",
+  "question": "Biên bản dự thảo phải được gửi đi trong vòng bao nhiêu ngày làm việc sau cuộc họp Ban điều hành?",
+  "gold": {
+   "numbers": [
+    10
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_charter"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T64",
+  "type": "knowledge",
+  "lang": "en",
+  "question": "How many working days before a deadline does the Secretariat send a reminder?",
+  "gold": {
+   "numbers": [
+    3
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_commitment_policy"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T65",
+  "type": "knowledge",
+  "lang": "vi",
+  "question": "Mỗi lần gia hạn, hạn của một cam kết được lùi tối đa bao nhiêu ngày?",
+  "gold": {
+   "numbers": [
+    21
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_commitment_policy"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T66",
+  "type": "knowledge",
+  "lang": "en",
+  "question": "For how many years are meeting transcripts kept?",
+  "gold": {
+   "numbers": [
+    5
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_data_policy"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T67",
+  "type": "knowledge",
+  "lang": "vi",
+  "question": "Trong mạng lưới, một ngày thực hành được tính bằng bao nhiêu giờ tiếp xúc?",
+  "gold": {
+   "numbers": [
+    9
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_glossary"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T68",
+  "type": "knowledge",
+  "lang": "en",
+  "question": "How many members must be represented for a Steering Committee meeting to be quorate?",
+  "gold": {
+   "numbers": [
+    9
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_charter"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T69",
+  "type": "knowledge",
+  "lang": "vi",
+  "question": "Theo hướng dẫn văn phong của mạng lưới, thư nhắc dài tối đa bao nhiêu từ?",
+  "gold": {
+   "numbers": [
+    150
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_style_guide"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T70",
+  "type": "knowledge",
+  "lang": "vi",
+  "question": "Theo quy định về cam kết của mạng lưới, tính đến ngày 31 tháng 10 năm 2026, những cam kết nào của Đại học Khoa học Đông Hải phải được báo cáo lên chủ tịch Ban điều hành? Nêu người phụ trách và hạn hiện tại.",
+  "gold": {
+   "people": [
+    "Hoàng Thanh Lan",
+    "Lê Xuân Phúc",
+    "Phạm Văn Lan"
+   ],
+   "dates": [
+    "2022-11-07",
+    "2023-04-04",
+    "2023-05-13",
+    "2024-07-21"
+   ],
+   "not_people": [],
+   "sources": [
+    "kb_commitment_policy",
+    "minutes_M10",
+    "minutes_M19",
+    "minutes_M20",
+    "minutes_M4",
+    "minutes_M5",
+    "minutes_M7",
+    "minutes_M8",
+    "minutes_M9"
+   ],
+   "answerable": true,
+   "kb_only": false,
+   "rule_days": 10
+  }
+ },
+ {
+  "id": "T71",
+  "type": "knowledge",
+  "lang": "en",
+  "question": "Under the network's commitment policy, which commitments of Aurora Microelectronics must be escalated to the chair as of 31 October 2026? Give each owner and current deadline.",
+  "gold": {
+   "people": [
+    "Võ Đức Tuấn",
+    "Đỗ Ngọc Hải"
+   ],
+   "dates": [
+    "2022-10-28",
+    "2023-09-25",
+    "2025-09-08",
+    "2025-10-10"
+   ],
+   "not_people": [],
+   "sources": [
+    "kb_commitment_policy",
+    "minutes_M11",
+    "minutes_M12",
+    "minutes_M28",
+    "minutes_M29",
+    "minutes_M3",
+    "minutes_M30",
+    "minutes_M31",
+    "minutes_M4"
+   ],
+   "answerable": true,
+   "kb_only": false,
+   "rule_days": 10
+  }
+ },
+ {
+  "id": "T72",
+  "type": "knowledge",
+  "lang": "vi",
+  "question": "Theo quy định về cam kết của mạng lưới, tính đến ngày 31 tháng 10 năm 2026, những cam kết nào của Đại học Công nghệ Hồng Giang phải được báo cáo lên chủ tịch Ban điều hành? Nêu người phụ trách và hạn hiện tại.",
+  "gold": {
+   "people": [
+    "Đặng Quốc Bình"
+   ],
+   "dates": [
+    "2024-05-24",
+    "2024-06-10",
+    "2024-11-26",
+    "2025-11-19",
+    "2026-02-25"
+   ],
+   "not_people": [],
+   "sources": [
+    "kb_commitment_policy",
+    "minutes_M18",
+    "minutes_M19",
+    "minutes_M22",
+    "minutes_M23",
+    "minutes_M30",
+    "minutes_M31",
+    "minutes_M33",
+    "minutes_M34"
+   ],
+   "answerable": true,
+   "kb_only": false,
+   "rule_days": 10
+  }
+ },
+ {
+  "id": "T73",
+  "type": "knowledge",
+  "lang": "en",
+  "question": "Under the network's commitment policy, which commitments of Pegasus Test and Assembly must be escalated to the chair as of 31 October 2026? Give each owner and current deadline.",
+  "gold": {
+   "people": [
+    "Nguyễn Đức Hải",
+    "Phạm Đức Thảo",
+    "Trần Thanh Châu"
+   ],
+   "dates": [
+    "2022-11-16",
+    "2026-01-25",
+    "2026-02-13",
+    "2026-04-01"
+   ],
+   "not_people": [],
+   "sources": [
+    "kb_commitment_policy",
+    "minutes_M32",
+    "minutes_M33",
+    "minutes_M34",
+    "minutes_M35",
+    "minutes_M5",
+    "minutes_M6"
+   ],
+   "answerable": true,
+   "kb_only": false,
+   "rule_days": 10
+  }
  }
 ]

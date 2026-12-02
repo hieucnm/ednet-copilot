@@ -1491,5 +1491,240 @@
    ],
    "answerable": false
   }
+ },
+ {
+  "id": "T74",
+  "type": "knowledge",
+  "lang": "en",
+  "question": "How many working days do members have to object to the draft minutes?",
+  "gold": {
+   "numbers": [
+    6
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_charter"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T75",
+  "type": "knowledge",
+  "lang": "vi",
+  "question": "Biên bản dự thảo phải được gửi đi trong vòng bao nhiêu ngày làm việc sau cuộc họp Ban điều hành?",
+  "gold": {
+   "numbers": [
+    10
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_charter"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T76",
+  "type": "knowledge",
+  "lang": "en",
+  "question": "How many working days before a deadline does the Secretariat send a reminder?",
+  "gold": {
+   "numbers": [
+    3
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_commitment_policy"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T77",
+  "type": "knowledge",
+  "lang": "vi",
+  "question": "Mỗi lần gia hạn, hạn của một cam kết được lùi tối đa bao nhiêu ngày?",
+  "gold": {
+   "numbers": [
+    21
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_commitment_policy"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T78",
+  "type": "knowledge",
+  "lang": "en",
+  "question": "For how many years are meeting transcripts kept?",
+  "gold": {
+   "numbers": [
+    5
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_data_policy"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T79",
+  "type": "knowledge",
+  "lang": "vi",
+  "question": "Trong mạng lưới, một ngày thực hành được tính bằng bao nhiêu giờ tiếp xúc?",
+  "gold": {
+   "numbers": [
+    9
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_glossary"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T80",
+  "type": "knowledge",
+  "lang": "en",
+  "question": "How many members must be represented for a Steering Committee meeting to be quorate?",
+  "gold": {
+   "numbers": [
+    9
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_charter"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T81",
+  "type": "knowledge",
+  "lang": "vi",
+  "question": "Theo hướng dẫn văn phong của mạng lưới, thư nhắc dài tối đa bao nhiêu từ?",
+  "gold": {
+   "numbers": [
+    150
+   ],
+   "tolerance": 0,
+   "sources": [
+    "kb_style_guide"
+   ],
+   "answerable": true,
+   "kb_only": true
+  }
+ },
+ {
+  "id": "T82",
+  "type": "knowledge",
+  "lang": "vi",
+  "question": "Theo quy định về cam kết của mạng lưới, tính đến ngày 31 tháng 10 năm 2026, những cam kết nào của Đại học Bách khoa Đồng bằng Mê Kông phải được báo cáo lên chủ tịch Ban điều hành? Nêu người phụ trách và hạn hiện tại.",
+  "gold": {
+   "people": [
+    "Huỳnh Gia Nam"
+   ],
+   "dates": [
+    "2026-02-24"
+   ],
+   "not_people": [],
+   "sources": [
+    "kb_commitment_policy",
+    "minutes_M1",
+    "minutes_M2"
+   ],
+   "answerable": true,
+   "kb_only": false,
+   "rule_days": 10
+  }
+ },
+ {
+  "id": "T83",
+  "type": "knowledge",
+  "lang": "en",
+  "question": "Under the network's commitment policy, which commitments of Nam Bo University of Engineering must be escalated to the chair as of 31 October 2026? Give each owner and current deadline.",
+  "gold": {
+   "people": [
+    "Hoàng Hoài Dũng",
+    "Lê Hữu Nam"
+   ],
+   "dates": [
+    "2026-04-29",
+    "2026-06-14"
+   ],
+   "not_people": [],
+   "sources": [
+    "kb_commitment_policy",
+    "minutes_M2",
+    "minutes_M3",
+    "minutes_M4"
+   ],
+   "answerable": true,
+   "kb_only": false,
+   "rule_days": 10
+  }
+ },
+ {
+  "id": "T84",
+  "type": "knowledge",
+  "lang": "vi",
+  "question": "Theo quy định về cam kết của mạng lưới, tính đến ngày 31 tháng 10 năm 2026, những cam kết nào của Đại học Công nghệ Hồng Giang phải được báo cáo lên chủ tịch Ban điều hành? Nêu người phụ trách và hạn hiện tại.",
+  "gold": {
+   "people": [
+    "Bùi Hoài Châu",
+    "Đặng Quốc Bình"
+   ],
+   "dates": [
+    "2026-05-04",
+    "2026-06-28"
+   ],
+   "not_people": [],
+   "sources": [
+    "kb_commitment_policy",
+    "minutes_M2",
+    "minutes_M3",
+    "minutes_M4",
+    "minutes_M5"
+   ],
+   "answerable": true,
+   "kb_only": false,
+   "rule_days": 10
+  }
+ },
+ {
+  "id": "T85",
+  "type": "knowledge",
+  "lang": "en",
+  "question": "Under the network's commitment policy, which commitments of Thanh Van University of Technology must be escalated to the chair as of 31 October 2026? Give each owner and current deadline.",
+  "gold": {
+   "people": [
+    "Phạm Hữu Nam"
+   ],
+   "dates": [
+    "2026-09-16"
+   ],
+   "not_people": [],
+   "sources": [
+    "kb_commitment_policy",
+    "minutes_M6",
+    "minutes_M7"
+   ],
+   "answerable": true,
+   "kb_only": false,
+   "rule_days": 10
+  }
  }
 ]
