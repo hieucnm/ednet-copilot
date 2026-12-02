@@ -124,7 +124,10 @@ class Agent:
                 res.answer = self._clean(str(data["final"].get("answer", "")))
                 res.citations = [str(c) for c in data["final"].get("citations", [])]
                 emit({"type": "final", "answer": res.answer, "citations": res.citations})
-        except (BadModelOutput, ProviderRefusal, BudgetExceeded):
+        except BudgetExceeded as exc:
+            if exc.kind == "ceiling":
+                raise
+        except (BadModelOutput, ProviderRefusal):
             pass
 
     def run(self, request: str, ctx: ToolContext, on_event: Callable[[dict], None] | None = None) -> AgentResult:
@@ -161,6 +164,8 @@ class Agent:
                 data = self.llm.complete_json(self.spec, system, user, max_tokens=1500, label="agent.step")
                 res.llm_calls += 1
             except BudgetExceeded as exc:
+                if exc.kind == "ceiling":  # the deployment's overall ceiling is an operator stop, not a property of this run
+                    raise
                 res.aborted = "budget_user" if exc.kind == "user_day" else "budget"
                 break
             except ProviderRefusal:

@@ -11,9 +11,11 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Iterator
 
 from .audit import AuditLog
 from .budget import BudgetExceeded, SpendLedger, UsageMeter, approx_tokens
@@ -85,8 +87,28 @@ def _sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+_CACHE_NS: "ContextVar[str]" = ContextVar("cache_namespace", default="")
+
+
+@contextmanager
+def cache_namespace(ns: str) -> Iterator[None]:
+    """Requests made inside this block are recorded under their own key space.
+
+    Used for repeated experiment runs: without it, run 2 of the same request would replay run 1 and the
+    'three runs' would be one run copied three times. Within one namespace identical requests still replay
+    (e.g. configurations that share the same agent trajectory)."""
+    token = _CACHE_NS.set(ns)
+    try:
+        yield
+    finally:
+        _CACHE_NS.reset(token)
+
+
 class RecordReplayCache:
-    """mode: 'off' | 'record' (call and store) | 'replay' (never call; miss raises)."""
+    """mode: 'off' | 'record' (call and store) | 'replay' (never call; miss raises).
+
+    Storage is append-only JSON Lines (``<path>.jsonl``, one entry per line), so recording costs one short write per
+    call instead of rewriting the whole cache. A legacy single-JSON cache at ``path`` is still read."""
 
     def __init__(self, mode: str = "off", path: str | Path | None = None) -> None:
         if mode not in {"off", "record", "replay"}:
@@ -96,6 +118,18 @@ class RecordReplayCache:
         self._data: dict[str, dict] = {}
         if self._path and self._path.exists():
             self._data = json.loads(self._path.read_text(encoding="utf-8"))
+        self._log = self._path.with_suffix(".jsonl") if self._path else None
+        if self._log and self._log.exists():
+            for line in self._log.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    try:
+                        rec = json.loads(line)
+                    except json.JSONDecodeError:  # a line cut by a crash is skipped; that call is simply paid again
+                        continue
+                    self._data[rec["k"]] = rec["v"]
+
+    def __len__(self) -> int:
+        return len(self._data)
 
     # generic JSON layer
     def get_json(self, key: str) -> dict | None:
@@ -110,15 +144,18 @@ class RecordReplayCache:
         if self.mode != "record":
             return
         self._data[key] = value
-        if self._path:
-            self._path.write_text(json.dumps(self._data, ensure_ascii=False, indent=1), encoding="utf-8")
+        if self._log:
+            self._log.parent.mkdir(parents=True, exist_ok=True)
+            with self._log.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"k": key, "v": value}, ensure_ascii=False) + "\n")
 
     # chat layer
     @staticmethod
     def key(req: LLMRequest) -> str:
         return _sha(
             json.dumps(
-                {"model": req.model, "system": req.system, "user": req.user, "max_tokens": req.max_tokens, "effort": req.effort},
+                {"model": req.model, "system": req.system, "user": req.user, "max_tokens": req.max_tokens, "effort": req.effort,
+                 **({"ns": _CACHE_NS.get()} if _CACHE_NS.get() else {})},
                 sort_keys=True,
                 ensure_ascii=False,
             )
@@ -154,7 +191,7 @@ def _call_with_retries(fn, max_retries: int, sleep, audit: AuditLog, actor: Prin
             if attempt > max_retries:
                 audit.append(actor.user_id, "gateway.provider_failed", subject, {"attempts": attempt})
                 raise
-            sleep(min(2 ** attempt, 8))
+            sleep(min(2 ** attempt, 30))  # rate limits can need tens of seconds
 
 
 class LLMGateway:
@@ -174,7 +211,7 @@ class LLMGateway:
         self._ledger = ledger
         self._meter = meter
         self._audit = audit
-        self._cache = cache or RecordReplayCache("off")
+        self._cache = cache if cache is not None else RecordReplayCache("off")
         self._max_retries = max_retries
         self._sleep = sleep
 
@@ -267,7 +304,7 @@ class EmbeddingGateway:
         self._ledger = ledger
         self._meter = meter
         self._audit = audit
-        self._cache = cache or RecordReplayCache("off")
+        self._cache = cache if cache is not None else RecordReplayCache("off")
         self._max_retries = max_retries
         self._sleep = sleep
 

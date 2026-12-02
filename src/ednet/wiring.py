@@ -122,7 +122,7 @@ def build_system(data_dir: str | Path = "data/mstn", runs_dir: str | Path = "run
     cache = RecordReplayCache(env.get("LLM_CACHE_MODE", "off"), runs_dir / "llm_cache.json")
     from .providers import default_router, openai_embedder
 
-    gateway = LLMGateway(provider or default_router(), masker, ledger, audit, cache, meter=meter)
+    gateway = LLMGateway(provider or default_router(), masker, ledger, audit, cache, max_retries=int(env.get("LLM_MAX_RETRIES", "4")), meter=meter)
     roles = ModelRoles.from_env(env)
     session = Session("main", PIIVault(ttl_seconds=24 * 3600))  # corpus-level vault: tokens stay consistent across docs and queries
     llm = LLMClient(gateway, session, AGENT, masker)

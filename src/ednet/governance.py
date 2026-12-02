@@ -42,7 +42,7 @@ PRINCIPLES = [
 RETENTION = [
     {"data": "PII vault (token -> real value)", "where": "process memory", "kept": "24 hours (session TTL)", "how_deleted": "expires with the session; never written to disk"},
     {"data": "Text sent to model providers", "where": "not stored; audit keeps a SHA-256 of the masked input", "kept": "hash only", "how_deleted": "not applicable"},
-    {"data": "Recorded model responses (replay cache)", "where": "runs/llm_cache.json", "kept": "30 days by default", "how_deleted": "python -m ednet.governance --purge"},
+    {"data": "Recorded model responses (replay cache)", "where": "runs/llm_cache.jsonl", "kept": "30 days by default", "how_deleted": "python -m ednet.governance --purge"},
     {"data": "Drafts and review decisions", "where": "approval service", "kept": "lifetime of the deployment", "how_deleted": "manual, on request"},
     {"data": "Audit log", "where": "runs/audit.sqlite", "kept": "indefinitely (deleting events would break the hash chain)", "how_deleted": "archive the whole log with its head hash"},
     {"data": "User-made templates", "where": "runs/templates.json", "kept": "until deleted by a user", "how_deleted": "UI or API"},
@@ -83,11 +83,12 @@ def ai_card(roles, registry, templates) -> dict:
 
 def purge_cache(runs_dir: str | Path, max_age_days: float = 30.0, now: float | None = None) -> bool:
     """Delete the recorded-responses cache when it is older than the policy allows. Returns True if deleted."""
-    p = Path(runs_dir) / "llm_cache.json"
-    if p.exists() and ((now or time.time()) - p.stat().st_mtime) > max_age_days * 86400:
-        p.unlink()
-        return True
-    return False
+    deleted = False
+    for p in (Path(runs_dir) / "llm_cache.json", Path(runs_dir) / "llm_cache.jsonl"):
+        if p.exists() and ((now or time.time()) - p.stat().st_mtime) > max_age_days * 86400:
+            p.unlink()
+            deleted = True
+    return deleted
 
 
 def main() -> None:

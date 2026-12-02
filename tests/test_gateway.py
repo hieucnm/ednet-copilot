@@ -152,3 +152,22 @@ def test_cache_persists_to_disk(tmp_path):
     replay = RecordReplayCache("replay", path)
     gw2, prov2, _, sess2 = build(cache=replay)
     assert gw2.complete(req(), sess2, HUMAN).cache_hit and prov2.calls == []
+
+
+def test_cache_is_append_only_and_runs_get_their_own_namespace(tmp_path):
+    from ednet.gateway import cache_namespace
+
+    path = tmp_path / "llm_cache.json"
+    rec = RecordReplayCache("record", path)
+    req = LLMRequest("openai:gpt-6-luna", "sys", "user", max_tokens=10)
+    rec.put(req, LLMResponse("run0", 1, 1))
+    with cache_namespace("run1"):
+        assert rec.get(req) is None  # a repeated run is a new sample, not a replay of run 0
+        rec.put(req, LLMResponse("run1", 1, 1))
+    assert rec.get(req).text == "run0"
+    assert not path.exists() and len(path.with_suffix(".jsonl").read_text().splitlines()) == 2
+    with path.with_suffix(".jsonl").open("a") as fh:
+        fh.write('{"k": "cut')  # a line cut by a crash is ignored
+    again = RecordReplayCache("replay", path)
+    with cache_namespace("run1"):
+        assert again.get(req).text == "run1"

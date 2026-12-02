@@ -4,13 +4,17 @@
     python -m ednet.harness e1 --runs 3      # configs C0, C0b, C1, C2, C3 over the QA-type tasks
     python -m ednet.harness e2 --modes M1 M2 M3
 
-Every call goes through the gateway (mask, budget, cache, audit). With LLM_CACHE_MODE=record the first
-run pays and later identical runs replay for free. Results are JSONL under runs/<experiment>/.
+Every call goes through the gateway (mask, resource limits, cache, audit). With LLM_CACHE_MODE=record every
+call is stored, so an interrupted experiment can be started again with the same command: rows already written
+are skipped and recorded calls replay for free. Each repeated run has its own cache namespace, so run 2 is a new
+sample, not a replay of run 1. Within a run, C3 replays the agent trajectory of C2 (same requests), so C3 - C2 is the
+effect of the verifier alone on the same answers. Results are JSONL under runs/<experiment>/.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import re
 import random
@@ -20,6 +24,8 @@ from pathlib import Path
 from statistics import mean, pstdev
 
 from .agent import AGENT_SYSTEM, Agent
+from .budget import BudgetExceeded, UsageLimits
+from .gateway import cache_namespace
 from .identity import ROLE_NETWORK_ADMIN, Principal
 from .llm import BadModelOutput
 from .models import ModelRoles, parse_spec
@@ -123,7 +129,7 @@ def run_c3(sys_: System, task: dict, judges: list, mode: str = "M1") -> tuple[st
         evidence = sys_.llm.mask("\n\n".join(s.observation for s in res.steps))  # same (masked) space as the answer, so quotes can be checked
         rep = verifier.verify(res.answer, evidence, risk_high=False)
         meta["verifier"] = rep.decision
-        meta["verdicts"] = [{"claim": v.claim[:160], "label": v.label, "quote_ok": v.evidence_valid} for v in rep.verdicts]
+        meta["verdicts"] = [{"claim": v.claim, "label": v.label, "quote_ok": v.evidence_valid} for v in rep.verdicts]  # full text: natural claims for E2 come from here
         meta["judge_errors"] = rep.judge_errors
         if rep.decision == "block":
             flags = "; ".join(f"{v.label}: {v.claim[:100]}" for v in rep.verdicts if v.label == "contradicted")[:600]
@@ -158,15 +164,32 @@ def e1(sys_: System, runs: int, configs: list[str], limit: int | None, out_dir: 
     judges = _judges(sys_.roles, judge_extra)
     path = out_dir / "e1.jsonl"
     env_info = run_info(sys_)
+    done = set()
+    if path.exists():  # resume: rows already written are kept and skipped; rows that ended in an error are run again
+        kept = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip() and not json.loads(line).get("error")]
+        dropped = sum(1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip()) - len(kept)
+        path.write_text("".join(x + "\n" for x in kept), encoding="utf-8")
+        for line in kept:
+            r = json.loads(line)
+            done.add((r["task"], r["config"], r["run"]))
+        print(f"resuming: {len(done)} rows kept, {dropped} row(s) with an error will be run again")
     with path.open("a", encoding="utf-8") as fh:
         for run in range(runs):
+          with cache_namespace(f"run{run}" if run else ""):
             for cfg in configs:
                 for t in tasks:
+                    if (t["id"], cfg, run) in done:
+                        continue
                     c0, t0 = sys_.llm.stats.cost_usd, time.time()
                     calls0, hits0 = sys_.llm.stats.calls, sys_.llm.stats.cache_hits
                     try:
                         ans, cites, meta = run_config(sys_, cfg, t, judges)
                         err = None
+                    except BudgetExceeded as exc:
+                        if exc.kind == "ceiling":
+                            print(f"STOPPED: operator spend ceiling reached ({exc}); rows so far are kept, raise the ceiling and run the same command to continue")
+                            return
+                        ans, cites, meta, err = "", [], {}, f"{type(exc).__name__}: {exc}"[:200]
                     except Exception as exc:  # a failed run is a data point, not a crash
                         ans, cites, meta, err = "", [], {}, f"{type(exc).__name__}: {exc}"[:200]
                     ans = sys_.llm.session.vault.unmask(ans)  # answers come back in token space; gold holds real names
@@ -181,10 +204,18 @@ def e1(sys_: System, runs: int, configs: list[str], limit: int | None, out_dir: 
                     fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     fh.flush()
         for run in range(runs if gen_tasks else 0):
+          with cache_namespace(f"run{run}" if run else ""):
             for t in gen_tasks:  # document drafting: the fixed workflow F1 (template, disclosure, verifier, checklist)
+                if (t["id"], "F1", run) in done:
+                    continue
                 c0, t0, calls0, hits0 = sys_.llm.stats.cost_usd, time.time(), sys_.llm.stats.calls, sys_.llm.stats.cache_hits
                 try:
                     g, err = run_generation(sys_, t, judges), None
+                except BudgetExceeded as exc:
+                    if exc.kind == "ceiling":
+                        print(f"STOPPED: operator spend ceiling reached ({exc}); run the same command again to continue")
+                        return
+                    g, err = {"success": False, "answer": ""}, f"{type(exc).__name__}: {exc}"[:200]
                 except Exception as exc:
                     g, err = {"success": False, "answer": ""}, f"{type(exc).__name__}: {exc}"[:200]
                 rec = {"task": t["id"], "type": "generation", "lang": t["lang"], "src_langs": [t["lang"]], "config": "F1", "run": run, **g,
@@ -269,6 +300,37 @@ def e2(sys_: System, modes: list[str], judge_extra: list[str], limit: int | None
                   f"not_found P/R={lab['not_found']['precision']:.2f}/{lab['not_found']['recall']:.2f}  judge_errors={errs} downgraded_by_quote_check={v.downgraded} calls={sys_.llm.stats.calls - k0} cost=${sys_.llm.stats.cost_usd - c0:.3f} t={time.time() - t0:.0f}s")
 
 
+def e2_natural(sys_: System, sheet: Path, modes: list[str], judge_extra: list[str], out_dir: Path, seed: int = 0) -> None:
+    """The verifier modes on natural claims (from real agent answers), against the author's labels.
+
+    The verifier sees the same documents the labeller saw (every document the agent read or cited)."""
+    from .labeling import read_labels
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    gold = read_labels(sheet)
+    key = json.loads(sheet.with_suffix(".key.json").read_text(encoding="utf-8"))
+    texts = {r["id"]: r["claim"] for r in csv.DictReader(sheet.open(newline="", encoding="utf-8"))}
+    judges = _judges(sys_.roles, judge_extra)
+    path = out_dir / "e2_natural.jsonl"
+    groups: dict[tuple, list[str]] = defaultdict(list)
+    for cid in sorted(gold):
+        groups[tuple(key[cid]["docs"])].append(cid)
+    with path.open("a", encoding="utf-8") as fh:
+        for mode in modes:
+            v = Verifier(sys_.llm, mode, judges, seed=seed)
+            pairs, errs, c0, k0 = [], 0, sys_.llm.stats.cost_usd, sys_.llm.stats.calls
+            for docs, ids in groups.items():
+                text = "\n\n".join(f"[{i}]\n{sys_.llm.mask(sys_.docs[i].text)}" for i in docs if i in sys_.docs)
+                rep_ = v.verify("(natural claims)", text, claims=[sys_.llm.mask(texts[i]) for i in ids], risk_high=False)
+                errs += rep_.judge_errors
+                for cid, vd in zip(ids, rep_.verdicts):
+                    pairs.append((gold[cid], vd.label))
+                    fh.write(json.dumps({"mode": mode, "claim": cid, "kind": "natural:" + key[cid]["type"], "gold": gold[cid], "pred": vd.label, "valid_quote": vd.evidence_valid,
+                                         "votes": vd.votes, "escalated": vd.escalated, "lang": None}, ensure_ascii=False) + "\n")
+            m = confusion(pairs)
+            print(f"{mode} (natural, n={m.get('n', 0)}): acc={m.get('accuracy', 0):.3f} kappa={m.get('kappa', 0):.3f} judge_errors={errs} calls={sys_.llm.stats.calls - k0} cost=${sys_.llm.stats.cost_usd - c0:.3f}")
+
+
 # ---------------------------------------------------------------------------- pilot
 def pilot(sys_: System, out_dir: Path, judge_extra: list[str]) -> None:
     """Tiny end-to-end run on the real providers. Purpose: real token counts, real prices, first failures."""
@@ -319,8 +381,12 @@ def main() -> None:
     ap.add_argument("--no-pack", action="store_true", help="ignore the pack's domain notes (generic prompts only), for the E4 comparison")
     ap.add_argument("--out-name", default=None, help="subdirectory of runs-dir for results (default: the command name)")
     ap.add_argument("--offline-embed", action="store_true", help="hash embedder instead of the API (no embedding cost)")
+    ap.add_argument("--natural", default=None, help="e2 only: an author-labelled natural-claims sheet (labeling natural) instead of the claim bank")
     a = ap.parse_args()
     sys_ = build_system(a.data, a.runs_dir, offline_embed=a.offline_embed, pii=a.pii == "on", user_knowledge=False)
+    # every task runs as the same evaluation user, so a per-user daily quota would stop the experiment itself;
+    # the per-task limit stays on (its effect is measured: limit hits are reported)
+    sys_.meter.limits = UsageLimits(per_task_usd=sys_.meter.limits.per_task_usd, per_user_day_usd=None)
     RETRIEVAL[0] = a.retrieval
     if a.no_pack:
         from .pack import Pack
@@ -333,6 +399,8 @@ def main() -> None:
         pilot(sys_, out, a.judge_extra)
     elif a.cmd == "e1":
         e1(sys_, a.runs, a.configs, a.limit, out, a.judge_extra, a.types)
+    elif a.natural:
+        e2_natural(sys_, Path(a.natural), a.modes, a.judge_extra, out)
     else:
         e2(sys_, a.modes, a.judge_extra, a.limit, out)
 

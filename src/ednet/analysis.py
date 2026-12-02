@@ -73,7 +73,22 @@ def retrieval_recall(rows: list[dict], gold: dict[str, list[str]]) -> float | No
     return mean(vals) if vals else None
 
 
+def c3_totals(rows: list[dict]) -> list[dict]:
+    """C3 replays the agent trajectory recorded by C2 in the same run (same requests) and adds the verifier, so its own
+    row only carries the verifier's cost and a replayed (near-zero) agent latency. The true cost and latency of C3 are
+    C2's agent cost and latency plus C3's own. Rows without a paired C2 row are left as they are."""
+    c2 = {(r["task"], r["run"]): r for r in rows if r.get("config") == "C2"}
+    out = []
+    for r in rows:
+        p = c2.get((r["task"], r["run"])) if r.get("config") == "C3" and r.get("cache_hits") else None
+        if p is not None:
+            r = {**r, "cost_usd": r["cost_usd"] + p["cost_usd"], "latency_s": r["latency_s"] + p["latency_s"], "cache_hits": 0, "c3_paired": True}
+        out.append(r)
+    return out
+
+
 def report_e1(rows: list[dict], data: str | None, compare: list[str] | None) -> str:
+    rows = c3_totals(rows)
     cfgs = [c for c in ["C0", "C0b", "C1", "C2", "C3"] if any(r["config"] == c for r in rows)]
     cfgs += sorted({r["config"] for r in rows} - set(cfgs))
     types = sorted({r["type"] for r in rows})
@@ -131,15 +146,49 @@ def report_e2(rows: list[dict]) -> str:
     return "\n".join(out)
 
 
+def _pct(xs: list[float], q: float) -> float:
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, max(0, int(round(q * (len(xs) - 1)))))] if xs else float("nan")
+
+
+def report_limits(rows: list[dict], task_limit: float = 0.10, step_limit: int = 12) -> str:
+    """Resource limits measured on the agent configurations: how many steps and how much a task really needs,
+    how often a run stops at a limit (the false-block rate if the request was legitimate) and what it costs in accuracy."""
+    out = []
+    for c in ("C2", "C3"):
+        rc = [r for r in rows if r.get("config") == c and "steps" in r]
+        if not rc:
+            continue
+        steps = [r["steps"] for r in rc]
+        cost = [r["cost_usd"] for r in rc if not r.get("cache_hits")]
+        stops: dict[str, int] = defaultdict(int)
+        for r in rc:
+            if r.get("aborted"):
+                stops[r["aborted"]] += 1
+        hit = [r for r in rc if r.get("aborted") in {"max_steps", "max_seconds", "budget"}]
+        ok = [r for r in rc if not r.get("aborted")]
+        out.append(f"{c}: n={len(rc)} steps p50={_pct(steps, .5)} p95={_pct(steps, .95)} max={max(steps)} (limit {step_limit})"
+                   + (f"; cost/task p50=${_pct(cost, .5):.4f} p95=${_pct(cost, .95):.4f} max=${max(cost):.4f} (limit ${task_limit:.2f}, max is {max(cost) / task_limit:.0%} of it)" if cost else ""))
+        out.append(f"    stopped at a resource limit: {len(hit)}/{len(rc)} = {len(hit) / len(rc):.1%}; success when stopped {mean(r['success'] for r in hit) if hit else float('nan'):.2f} vs {mean(r['success'] for r in ok) if ok else float('nan'):.2f} otherwise; "
+                   + "all stops: " + (", ".join(f"{k}={v}" for k, v in sorted(stops.items())) or "none"))
+        by_t = defaultdict(list)
+        for r in rc:
+            by_t[r["type"]].append(r)
+        out.append("    limit hits by task type: " + ", ".join(f"{t}={sum(r.get('aborted') in {'max_steps', 'max_seconds', 'budget'} for r in v)}/{len(v)}" for t, v in sorted(by_t.items())))
+    return "\n".join(out) or "no agent rows"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["e1", "e2"])
+    ap.add_argument("cmd", choices=["e1", "e2", "limits"])
     ap.add_argument("files", nargs="+")
     ap.add_argument("--data", default=None, help="data directory, to compute retrieval recall against the gold sources")
     ap.add_argument("--compare", nargs=2, default=None)
     a = ap.parse_args()
     if a.cmd == "e1":
         print(report_e1(load(a.files), a.data, a.compare))
+    elif a.cmd == "limits":
+        print(report_limits(load(a.files)))
     else:
         rows = [json.loads(line) for f in a.files for line in Path(f).read_text(encoding="utf-8").splitlines() if line.strip()]
         print(report_e2(rows))
