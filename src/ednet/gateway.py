@@ -1,6 +1,6 @@
 """The single chokepoint to any external model (chat and embeddings).
 
-Order of operations (each step fails closed): mask PII -> leak check -> budget check ->
+Order of operations (each step fails closed): mask PII -> leak check -> resource limits ->
 cache lookup -> provider call with bounded retries -> record usage -> audit -> token check
 -> unmask (never for agent principals, which only ever see masked text).
 Providers are injected, so tests and the offline demo need no network or SDK.
@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Callable
 
 from .audit import AuditLog
-from .budget import BudgetExceeded, SpendLedger, approx_tokens
+from .budget import BudgetExceeded, SpendLedger, UsageMeter, approx_tokens
 from .identity import Principal
 from .pii import PIIMasker, PIIVault, TokenCheck
 
@@ -167,10 +167,12 @@ class LLMGateway:
         cache: RecordReplayCache | None = None,
         max_retries: int = 2,
         sleep: Callable[[float], None] = time.sleep,
+        meter: UsageMeter | None = None,
     ) -> None:
         self._provider = provider
         self._masker = masker
         self._ledger = ledger
+        self._meter = meter
         self._audit = audit
         self._cache = cache or RecordReplayCache("off")
         self._max_retries = max_retries
@@ -192,11 +194,13 @@ class LLMGateway:
         masked_input = masked.system + "\n" + masked.user
         input_sha = _sha(masked_input)
 
-        # 3. budget (worst case) -- before any provider call
+        # 3. resource limits (worst case: input estimate + max output) -- before any provider call
         try:
-            self._ledger.check(req.model, approx_tokens(masked_input), req.max_tokens)
-        except BudgetExceeded:
-            self._audit.append(actor.user_id, "gateway.budget_stop", session.session_id, {"model": req.model})
+            est = self._ledger.check(req.model, approx_tokens(masked_input), req.max_tokens)
+            if self._meter is not None:
+                self._meter.check(est)
+        except BudgetExceeded as exc:
+            self._audit.append(actor.user_id, "gateway.budget_stop", session.session_id, {"model": req.model, "limit": exc.kind})
             raise
 
         # 4. cache (replay mode never reaches the provider)
@@ -211,6 +215,8 @@ class LLMGateway:
             )
             self._cache.put(masked, resp)
             cost = self._ledger.record(req.model, resp.input_tokens, resp.output_tokens, req.label)
+            if self._meter is not None:
+                self._meter.record(cost)
 
         # 6. audit (masked-input hash only; never raw text)
         self._audit.append(
@@ -254,10 +260,12 @@ class EmbeddingGateway:
         cache: RecordReplayCache | None = None,
         max_retries: int = 2,
         sleep: Callable[[float], None] = time.sleep,
+        meter: UsageMeter | None = None,
     ) -> None:
         self._embedders = embedders
         self._masker = masker
         self._ledger = ledger
+        self._meter = meter
         self._audit = audit
         self._cache = cache or RecordReplayCache("off")
         self._max_retries = max_retries
@@ -274,9 +282,11 @@ class EmbeddingGateway:
 
         joined = "\n".join(masked)
         try:
-            self._ledger.check(model_id, approx_tokens(joined), 0)
-        except BudgetExceeded:
-            self._audit.append(actor.user_id, "gateway.budget_stop", session.session_id, {"model": model_id, "kind": "embed"})
+            est = self._ledger.check(model_id, approx_tokens(joined), 0)
+            if self._meter is not None:
+                self._meter.check(est)
+        except BudgetExceeded as exc:
+            self._audit.append(actor.user_id, "gateway.budget_stop", session.session_id, {"model": model_id, "kind": "embed", "limit": exc.kind})
             raise
 
         key = _sha(json.dumps({"model": model_id, "texts": masked}, ensure_ascii=False))
@@ -294,6 +304,8 @@ class EmbeddingGateway:
             )
             self._cache.put_json(key, {"vectors": result.vectors, "input_tokens": result.input_tokens})
             cost = self._ledger.record(model_id, result.input_tokens, 0, label)
+            if self._meter is not None:
+                self._meter.record(cost)
 
         self._audit.append(
             actor.user_id,

@@ -30,3 +30,32 @@ def test_unknown_model_fails_closed():
     led = SpendLedger(cap_usd=1.0)
     with pytest.raises(UnknownModelPrice):
         led.check("some-new-model", 100, 100)
+
+
+def test_usage_meter_limits_per_task_and_per_user_day():
+    from ednet.budget import UsageLimits, UsageMeter, usage_scope
+
+    m = UsageMeter(UsageLimits(per_task_usd=0.05, per_user_day_usd=0.08), today=lambda: "2026-12-02")
+    m.check(1.0)  # outside a task: accounted elsewhere, never blocked here
+    with usage_scope("t1", "alice"):
+        m.check(0.04)
+        m.record(0.04)
+        with pytest.raises(BudgetExceeded) as e:
+            m.check(0.02)
+        assert e.value.kind == "task"
+    with usage_scope("t2", "alice"):  # a new task has a fresh allowance, but the user's day quota is shared
+        m.check(0.03)
+        m.record(0.03)
+        with pytest.raises(BudgetExceeded) as e:
+            m.check(0.02)
+        assert e.value.kind == "user_day"
+    with usage_scope("t3", "bob"):  # one user's quota never blocks another user
+        m.check(0.04)
+
+
+def test_usage_limits_from_env():
+    from ednet.budget import UsageLimits
+
+    lim = UsageLimits.from_env({"LIMIT_TASK_USD": "0.2", "LIMIT_USER_DAY_USD": "off"})
+    assert lim.per_task_usd == 0.2 and lim.per_user_day_usd is None
+    assert UsageLimits.from_env({}) == UsageLimits()

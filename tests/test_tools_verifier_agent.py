@@ -281,3 +281,44 @@ def test_a_stopped_agent_still_answers_from_what_it_found(tmp_path):
     env.provider.default = lambda req: final if "You have reached the" in req.user else same
     res = Agent(env.llm, parse_spec("openai:gpt-6-luna"), env.registry, AGENT, env.audit).run("q", tool_ctx(env, ADMIN))
     assert res.aborted == "loop" and "could not confirm" in res.answer  # a loop abort no longer returns silence
+
+
+def test_agent_stop_at_limit_gives_partial_answer_and_one_extension(tmp_path):
+    env = build_env(tmp_path)
+    n = iter(range(100))
+
+    def step(req):
+        if "You have reached the" in req.user:
+            return json.dumps({"final": {"answer": "partial: found M3 only", "citations": ["minutes_M3"]}})
+        if "STEP 4" in req.user:  # after the extension the agent finishes
+            return json.dumps({"final": {"answer": "complete", "citations": ["minutes_M3"]}})
+        return json.dumps({"plan": "p", "action": {"tool": "search_documents", "args": {"query": f"q{next(n)}"}}})
+
+    env.provider.default = step
+    agent = Agent(env.llm, parse_spec("openai:gpt-6-luna"), env.registry, AGENT, env.audit, max_steps=3)
+    ctx = tool_ctx(env, ADMIN)
+    res = agent.run("q", ctx)
+    assert res.aborted == "max_steps" and res.answer.startswith("partial") and res.can_extend
+    res = agent.extend(res, ctx, granted_by=ADMIN.user_id)
+    assert res.answer == "complete" and res.extensions == 1 and not res.aborted
+    assert any(e.action == "agent.extend" for e in env.audit.events())
+    res.aborted = "max_steps"
+    with pytest.raises(ValueError):
+        agent.extend(res, ctx, granted_by=ADMIN.user_id)  # hard ceiling: one extension
+
+
+def test_loop_stop_cannot_be_extended_and_task_limit_stops_the_run(tmp_path):
+    from ednet.budget import UsageLimits, UsageMeter
+
+    env = build_env(tmp_path)
+    same = json.dumps({"plan": "again", "action": {"tool": "search_documents", "args": {"query": "x"}}})
+    env.provider.default = lambda req: same
+    res = Agent(env.llm, parse_spec("openai:gpt-6-luna"), env.registry, AGENT, env.audit).run("q", tool_ctx(env, ADMIN))
+    assert res.aborted == "loop" and not res.can_extend
+
+    env.gateway._meter = UsageMeter(UsageLimits(per_task_usd=0.0005, per_user_day_usd=None))
+    n = iter(range(100))
+    env.provider.default = lambda req: json.dumps({"plan": "p", "action": {"tool": "search_documents", "args": {"query": f"q{next(n)}"}}})
+    res = Agent(env.llm, parse_spec("openai:gpt-6-luna"), env.registry, AGENT, env.audit).run("q", tool_ctx(env, ADMIN))
+    assert res.aborted == "budget" and res.can_extend and len(res.steps) < 12
+    assert any(e.action == "gateway.budget_stop" and e.payload.get("limit") == "task" for e in env.audit.events())
