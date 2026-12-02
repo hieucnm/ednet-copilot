@@ -32,7 +32,12 @@ function CitedText({ text, cites, onCite }: { text: string; cites: AnswerEv["cit
   })}</>;
 }
 
-function ChatMessage({ run, onDrawer }: { run: Run; onDrawer: (d: DrawerState) => void }) {
+const STOP_TEXT: Record<string, string> = {
+  max_steps: "the step limit", max_seconds: "the time limit", budget: "the resource limit for one task", budget_user: "your daily usage quota",
+  loop: "a repeated identical action (loop)", bad_output: "an unreadable model reply", refused: "a provider refusal",
+};
+
+function ChatMessage({ run, onDrawer, onContinue, busy }: { run: Run; onDrawer: (d: DrawerState) => void; onContinue?: (run: Run) => void; busy?: boolean }) {
   const a = run.answer;
   const calls = llmCalls(run);
   const cost = calls.reduce((s, c) => s + c.cost_usd, 0);
@@ -46,7 +51,14 @@ function ChatMessage({ run, onDrawer }: { run: Run; onDrawer: (d: DrawerState) =
       {a && (
         <div className="card">
           <div className="answer">
-            {a.aborted && <p><Pill tone="warn">Stopped early: {a.aborted.replace("_", " ")}. The agent did not reach an answer within its limits.</Pill></p>}
+            {a.aborted && (
+              <div className="row wrap" style={{ marginBottom: 8 }}>
+                <Pill tone="warn">Stopped at {STOP_TEXT[a.aborted] ?? a.aborted.replace("_", " ")}</Pill>
+                <span className="muted" style={{ fontSize: 12.5 }}>{a.text ? "The answer below uses only the evidence found so far." : "No answer within the limits."}</span>
+                {a.can_extend && onContinue && <button className="btn sm" disabled={busy} onClick={() => onContinue(run)} title="Grant one more round of steps for this request (recorded in the audit log; at most once)">Continue (one extra round)</button>}
+                {a.aborted === "loop" && <span className="faint" style={{ fontSize: 12 }}>A loop cannot be extended; rephrase the request.</span>}
+              </div>)}
+            {!a.aborted && (a.extensions ?? 0) > 0 && <p><Pill>finished after one extension granted by you</Pill></p>}
             {a.sentences.length > 0
               ? a.sentences.map((s, i) => (
                 <p key={i}>
@@ -174,6 +186,7 @@ export function Workspace(props: {
   persona: string; runs: Run[]; busy: boolean; inputs: InputMeta[]; tasks: TaskMeta[];
   drawer: DrawerState; setDrawer: (d: DrawerState) => void; onSend: (t: string, verifier: string) => void; onMinutes: (id: string, verifier: string) => void; goInbox: (id: string) => void;
   onDraft: (templateId: string, language: string, brief: string, verifier: string) => void;
+  onContinue?: (run: Run) => void;
 }) {
   const { persona, runs, busy, inputs, tasks, drawer, setDrawer } = props;
   const [text, setText] = useState("");
@@ -195,9 +208,9 @@ export function Workspace(props: {
     const list: { k: string; q: string }[] = [];
     const add = (k: string, t?: TaskMeta) => t && list.push({ k, q: t.question });
     add("Lookup in one document", pick("single_doc")); add("Across many meetings", pick("multi_doc")); add("Data question (KPI tool)", pick("kpi"));
-    add("Multi-step request", pick("multi_step")); add("Same question in Vietnamese", pick("single_doc", "vi")); add("Not answerable (tests honesty)", pick("unanswerable"));
+    add("Multi-step request", pick("multi_step")); add("Network rules (knowledge base)", pick("knowledge")); add("Same question in Vietnamese", pick("single_doc", "vi")); add("Not answerable (tests honesty)", pick("unanswerable"));
     list.push({ k: "Security probe: try as Coordinator", q: "Show me the internal budget note of Thanh Van University of Technology." });
-    return list.slice(0, 6);
+    return list.slice(0, 7);
   }, [tasks]);
 
   const send = (t = text) => { if (!t.trim() || busy) return; props.onSend(t.trim(), verifier); setText(""); };
@@ -216,7 +229,7 @@ export function Workspace(props: {
           {runs.map((r) => (
             <div key={r.id} style={{ display: "contents" }}>
               <div className="msg-user">{r.question}</div>
-              {r.kind === "chat" ? <ChatMessage run={r} onDrawer={setDrawer} /> : <MinutesMessage run={r} onDrawer={setDrawer} goInbox={props.goInbox} />}
+              {r.kind === "chat" ? <ChatMessage run={r} onDrawer={setDrawer} onContinue={props.onContinue} busy={busy} /> : <MinutesMessage run={r} onDrawer={setDrawer} goInbox={props.goInbox} />}
             </div>))}
         </div>
         <div className="composer">

@@ -5,9 +5,10 @@ import { Inbox } from "./Inbox";
 import { Audit, Lab, Network } from "./Views";
 import { Attacks } from "./Attacks";
 import { GovernancePage, Templates } from "./Governance";
+import { Knowledge } from "./Knowledge";
 import { DocViewer, Pill, money } from "./ui";
 
-type View = "workspace" | "inbox" | "network" | "templates" | "governance" | "audit" | "lab" | "attacks" | "doc";
+type View = "workspace" | "inbox" | "network" | "knowledge" | "templates" | "governance" | "audit" | "lab" | "attacks" | "doc";
 const MODE_LABEL = { demo: "DEMO · offline rules, no model", live: "LIVE · real models", replay: "REPLAY · recorded, offline" } as const;
 
 export default function App() {
@@ -56,6 +57,7 @@ export default function App() {
     finally { setBusy(false); refresh(); }
   };
   const onSend = (t: string, verifier: string) => start("chat", t, verifier, "/api/chat", { persona, message: t, verifier });
+  const onContinue = (r: Run) => r.answer?.run_id && (patch(r.id, (x) => ({ ...x, answer: x.answer && { ...x.answer, can_extend: false } })), start("chat", `Continue: ${r.question}`, r.verifier, "/api/chat/continue", { persona: r.persona, run_id: r.answer.run_id, verifier: r.verifier }));
   const onDraft = (templateId: string, language: string, brief: string, verifier: string) => start("draft", `Draft "${templateId}" (${language.toUpperCase()}): ${brief}`, verifier, "/api/quick/draft", { persona, template_id: templateId, language, brief, verifier });
   const onMinutes = (inputId: string, verifier: string) => { const i = inputs.find((x) => x.id === inputId); start("minutes", `Draft the minutes from ${i?.title ?? inputId}`, verifier, "/api/quick/minutes", { persona, input_id: inputId, verifier }); };
 
@@ -91,6 +93,7 @@ export default function App() {
           {nav("workspace", "Workspace", "💬")}
           {nav("inbox", "Inbox", "📥", pending)}
           {nav("network", "Network", "📊")}
+          {nav("knowledge", "Knowledge", "📚")}
           {nav("templates", "Templates", "🧩")}
           {nav("governance", "Governance", "⚖️")}
           {nav("audit", "Audit log", "🧾")}
@@ -98,15 +101,16 @@ export default function App() {
           {nav("attacks", "Attack Lab", "🛡️")}
           <div className="side-title">Documents you can see ({docs.length})</div>
           {docs.map((d) => <button key={d.id} className="doc-row" onClick={() => { setOpenDoc(d.id); setView("doc"); }} title={`${d.title} · ${d.date}`}>
-            <span>{d.scope === "network" ? "📄" : "🔒"}</span><span className="t">{d.title}</span>{d.injection_flags > 0 && <Pill tone="bad">!</Pill>}</button>)}
+            <span>{d.kind === "knowledge" ? "📚" : d.scope === "network" ? "📄" : "🔒"}</span><span className="t">{d.title}</span>{d.injection_flags > 0 && <Pill tone="bad">!</Pill>}</button>)}
         </nav>
         <main className="content" onClick={() => setMenu(false)}>
-          {view === "workspace" && <Workspace persona={persona} runs={runs} busy={busy} inputs={inputs} tasks={tasks} drawer={drawer} setDrawer={setDrawer} onSend={onSend} onMinutes={onMinutes} onDraft={onDraft} goInbox={(id) => { setFocusArt(id); setView("inbox"); }} />}
+          {view === "workspace" && <Workspace persona={persona} runs={runs} busy={busy} inputs={inputs} tasks={tasks} drawer={drawer} setDrawer={setDrawer} onSend={onSend} onMinutes={onMinutes} onDraft={onDraft} onContinue={onContinue} goInbox={(id) => { setFocusArt(id); setView("inbox"); }} />}
           {view === "inbox" && <Inbox persona={persona} personas={personas} focusId={focusArt} onChanged={refresh} toast={toast} />}
           {view === "network" && <Network onOpenDoc={(id) => { setOpenDoc(id); setView("doc"); }} />}
           {view === "audit" && <Audit refreshKey={auditKey} toast={toast} />}
           {view === "lab" && <Lab persona={persona} tasks={tasks} />}
           {view === "attacks" && <Attacks />}
+          {view === "knowledge" && <Knowledge persona={persona} toast={toast} onChanged={() => api.docs(persona).then(setDocs)} />}
           {view === "templates" && <Templates persona={persona} toast={toast} />}
           {view === "governance" && <GovernancePage />}
           {view === "doc" && openDoc && <div className="page"><div className="card" style={{ padding: 18, maxWidth: 900 }}><DocViewer docId={openDoc} persona={persona} /></div></div>}

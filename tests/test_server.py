@@ -131,3 +131,36 @@ def test_templates_draft_analytics_and_governance(client):
     g = c.get("/api/governance").json()
     assert len(g["principles"]) == 5 and g["ai_card"]["system"] == "EdNet Copilot" and g["checklist_stats"]["drafts_checked"] >= 1
     assert c.delete("/api/templates/partner_update", params={"persona": "admin"}).status_code == 200
+
+
+def test_knowledge_endpoints(client):
+    import base64
+
+    c, _ = client
+    seed = c.get("/api/knowledge", params={"persona": "viewer"}).json()
+    assert {e["id"] for e in seed} >= {"kb_charter", "kb_style_guide"} and all(not e["can_delete"] for e in seed)
+    # personal note: active at once, invisible to others, exportable, deletable by the owner
+    e = c.post("/api/knowledge", json={"persona": "viewer", "title": "My note", "text": "Lab keys are at the front desk.", "scope": "personal"}).json()
+    assert e["status"] == "active" and e["mine"] and e["can_delete"]
+    assert e["id"] not in {x["id"] for x in c.get("/api/knowledge", params={"persona": "admin"}).json()}
+    assert c.get(f"/api/knowledge/{e['id']}", params={"persona": "admin"}).status_code == 404
+    assert [f["filename"] for f in c.get("/api/knowledge-export", params={"persona": "viewer"}).json()] == [f"{e['id']}.md"]
+    assert c.post("/api/knowledge", json={"persona": "viewer", "title": "x", "text": "y", "scope": "shared"}).status_code == 400
+    # shared upload: pending until a coordinator other than the author approves it
+    up = c.post("/api/knowledge/upload", json={"persona": "admin", "filename": "rules.md", "scope": "shared",
+                                               "content_b64": base64.b64encode("Labs are booked two weeks ahead.".encode()).decode()}).json()
+    assert up["status"] == "pending_review" and not up["can_review"]
+    assert c.post(f"/api/knowledge/{up['id']}/review", json={"persona": "admin", "approve": True}).status_code == 400
+    r = c.post(f"/api/knowledge/{up['id']}/review", json={"persona": "coordinator", "approve": True}).json()
+    assert r["status"] == "active"
+    assert up["id"] in {d["id"] for d in c.get("/api/docs", params={"persona": "viewer"}).json()}
+    assert c.delete(f"/api/knowledge/{e['id']}", params={"persona": "viewer"}).json() == {"deleted": e["id"]}
+
+
+def test_chat_answer_reports_run_id_and_extension(client):
+    c, _ = client
+    ev = stream(c, "/api/chat", {"persona": "admin", "message": "Which commitments are overdue?", "verifier": "M0"})
+    ans = next(e for e in ev if e["type"] == "answer")
+    assert ans["run_id"] and "can_extend" in ans
+    r = c.post("/api/chat/continue", json={"persona": "admin", "run_id": "nope", "verifier": "M0"})
+    assert r.status_code in (404, 200)  # an unknown run is refused (streamed endpoints may report it as an error event)

@@ -26,7 +26,7 @@ export type ToolCall = { type: "tool_call"; step: number; plan: string; tool: st
 export type Observation = { type: "observation"; step: number; tool: string; chars: number; text: string; error: string | null; denied?: boolean };
 export type AnswerEv = {
   type: "answer"; text: string; aborted: string | null; citations: Citation[]; verification: Verification | null; sentences: Sentence[];
-  steps: number; latency_s: number; spend_usd: number;
+  steps: number; latency_s: number; spend_usd: number; run_id?: string; can_extend?: boolean; extensions?: number;
 };
 export type StreamEv = LlmCall | ToolCall | Observation | AnswerEv
   | { type: "start" | "abort" | "final" | "step" | "artifact" | "result" | "error"; [k: string]: unknown };
@@ -57,6 +57,12 @@ export type KPI = { rows: { institution_id: string; program_id: string; quarter:
 export type CompareResult = {
   type: "result"; config: string; answer: string; citations: string[]; meta: Record<string, unknown>; error: string | null; cost_usd: number; calls: number; latency_s: number;
   score: { success: boolean; recall: number; cite_recall: number; false_positives: number } | null;
+};
+
+export type KnowledgeT = {
+  id: string; title: string; scope: "shared" | "personal"; owner: string; status: "active" | "pending_review" | "quarantined" | "rejected"; lang: string; source: string;
+  body: string; chars: number; created: string; updated: string; reviewer: string | null; note: string; flags: string[];
+  mine: boolean; can_edit: boolean; can_review: boolean; can_delete: boolean;
 };
 
 export class ApiError extends Error {
@@ -106,6 +112,14 @@ export const api = {
   deleteTemplate: (id: string, persona: string) => fetch(`/api/templates/${id}?persona=${persona}`, { method: "DELETE" }).then((r) => j<{ deleted: string }>(r)),
   analytics: (quarter?: string) => get<Analytics>(`/api/analytics${quarter ? `?quarter=${quarter}` : ""}`),
   governance: () => get<Governance>("/api/governance"),
+  knowledge: (persona: string) => get<KnowledgeT[]>(`/api/knowledge?persona=${persona}`),
+  knowledgeOne: (id: string, persona: string) => get<KnowledgeT>(`/api/knowledge/${id}?persona=${persona}`),
+  addKnowledge: (body: { persona: string; title: string; text: string; scope: string }) => post<KnowledgeT>("/api/knowledge", body),
+  uploadKnowledge: (body: { persona: string; filename: string; content_b64: string; scope: string; title?: string }) => post<KnowledgeT>("/api/knowledge/upload", body),
+  editKnowledge: (id: string, body: { persona: string; title?: string; text?: string }) => fetch(`/api/knowledge/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => j<KnowledgeT>(r)),
+  reviewKnowledge: (id: string, body: { persona: string; approve: boolean; note?: string }) => post<KnowledgeT>(`/api/knowledge/${id}/review`, body),
+  deleteKnowledge: (id: string, persona: string) => fetch(`/api/knowledge/${id}?persona=${persona}`, { method: "DELETE" }).then((r) => j<{ deleted: string }>(r)),
+  exportKnowledge: (persona: string) => get<{ filename: string; content: string }[]>(`/api/knowledge-export?persona=${persona}`),
   tamper: () => post<{ tampered_seq: number; detected: boolean; bad_seq: number | null; reason: string }>("/api/audit/tamper-demo", {}),
 };
 

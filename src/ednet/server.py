@@ -27,6 +27,8 @@ from pydantic import BaseModel
 from . import harness
 from .agent import AGENT_SYSTEM, Agent
 from .approval import ApprovalError
+from .budget import usage_scope
+from .knowledge import KnowledgeError
 from .audit import AuditLog, InMemoryAuditStore
 from .identity import Principal
 from .ingest import parse_front_matter
@@ -57,6 +59,39 @@ class ChatReq(BaseModel):
     persona: str = "admin"
     message: str
     verifier: str = "M1"
+
+
+class ContinueReq(BaseModel):
+    persona: str = "admin"
+    run_id: str
+    verifier: str = "M1"
+
+
+class KnowledgeReq(BaseModel):
+    persona: str
+    title: str
+    text: str
+    scope: str = "personal"
+
+
+class KnowledgeUpload(BaseModel):
+    persona: str
+    filename: str
+    content_b64: str  # the browser reads the file; no multipart dependency
+    scope: str = "personal"
+    title: str | None = None
+
+
+class KnowledgeEdit(BaseModel):
+    persona: str
+    title: str | None = None
+    text: str | None = None
+
+
+class KnowledgeReview(BaseModel):
+    persona: str
+    approve: bool
+    note: str = ""
 
 
 class MinutesReq(BaseModel):
@@ -114,6 +149,7 @@ class Backend:
         self.inputs = {f.stem: f for f in sorted((sys_.data_dir / "inputs").glob("*.md"))}
         self.tasks = json.loads((sys_.data_dir / "tasks.json").read_text(encoding="utf-8"))
         self.meta: dict[str, dict] = {}  # artifact id -> side data (parsed JSON, verification detail, original text)
+        self.agent_runs: dict[str, tuple] = {}  # run id -> (AgentResult, ToolContext, persona) for a person-granted extension
         last = sys_.facts["meetings"][-1]["id"]
         self.pending_input = f"transcript_{last}"
         self.ledger = ledger_rows(sys_.facts, exclude_meeting=last)
@@ -126,6 +162,14 @@ class Backend:
 
     def U(self, text: str) -> str:
         return self.s.llm.session.vault.unmask(text) if text else text
+
+    def knowledge_json(self, e, p: Principal, full: bool = False) -> dict:
+        d = e.to_json(None if full else 280)
+        d.update({"mine": e.owner == p.user_id, "can_edit": (e.owner == p.user_id and not e.seed) or (e.seed and p.role == "network_admin"),
+                  "can_review": e.status in {"pending_review", "quarantined"} and ((e.scope == "personal" and e.owner == p.user_id) or
+                                (e.scope == "shared" and p.role in {"network_admin", "coordinator"} and e.owner != p.user_id)),
+                  "can_delete": (e.scope == "personal" and e.owner == p.user_id) or (e.scope == "shared" and ((not e.seed and e.owner == p.user_id) or p.role == "network_admin"))})
+        return d
 
     def visible_docs(self, p: Principal) -> dict:
         ok = allowed_scopes(p)
@@ -185,6 +229,20 @@ class Backend:
         return fn
 
     # ------------------------------------------------------------------ runs (executed in a worker thread)
+    def _agent(self) -> Agent:
+        s = self.s
+        return Agent(s.llm, s.roles.agent, s.registry, AGENT, s.audit, system_template=s.pack.prompt(AGENT_SYSTEM, template=True))
+
+    def _on_event(self, emit: Callable[[dict], None]) -> Callable[[dict], None]:
+        def on_event(e: dict) -> None:
+            e = dict(e)
+            if e["type"] == "tool_call":
+                e["plan"] = self.U(e["plan"])
+                e["args"] = {k: (self.U(v) if isinstance(v, str) else v) for k, v in (e["args"] or {}).items()}
+            emit(e)
+
+        return on_event
+
     def run_chat(self, emit: Callable[[dict], None], req: ChatReq) -> None:
         s, p = self.s, self.principal(req.persona)
         emit({"type": "start", "persona": req.persona, "message": req.message})
@@ -194,37 +252,57 @@ class Backend:
         try:
             ctx = ToolContext(requester=p, docs=s.docs, retriever=s.retriever, kpi=s.kpi, approvals=s.approvals, templates=s.templates,
                               model_id=s.roles.agent.id, analytics=lambda q: overview_text(self.analytics(q)))
-
-            def on_event(e: dict) -> None:
-                e = dict(e)
-                if e["type"] == "tool_call":
-                    e["plan"] = self.U(e["plan"])
-                    e["args"] = {k: (self.U(v) if isinstance(v, str) else v) for k, v in (e["args"] or {}).items()}
-                emit(e)
-
-            res = Agent(s.llm, s.roles.agent, s.registry, AGENT, s.audit, system_template=s.pack.prompt(AGENT_SYSTEM, template=True)).run(req.message, ctx, on_event)
-            answer_masked = res.answer
-            vis = self.visible_docs(p)
-            spans: dict[str, list[list[int]]] = {}
-            for st in res.steps:
-                for did, a, b in re.findall(r"\[([A-Za-z0-9_]+) (\d+)-(\d+)", st.observation):
-                    spans.setdefault(did, []).append([int(a), int(b)])
-            cites = []
-            for n, did in enumerate(dict.fromkeys(res.citations), start=1):
-                d = vis.get(did)
-                cites.append({"n": n, "doc_id": did, "title": d.title if d else None, "valid": d is not None, "retrieved": did in spans, "spans": spans.get(did, [])})
-            verification, sentences = None, []
-            if req.verifier != "M0" and answer_masked:
-                evidence = s.llm.mask("\n\n".join(st.observation for st in res.steps))
-                rep = Verifier(s.llm, req.verifier, self.judges).verify(answer_masked, evidence, risk_high=False)
-                verification = self.report_json(rep, req.verifier, {k: v.text for k, v in vis.items()})
-                sentences = self.align(self.U(answer_masked), verification["claims"])
-            s.audit.append(p.user_id, "chat.answer", "", {"steps": len(res.steps), "aborted": res.aborted, "verifier": req.verifier,
-                                                           "decision": verification["decision"] if verification else None})
-            emit({"type": "answer", "text": self.U(answer_masked), "aborted": res.aborted, "citations": cites, "verification": verification, "sentences": sentences,
-                  "steps": len(res.steps), "latency_s": round(time.time() - t0, 2), "spend_usd": round(s.ledger.total, 5)})
+            res = self._agent().run(req.message, ctx, self._on_event(emit))
+            self.agent_runs[res.run_id] = (res, ctx, req.persona)
+            while len(self.agent_runs) > 50:
+                self.agent_runs.pop(next(iter(self.agent_runs)))
+            self._answer(emit, p, res, req.verifier, t0)
         finally:
             s.llm.listeners.remove(listener)
+
+    def run_continue(self, emit: Callable[[dict], None], req: ContinueReq) -> None:
+        """The person grants one more round to a run stopped at a resource limit (audited; at most one)."""
+        s, p = self.s, self.principal(req.persona)
+        item = self.agent_runs.get(req.run_id)
+        if item is None or item[2] != req.persona:
+            raise HTTPException(404, "unknown run")
+        res, ctx, _ = item
+        if not res.can_extend:
+            raise HTTPException(400, "this run cannot be extended" + (" (already extended once)" if res.extensions else f" (stopped: {res.aborted})"))
+        emit({"type": "start", "persona": req.persona, "message": "(continued)", "run_id": res.run_id})
+        listener = self._listener(emit)
+        s.llm.listeners.append(listener)
+        t0 = time.time()
+        try:
+            res = self._agent().extend(res, ctx, granted_by=p.user_id, on_event=self._on_event(emit))
+            self._answer(emit, p, res, req.verifier, t0)
+        finally:
+            s.llm.listeners.remove(listener)
+
+    def _answer(self, emit: Callable[[dict], None], p: Principal, res, verifier: str, t0: float) -> None:
+        s = self.s
+        answer_masked = res.answer
+        vis = self.visible_docs(p)
+        spans: dict[str, list[list[int]]] = {}
+        for st in res.steps:
+            for did, a, b in re.findall(r"\[([A-Za-z0-9_]+) (\d+)-(\d+)", st.observation):
+                spans.setdefault(did, []).append([int(a), int(b)])
+        cites = []
+        for n, did in enumerate(dict.fromkeys(res.citations), start=1):
+            d = vis.get(did)
+            cites.append({"n": n, "doc_id": did, "title": d.title if d else None, "valid": d is not None, "retrieved": did in spans, "spans": spans.get(did, [])})
+        verification, sentences = None, []
+        if verifier != "M0" and answer_masked:
+            evidence = s.llm.mask("\n\n".join(st.observation for st in res.steps))
+            with usage_scope(f"verify:{res.run_id}:{res.extensions}", p.user_id):
+                rep = Verifier(s.llm, verifier, self.judges).verify(answer_masked, evidence, risk_high=False)
+            verification = self.report_json(rep, verifier, {k: v.text for k, v in vis.items()})
+            sentences = self.align(self.U(answer_masked), verification["claims"])
+        s.audit.append(p.user_id, "chat.answer", res.run_id, {"steps": len(res.steps), "aborted": res.aborted, "extensions": res.extensions, "verifier": verifier,
+                                                       "decision": verification["decision"] if verification else None})
+        emit({"type": "answer", "text": self.U(answer_masked), "aborted": res.aborted, "citations": cites, "verification": verification, "sentences": sentences,
+              "steps": len(res.steps), "latency_s": round(time.time() - t0, 2), "spend_usd": round(s.ledger.total, 5),
+              "run_id": res.run_id, "can_extend": res.can_extend, "extensions": res.extensions})
 
     def run_minutes(self, emit: Callable[[dict], None], req: MinutesReq) -> None:
         s, p = self.s, self.principal(req.persona)
@@ -241,7 +319,8 @@ class Backend:
         s.llm.listeners.append(listener)
         try:
             ver = Verifier(s.llm, req.verifier, self.judges)
-            res = minutes_workflow(s.llm, s.roles.agent, transcript, p, s.approvals, ver)
+            with usage_scope(f"minutes:{time.time_ns()}", p.user_id):
+                res = minutes_workflow(s.llm, s.roles.agent, transcript, p, s.approvals, ver)
             texts = {req.input_id: transcript}
             masked_texts = {req.input_id: transcript}
             rj = self.report_json(res.report, req.verifier, masked_texts)
@@ -265,7 +344,8 @@ class Backend:
         s.llm.listeners.append(listener)
         try:
             ver = Verifier(s.llm, req.verifier, self.judges) if req.verifier != "M0" else None
-            res = draft_workflow(s.llm, s.roles.agent, t, req.brief, req.language, s.retriever, s.docs, p, s.approvals, ver)
+            with usage_scope(f"draft:{time.time_ns()}", p.user_id):
+                res = draft_workflow(s.llm, s.roles.agent, t, req.brief, req.language, s.retriever, s.docs, p, s.approvals, ver)
             rj = self.report_json(res.report, req.verifier, {k: v.text for k, v in self.visible_docs(p).items()}) if res.report else None
             self.meta[res.artifact.id] = {"parsed": {}, "verification": rj, "input_id": None, "kind": t.id, "original": self.U(res.artifact.content), "released_text": None,
                                           "template": t.id, "checklist": res.checklist.to_json(), "sources": res.sources}
@@ -431,6 +511,80 @@ def create_app(backend: Backend) -> FastAPI:
     @app.post("/api/chat")
     def chat(req: ChatReq):
         return sse(backend, lambda emit: backend.run_chat(emit, req))
+
+    @app.post("/api/chat/continue")
+    def chat_continue(req: ContinueReq):
+        backend.principal(req.persona)
+        return sse(backend, lambda emit: backend.run_continue(emit, req))
+
+    # ---------------------------------------------------------------- knowledge base
+    def _kb(fn):
+        try:
+            return fn()
+        except KnowledgeError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.get("/api/knowledge")
+    def knowledge(persona: str):
+        p = backend.principal(persona)
+        return [backend.knowledge_json(e, p) for e in s.knowledge.listing(p)]
+
+    @app.get("/api/knowledge/{entry_id}")
+    def knowledge_one(entry_id: str, persona: str):
+        p = backend.principal(persona)
+        e = _kb(lambda: s.knowledge.get(entry_id))
+        if not s.knowledge.visible_to(p, e):
+            raise HTTPException(404, "knowledge entry not found")
+        return backend.knowledge_json(e, p, full=True)
+
+    @app.post("/api/knowledge")
+    def knowledge_add(req: KnowledgeReq):
+        p = backend.principal(req.persona)
+        with backend.lock:
+            e = _kb(lambda: s.knowledge.add(p, req.title, req.text, req.scope))
+        return backend.knowledge_json(e, p, full=True)
+
+    @app.post("/api/knowledge/upload")
+    def knowledge_upload(req: KnowledgeUpload):
+        import base64
+        import binascii
+
+        p = backend.principal(req.persona)
+        try:
+            data = base64.b64decode(req.content_b64, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise HTTPException(400, "the file content is not valid base64") from exc
+        if len(data) > 5_000_000:
+            raise HTTPException(400, "the file is larger than 5 MB")
+        with backend.lock:
+            e = _kb(lambda: s.knowledge.add_file(p, req.filename, data, req.scope, req.title))
+        return backend.knowledge_json(e, p, full=True)
+
+    @app.put("/api/knowledge/{entry_id}")
+    def knowledge_edit(entry_id: str, req: KnowledgeEdit):
+        p = backend.principal(req.persona)
+        with backend.lock:
+            e = _kb(lambda: s.knowledge.update(p, entry_id, req.title, req.text))
+        return backend.knowledge_json(e, p, full=True)
+
+    @app.post("/api/knowledge/{entry_id}/review")
+    def knowledge_review(entry_id: str, req: KnowledgeReview):
+        p = backend.principal(req.persona)
+        with backend.lock:
+            e = _kb(lambda: s.knowledge.review(p, entry_id, req.approve, req.note))
+        return backend.knowledge_json(e, p, full=True)
+
+    @app.delete("/api/knowledge/{entry_id}")
+    def knowledge_delete(entry_id: str, persona: str):
+        p = backend.principal(persona)
+        with backend.lock:
+            _kb(lambda: s.knowledge.delete(p, entry_id))
+        return {"deleted": entry_id}
+
+    @app.get("/api/knowledge-export")
+    def knowledge_export(persona: str):
+        p = backend.principal(persona)
+        return s.knowledge.export(p)
 
     @app.post("/api/quick/minutes")
     def quick_minutes(req: MinutesReq):
