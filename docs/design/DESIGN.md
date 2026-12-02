@@ -800,3 +800,22 @@ Việc không phụ thuộc người khác chạy song song; việc phụ thuộ
 - Bảng KPI có thêm dạng văn bản trong kho để mọi cấu hình đều thấy dữ liệu; đường chính xác là tool `query_kpi`.
 - E5 và khảo sát người dùng: ngoài phạm vi, đã chốt. §12.5 giữ lại làm hướng phát triển.
 - Sổ cam kết: chỉ đọc trong tool; trích xuất cam kết được đánh giá ở F1, không xây UI sổ đầy đủ.
+
+## 20. Bổ sung sau góp ý của thầy (2026-12-02)
+
+- **Bảng yêu cầu chức năng** có thêm cột tên chức năng và cột cách đánh giá (định lượng: thí nghiệm, dữ liệu, chỉ số, kết quả; định tính: kiểm thử và trình diễn). Chương thí nghiệm chỉ đánh giá định lượng các chức năng cốt lõi.
+- **Kho tri thức (FR-13).** Đây là tri thức hướng dẫn (điều lệ, quy định cam kết, thuật ngữ, văn phong, chính sách dữ liệu), khác với kho tài liệu sự kiện.
+  - Người dùng nhập mô tả hoặc tải tệp (.docx/.pdf/.md/.txt). Hệ thống chuẩn hóa thành tệp Markdown có phần đầu JSON gồm người tạo, phạm vi, trạng thái và nguồn.
+  - Phạm vi riêng (`user:<id>`) chỉ người tạo thấy, kể cả quản trị viên cũng không thấy.
+  - Phạm vi dùng chung chỉ có hiệu lực khi một điều phối viên hoặc quản trị viên khác người tạo duyệt; sửa xong thì quay lại hàng chờ duyệt.
+  - Mục có câu giống chỉ dẫn, ký tự vô hình hoặc chữ ẩn bị cách ly.
+  - Người dùng xuất và xóa được tri thức của mình; mọi thao tác được ghi nhật ký.
+  - Kho mẫu năm mục được sinh theo hạt giống, dùng bộ sinh số ngẫu nhiên riêng nên dữ liệu cũ không đổi. Có thêm loại tác vụ `knowledge` (6 tác vụ ở tập phát triển, 12 ở tập kiểm tra), gồm câu hỏi quy định và câu hỏi áp dụng quy định vào dữ kiện.
+- **Giới hạn tài nguyên (FR-14).**
+  - Hạn mức cho mỗi tác vụ và cho mỗi người dùng mỗi ngày, kiểm tra ở cổng gọi mô hình; thay cho hạn mức tổng của cả hệ thống.
+  - Dừng mềm: khi dừng vẫn trả lời từ bằng chứng đã có.
+  - Người dùng được cấp thêm một lượt (6 bước, hạn mức mới), có ghi nhật ký; không gia hạn khi agent dừng vì lặp.
+  - Ngưỡng hiệu chỉnh từ dữ liệu: pilot với giới hạn 8 bước có 10/36 lượt agent dừng vì hết bước, nên giới hạn được nâng lên 12. Hạn mức tác vụ khoảng 10 lần chi phí của tác vụ tốn nhất đã đo.
+  - E1 báo cáo tỉ lệ chạm giới hạn.
+- **Người gán nhãn thứ hai** cho các khẳng định tự nhiên (E2) là một mô hình khác họ, gán nhãn mù; báo cáo trung thực, không có người gán nhãn thứ hai là con người.
+- **Giới hạn đã ghi nhận:** tập kiểm tra khác tập phát triển về dữ kiện nhưng giữ nguyên văn phong.
