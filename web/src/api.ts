@@ -41,7 +41,7 @@ export type Artifact = {
 export type CheckItem = { id: string; status: "pass" | "warn" | "fail" | "not_run"; detail: string; text: string; method: string; blocking: boolean; origin: string };
 export type TSection = { key: string; en: string; vi: string };
 export type TemplateT = { id: string; title: string; purpose: string; risk: string; sections: TSection[]; min_words: number; max_words: number; guidance: string; builtin: boolean; author: string };
-export type KPIValue = { id: string; name_en: string; name_vi: string; category: string; formula: string; unit: string; target: number; alert_when: string; value: number | null; status: string; detail: string };
+export type KPIValue = { id: string; name_en: string; name_vi: string; category: string; formula: string; unit: string; target: number; default_target: number; alert_when: string; value: number | null; status: string; detail: string };
 export type Analytics = { quarter: string; as_of: string; kpis: KPIValue[] };
 export type Governance = {
   principles: { principle: string; vi: string; mechanisms: string[]; where: string; measured_in: string }[];
@@ -112,6 +112,7 @@ export const api = {
   deleteTemplate: (id: string, persona: string) => fetch(`/api/templates/${id}?persona=${persona}`, { method: "DELETE" }).then((r) => j<{ deleted: string }>(r)),
   analytics: (quarter?: string) => get<Analytics>(`/api/analytics${quarter ? `?quarter=${quarter}` : ""}`),
   governance: () => get<Governance>("/api/governance"),
+  setTarget: (id: string, body: { persona: string; target: number | null; note?: string }) => fetch(`/api/analytics/targets/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => j<Analytics>(r)),
   knowledge: (persona: string) => get<KnowledgeT[]>(`/api/knowledge?persona=${persona}`),
   knowledgeOne: (id: string, persona: string) => get<KnowledgeT>(`/api/knowledge/${id}?persona=${persona}`),
   addKnowledge: (body: { persona: string; title: string; text: string; scope: string }) => post<KnowledgeT>("/api/knowledge", body),

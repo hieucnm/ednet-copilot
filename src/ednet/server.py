@@ -61,6 +61,12 @@ class ChatReq(BaseModel):
     verifier: str = "M1"
 
 
+class TargetReq(BaseModel):
+    persona: str
+    target: float | None = None  # None = back to the default
+    note: str = ""
+
+
 class ContinueReq(BaseModel):
     persona: str = "admin"
     run_id: str
@@ -358,7 +364,7 @@ class Backend:
         s = self.s
         checks = [not any(i["status"] == "fail" and i["blocking"] for i in m["checklist"]) for m in self.meta.values() if m.get("checklist")]
         ledger = [{"status": e["status"], "due": e["due"], "done_date": e.get("done_date")} for e in self.ledger]
-        return analytics_compute(s.kpi, s.facts, AS_OF, quarter, ledger=ledger, audit_events=s.audit.events(), checklists=checks)
+        return analytics_compute(s.kpi, s.facts, AS_OF, quarter, ledger=ledger, audit_events=s.audit.events(), checklists=checks, targets=s.kpi_targets.targets())
 
     def governance(self) -> dict:
         s = self.s
@@ -633,6 +639,26 @@ def create_app(backend: Backend) -> FastAPI:
     @app.get("/api/analytics")
     def analytics(quarter: str | None = None):
         return backend.analytics(quarter)
+
+    @app.put("/api/analytics/targets/{kpi_id}")
+    def set_target(kpi_id: str, req: TargetReq):
+        """Targets are a governance decision of the network: administrators only, every change audited."""
+        from .analytics import TargetError
+
+        p = backend.principal(req.persona)
+        if p.role != "network_admin":
+            raise HTTPException(403, "only the network administrator may change KPI targets")
+        with backend.lock:
+            try:
+                if req.target is None:
+                    s.kpi_targets.reset(kpi_id)
+                    s.audit.append(p.user_id, "kpi.target_reset", kpi_id, {"note": req.note[:200]})
+                else:
+                    old, new = s.kpi_targets.set(kpi_id, req.target, p.user_id, req.note)
+                    s.audit.append(p.user_id, "kpi.target", kpi_id, {"old": old, "new": new, "note": req.note[:200]})
+            except TargetError as exc:
+                raise HTTPException(400, str(exc)) from exc
+        return backend.analytics()
 
     @app.get("/api/governance")
     def governance():

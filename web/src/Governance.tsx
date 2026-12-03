@@ -27,25 +27,43 @@ export function ChecklistTable({ items }: { items: CheckItem[] }) {
   );
 }
 
-/** KPI catalog cards: value, target and alert, computed by the server. */
-export function KpiCatalog() {
+/** KPI catalog cards: value, target and alert, computed by the server. Targets are configuration; the administrator may change them. */
+export function KpiCatalog({ persona, toast }: { persona?: string; toast?: (m: string, bad?: boolean) => void }) {
   const [q, setQ] = useState<string>("");
   const [a, setA] = useState<Analytics | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [edit, setEdit] = useState<string | null>(null);
+  const [val, setVal] = useState("");
   useEffect(() => { api.analytics(q || undefined).then(setA).catch((e) => setErr(e.message)); }, [q]);
+  const admin = persona === "admin";
+  const save = async (id: string, target: number | null) => {
+    try { await api.setTarget(id, { persona: persona!, target }); setA(await api.analytics(q || undefined)); setEdit(null); toast?.(target === null ? `${id}: target reset to the default` : `${id}: target set to ${target} (recorded in the audit log)`); }
+    catch (e) { toast?.((e as Error).message, true); }
+  };
   if (err) return <Pill tone="bad">{err}</Pill>;
   if (!a) return <p className="muted">Loading indicators…</p>;
+  const unit = (u: string) => (u === "%" ? "%" : ` ${u}`);
   return (
     <div className="card" style={{ padding: 16, marginBottom: 14 }}>
-      <div className="row wrap"><strong>Network indicators</strong><span className="muted">computed by the system from the stored data; targets are configuration</span><span className="spacer" />
+      <div className="row wrap"><strong>Network indicators</strong><span className="muted">computed by the system from the stored data; targets are configuration{admin ? " (you may change them)" : ""}</span><span className="spacer" />
         <select className="input" style={{ width: 120 }} value={q || a.quarter} onChange={(e) => setQ(e.target.value)}>{["2026Q1", "2026Q2", "2026Q3"].map((x) => <option key={x}>{x}</option>)}</select></div>
       <div className="kpi-grid">
         {a.kpis.map((k) => (
           <div key={k.id} className={`kpi ${k.status === "alert" ? "alert" : k.status === "ok" ? "ok" : ""}`} title={k.formula}>
             <div className="faint" style={{ fontSize: 11.5 }}>{k.id} · {k.category}</div>
             <div style={{ fontWeight: 600 }}>{k.name_en}</div>
-            <div className="kpi-val">{k.value === null ? "–" : `${k.value}${k.unit === "%" ? "%" : ` ${k.unit}`}`}</div>
-            <div className="faint" style={{ fontSize: 12 }}>target {k.alert_when === "below" ? "≥" : "≤"} {k.target}{k.unit === "%" ? "%" : ` ${k.unit}`} · {k.detail}</div>
+            <div className="kpi-val">{k.value === null ? "–" : `${k.value}${unit(k.unit)}`}</div>
+            {edit === k.id ? (
+              <div className="row" style={{ gap: 4, marginTop: 4 }}>
+                <span className="faint" style={{ fontSize: 12 }}>target {k.alert_when === "below" ? "≥" : "≤"}</span>
+                <input className="input" style={{ width: 70, padding: "2px 6px" }} type="number" value={val} onChange={(e) => setVal(e.target.value)} />
+                <button className="btn sm primary" onClick={() => save(k.id, Number(val))}>Save</button>
+                <button className="btn sm" onClick={() => setEdit(null)}>✕</button>
+              </div>
+            ) : (
+              <div className="faint" style={{ fontSize: 12 }}>target {k.alert_when === "below" ? "≥" : "≤"} {k.target}{unit(k.unit)}{k.target !== k.default_target && <> (default {k.default_target})</>} · {k.detail}
+                {admin && <> · <button className="linkish" onClick={() => { setEdit(k.id); setVal(String(k.target)); }}>edit</button>{k.target !== k.default_target && <> · <button className="linkish" onClick={() => save(k.id, null)}>reset</button></>}</>}</div>
+            )}
           </div>))}
       </div>
     </div>

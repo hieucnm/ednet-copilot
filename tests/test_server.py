@@ -164,3 +164,18 @@ def test_chat_answer_reports_run_id_and_extension(client):
     assert ans["run_id"] and "can_extend" in ans
     r = c.post("/api/chat/continue", json={"persona": "admin", "run_id": "nope", "verifier": "M0"})
     assert r.status_code in (404, 200)  # an unknown run is refused (streamed endpoints may report it as an error event)
+
+
+def test_kpi_targets_admin_only_validated_and_audited(client):
+    c, be = client
+    before = {k["id"]: k for k in c.get("/api/analytics").json()["kpis"]}
+    assert before["K01"]["target"] == before["K01"]["default_target"] == 75.0
+    assert c.put("/api/analytics/targets/K01", json={"persona": "coordinator", "target": 60}).status_code == 403
+    assert c.put("/api/analytics/targets/K01", json={"persona": "admin", "target": 150}).status_code == 400  # a rate above 100%
+    assert c.put("/api/analytics/targets/K99", json={"persona": "admin", "target": 1}).status_code == 400
+    after = {k["id"]: k for k in c.put("/api/analytics/targets/K01", json={"persona": "admin", "target": 90, "note": "new policy"}).json()["kpis"]}
+    assert after["K01"]["target"] == 90.0 and after["K01"]["default_target"] == 75.0
+    ev = [e for e in be.s.audit.events() if e.action == "kpi.target"]
+    assert ev and ev[-1].payload["old"] == 75.0 and ev[-1].payload["new"] == 90.0
+    reset = {k["id"]: k for k in c.put("/api/analytics/targets/K01", json={"persona": "admin", "target": None}).json()["kpis"]}
+    assert reset["K01"]["target"] == 75.0

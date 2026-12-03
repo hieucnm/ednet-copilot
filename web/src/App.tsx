@@ -106,7 +106,7 @@ export default function App() {
         <main className="content" onClick={() => setMenu(false)}>
           {view === "workspace" && <Workspace persona={persona} runs={runs} busy={busy} inputs={inputs} tasks={tasks} drawer={drawer} setDrawer={setDrawer} onSend={onSend} onMinutes={onMinutes} onDraft={onDraft} onContinue={onContinue} goInbox={(id) => { setFocusArt(id); setView("inbox"); }} />}
           {view === "inbox" && <Inbox persona={persona} personas={personas} focusId={focusArt} onChanged={refresh} toast={toast} />}
-          {view === "network" && <Network onOpenDoc={(id) => { setOpenDoc(id); setView("doc"); }} />}
+          {view === "network" && <Network persona={persona} toast={toast} onOpenDoc={(id) => { setOpenDoc(id); setView("doc"); }} />}
           {view === "audit" && <Audit refreshKey={auditKey} toast={toast} />}
           {view === "lab" && <Lab persona={persona} tasks={tasks} />}
           {view === "attacks" && <Attacks />}

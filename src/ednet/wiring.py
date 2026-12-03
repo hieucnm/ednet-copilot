@@ -22,6 +22,7 @@ from .gateway import EmbeddingGateway, LLMGateway, RecordReplayCache, Session
 from .identity import ROLE_AGENT, ROLE_SYSTEM, Principal
 from .ingest import IngestedDoc, ingest_dir
 from .knowledge import KnowledgeEntry, KnowledgeStore
+from .analytics import TargetStore
 from .llm import LLMClient
 from .models import ModelRoles
 from .ethics import has_disclosure
@@ -82,6 +83,7 @@ class System:
     templates: TemplateStore = None  # type: ignore[assignment]
     knowledge: KnowledgeStore = None  # type: ignore[assignment]
     meter: UsageMeter = None  # type: ignore[assignment]
+    kpi_targets: TargetStore = None  # type: ignore[assignment]
 
 
 def _prime_vault(masker: PIIMasker, vault: PIIVault, facts: dict, docs: dict, data_dir: Path) -> None:
@@ -157,4 +159,4 @@ def build_system(data_dir: str | Path = "data/mstn", runs_dir: str | Path = "run
 
     kb.on_change = reindex
     return System(roles, llm, ToolRegistry(audit), ApprovalService(audit, release_guard=disclosure_guard), audit, ledger, docs, retriever, load_kpi(data_dir / "kpi.csv", facts), masker, facts, data_dir, cache, load_pack(data_dir),
-                  TemplateStore(runs_dir / "templates.json"), kb, meter)
+                  TemplateStore(runs_dir / "templates.json"), kb, meter, TargetStore(runs_dir / "kpi_targets.json"))
