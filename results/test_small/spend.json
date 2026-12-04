@@ -1,0 +1,16 @@
+{
+ "total": 3.091072659999997,
+ "by_label": {
+  "embed": 0.0009146599999999988,
+  "e1.c0": 0.015341399999999998,
+  "e1.c0b": 0.4402165000000003,
+  "wf.qa": 0.12118390000000002,
+  "agent.step": 1.2430465000000002,
+  "agent.finalize": 0.11748470000000001,
+  "verify.extract": 0.09088299999999996,
+  "verify.judge.anthropic:claude-haiku-5-5": 0.5958557000000007,
+  "wf.minutes": 0.0210782,
+  "verify.judge.openai:gpt-6-luna": 0.04798209999999997,
+  "verify.judge.openai:gpt-6.1-terra": 0.397086
+ }
+}

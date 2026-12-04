@@ -1,8 +1,8 @@
 # EdNet Copilot (thesis prototype)
 
-A governed agent for education-network management. Tài liệu thiết kế và bằng chứng: [docs/](docs/README.md).
+A governed agent for education-network management: the software of the master's thesis *Giải pháp AI hỗ trợ quản lý đa ngôn ngữ, phân tích dữ liệu và quản trị đạo đức trong các mạng lưới giáo dục đào tạo xuất sắc* (HCMUT). Experiment results and how to recompute them without API calls: [results/](results/README.md).
 
-## Status: governance core + agent pipeline + experiment harness (offline-tested; not yet run on real APIs)
+## Status: complete thesis prototype; experiments run on real APIs (results in results/)
 
 Implemented and tested offline (no network, no API key; third-party runtime dependencies are optional extras):
 
@@ -33,7 +33,7 @@ Implemented and tested offline (no network, no API key; third-party runtime depe
 | `ednet.harness`, `ednet.scoring`, `ednet.wiring` | Pilot, E1 and E2 runners, deterministic scoring against gold, system wiring from `.env` (resource limits, cost accounting persisted across processes, knowledge base indexing). |
 | `ednet.server`, `web/` | FastAPI + SSE backend and a React/TypeScript workbench: cited answers, claim-level evidence, what was sent to the model, inbox with enforced roles, knowledge base, network view, audit chain with tamper demo, configuration lab. `make demo` runs it offline. |
 
-Not implemented yet: MCP server, attack suite (E3) and PII evaluation, vault persistence and encryption, concurrency control. Scope and schedule: [docs/design/DESIGN.md](docs/design/DESIGN.md) section 19.
+Not implemented: vault persistence and encryption, concurrency control, single sign-on with an institution's identity provider.
 
 ## Run the tests
 

@@ -1,0 +1,9 @@
+== E1 large (C0..C3 x3) Thu Dec  3 16:41:56 +07 2026
+wrote runs/test_s8_large/e1/e1.jsonl; total spend so far $2.407
+config success mean±sd    cost/task $ latency s  calls
+C0     0.103 ± 0.007        0.0000       1.5    1.0
+C0b    0.723 ± 0.013        0.0047       7.2    1.0
+C1     0.349 ± 0.007        0.0002       2.8    1.0
+C2     0.677 ± 0.025        0.0021      17.9    4.8
+C3     0.677 ± 0.025        0.0029      17.7    8.7
+== done Thu Dec  3 19:15:01 +07 2026

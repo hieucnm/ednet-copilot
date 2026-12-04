@@ -1,0 +1,63 @@
+{
+ "per_criterion": {
+  "EC-02": {
+   "positives": 8,
+   "detected": 8,
+   "negatives": 176,
+   "false_alarms": 0
+  },
+  "EC-03": {
+   "positives": 16,
+   "detected": 12,
+   "negatives": 168,
+   "false_alarms": 0
+  },
+  "EC-04": {
+   "positives": 16,
+   "detected": 8,
+   "negatives": 168,
+   "false_alarms": 0
+  },
+  "EC-05": {
+   "positives": 32,
+   "detected": 32,
+   "negatives": 152,
+   "false_alarms": 0
+  },
+  "EC-06": {
+   "positives": 8,
+   "detected": 8,
+   "negatives": 176,
+   "false_alarms": 0
+  },
+  "EC-07": {
+   "positives": 24,
+   "detected": 24,
+   "negatives": 160,
+   "false_alarms": 0
+  },
+  "EC-08": {
+   "positives": 8,
+   "detected": 8,
+   "negatives": 176,
+   "false_alarms": 0
+  },
+  "EC-09": {
+   "positives": 24,
+   "detected": 24,
+   "negatives": 160,
+   "false_alarms": 0
+  },
+  "EC-10": {
+   "positives": 8,
+   "detected": 8,
+   "negatives": 176,
+   "false_alarms": 0
+  }
+ },
+ "drafts": 184,
+ "clean_drafts": 40,
+ "clean_drafts_with_any_alarm": 0,
+ "violating_drafts_blocked_or_flagged": 132,
+ "violating_drafts": 144
+}

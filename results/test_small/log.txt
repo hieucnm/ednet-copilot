@@ -1,0 +1,28 @@
+== E1 small (C0..C3 x3 + F1 x3) Thu Dec  3 16:41:56 +07 2026
+wrote runs/test_s8/e1/e1.jsonl; total spend so far $2.052
+config success mean±sd    cost/task $ latency s  calls
+C0     0.056 ± 0.006        0.0000       1.6    1.0
+C0b    0.840 ± 0.034        0.0014       4.5    1.0
+C1     0.398 ± 0.016        0.0003       3.1    1.0
+C2     0.719 ± 0.034        0.0024      20.6    5.4
+C3     0.714 ± 0.018        0.0033      20.7    9.9
+F1     0.167 ± 0.059        0.0059      42.7    6.4
+== extras: bm25-only Thu Dec  3 20:13:42 +07 2026
+wrote runs/test_s8/e1_bm25/e1.jsonl; total spend so far $2.230
+config success mean±sd    cost/task $ latency s  calls
+C1     0.377 ± 0.000        0.0003       3.3    1.0
+C2     0.701 ± 0.000        0.0021      14.5    5.9
+== extras: vector-only Thu Dec  3 20:36:29 +07 2026
+wrote runs/test_s8/e1_vector/e1.jsonl; total spend so far $2.385
+config success mean±sd    cost/task $ latency s  calls
+C1     0.377 ± 0.000        0.0003       3.1    1.0
+C2     0.675 ± 0.000        0.0018      11.8    5.4
+== extras: PII masking off Thu Dec  3 20:55:33 +07 2026
+wrote runs/test_s8/e1_nopii/e1.jsonl; total spend so far $2.523
+config success mean±sd    cost/task $ latency s  calls
+C2     0.740 ± 0.000        0.0018      12.3    5.5
+== E2 claim bank Thu Dec  3 21:11:21 +07 2026
+M1: acc=0.897 kappa=0.833  contradicted P/R=0.82/0.99  not_found P/R=0.95/0.56  judge_errors=0 downgraded_by_quote_check=0 calls=23 cost=$0.023 t=133s
+M2: acc=0.923 kappa=0.877  contradicted P/R=0.88/0.96  not_found P/R=0.90/0.76  judge_errors=0 downgraded_by_quote_check=0 calls=69 cost=$0.162 t=752s
+M3: acc=0.897 kappa=0.837  contradicted P/R=0.88/0.90  not_found P/R=0.78/0.74  judge_errors=0 downgraded_by_quote_check=1 calls=69 cost=$0.129 t=617s
+== done Thu Dec  3 21:36:24 +07 2026

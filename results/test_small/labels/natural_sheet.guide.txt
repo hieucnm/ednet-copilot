@@ -1,0 +1,5 @@
+Label each claim using ONLY the source text in the same row.
+supported     the source states it, including every name, number and date in the claim
+contradicted  the source states something that conflicts with it (other owner, date, number or status)
+not_found     the source neither supports nor contradicts it
+A claim that is partly right and partly wrong is contradicted. Do not use outside knowledge.
