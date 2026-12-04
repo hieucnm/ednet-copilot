@@ -38,10 +38,17 @@ _VI_STOP = frozenset("của và các được cho là trong không với này nh
 _WORD = re.compile(r"[^\W\d_]+")
 
 
+_CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
+
+
 def detect_lang(text: str) -> str:
-    """'vi' or 'en'. Votes on common function words first; Vietnamese personal names in an English text carry many
-    diacritics, so a letter-based ratio alone misjudges short texts. Falls back to the share of Vietnamese letters,
-    ignoring capitalised words (names). Heuristic, fast, no model."""
+    """'vi', 'en' or 'other'. Votes on common function words first; Vietnamese personal names in an English text carry
+    many diacritics, so a letter-based ratio alone misjudges short texts. Falls back to the share of Vietnamese letters,
+    ignoring capitalised words (names). A text written mostly in CJK script is 'other' (seen once on the test set: an
+    answer in Chinese to an English question). Heuristic, fast, no model."""
+    letters_all = [c for c in text if c.isalpha()]
+    if letters_all and sum(1 for c in letters_all if _CJK.match(c)) / len(letters_all) > 0.3:
+        return "other"
     words = _WORD.findall(text)
     low = [w.lower() for w in words]
     en, vi = sum(w in _EN_STOP for w in low), sum(w in _VI_STOP for w in low)

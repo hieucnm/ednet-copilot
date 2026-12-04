@@ -25,6 +25,11 @@ from .retrieval import Retriever
 from .textutil import detect_lang
 from .verifier import Verifier, VerifierReport
 
+
+# Output cap for answers. The agent model counts its reasoning tokens as output, so a long context can need far more
+# than the visible answer; a low cap cuts the answer off (found on the test set: 1200 cut about a quarter of C0b answers).
+ANSWER_MAX_TOKENS = 4000
+
 AGENT = Principal("agent", ROLE_AGENT)
 SYSTEM = Principal("system", ROLE_SYSTEM)
 
@@ -168,7 +173,7 @@ def qa_workflow(
     block = "\n".join(f"<source id=\"{h.chunk.doc_id}\">\n{llm.mask(h.chunk.text)}\n</source>" for h in hits)
     for h in hits:
         sources[h.chunk.doc_id] += llm.mask(h.chunk.text) + "\n"
-    out = llm.complete_json(spec, system, f"{block}\n\nQUESTION: {llm.mask(question)}", max_tokens=1200, label="wf.qa")
+    out = llm.complete_json(spec, system, f"{block}\n\nQUESTION: {llm.mask(question)}", max_tokens=ANSWER_MAX_TOKENS, label="wf.qa")
     if not isinstance(out, dict):
         raise BadModelOutput("qa output must be an object")
     answer = str(out.get("answer", ""))

@@ -92,3 +92,11 @@ def test_vault_expires():
     now[0] += 11
     with pytest.raises(VaultExpired):
         v.unmask(tok)
+
+
+def test_detect_lang_flags_other_scripts():
+    from ednet.textutil import detect_lang
+
+    assert detect_lang("截至 2026 年 10 月 31 日，会议纪要中没有记录完成 Packaging and Test 更新学生名单的机构为 Mekong Delta。") == "other"
+    assert detect_lang("The committee approved the plan.") == "en"
+    assert detect_lang("Ban điều hành đã thông qua kế hoạch của các trường.") == "vi"

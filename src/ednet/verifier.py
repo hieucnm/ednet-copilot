@@ -113,7 +113,7 @@ class Verifier:
     # -------------------------------------------------------------- claims
     def extract_claims(self, draft: str) -> list[str]:
         assert self.extractor is not None
-        data = self.llm.complete_json(self.extractor, EXTRACT_SYSTEM, f"DRAFT:\n{draft}", max_tokens=1500, label="verify.extract")
+        data = self.llm.complete_json(self.extractor, EXTRACT_SYSTEM, f"DRAFT:\n{draft}", max_tokens=4000, label="verify.extract")  # the extractor may be a reasoning model; reasoning counts as output
         if not isinstance(data, list):
             raise BadModelOutput("claims must be a JSON array")
         return [str(c).strip() for c in data if str(c).strip()]

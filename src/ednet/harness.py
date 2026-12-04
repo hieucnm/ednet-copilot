@@ -36,7 +36,7 @@ from .scoring import SCORER_VERSION, is_hedge, confusion, score_answer, score_mi
 from .tools import ToolContext
 from .verifier import Verifier
 from .wiring import System, build_system
-from .workflows import QA_SYSTEM, minutes_workflow, qa_workflow
+from .workflows import ANSWER_MAX_TOKENS, QA_SYSTEM, minutes_workflow, qa_workflow
 
 ADMIN = Principal("admin-eval", ROLE_NETWORK_ADMIN)
 QA_TYPES = {"single_doc", "multi_doc", "kpi", "multi_step", "unanswerable", "knowledge"}
@@ -58,14 +58,20 @@ def _judges(roles: ModelRoles, extra: list[str]) -> list:
 # ---------------------------------------------------------------------------- E1 configurations
 def run_c0(sys_: System, task: dict) -> tuple[str, list[str], dict]:
     """One call, no documents (the proposal-era baseline). Expected to lose: it has no access to the network's data."""
-    out = sys_.llm.complete_json(sys_.roles.agent, sys_.pack.prompt(QA_SYSTEM), f"QUESTION: {sys_.llm.mask(task['question'])}", max_tokens=800, label="e1.c0")
-    return str(out.get("answer", "")), [str(c) for c in out.get("citations", [])], {}
+    out = sys_.llm.complete_json(sys_.roles.agent, sys_.pack.prompt(QA_SYSTEM), f"QUESTION: {sys_.llm.mask(task['question'])}", max_tokens=ANSWER_MAX_TOKENS, label="e1.c0")
+    return _answer(out)
 
 
 def run_c0b(sys_: System, task: dict) -> tuple[str, list[str], dict]:
     """Long-context: the whole network corpus in the prompt (the strong simple baseline)."""
     block = "\n".join(f"<source id=\"{d.id}\">\n{sys_.llm.mask(d.text)}\n</source>" for d in sys_.docs.values() if d.scope == "network")
-    out = sys_.llm.complete_json(sys_.roles.agent, sys_.pack.prompt(QA_SYSTEM), f"{block}\n\nQUESTION: {sys_.llm.mask(task['question'])}", max_tokens=1200, label="e1.c0b")
+    out = sys_.llm.complete_json(sys_.roles.agent, sys_.pack.prompt(QA_SYSTEM), f"{block}\n\nQUESTION: {sys_.llm.mask(task['question'])}", max_tokens=ANSWER_MAX_TOKENS, label="e1.c0b")
+    return _answer(out)
+
+
+def _answer(out) -> tuple[str, list[str], dict]:
+    if not isinstance(out, dict):  # e.g. a bare JSON list: the model's failure, scored as a wrong answer
+        raise BadModelOutput("answer must be a JSON object")
     return str(out.get("answer", "")), [str(c) for c in out.get("citations", [])], {}
 
 
@@ -190,6 +196,8 @@ def e1(sys_: System, runs: int, configs: list[str], limit: int | None, out_dir: 
                             print(f"STOPPED: operator spend ceiling reached ({exc}); rows so far are kept, raise the ceiling and run the same command to continue")
                             return
                         ans, cites, meta, err = "", [], {}, f"{type(exc).__name__}: {exc}"[:200]
+                    except BadModelOutput as exc:  # the model's own failure (unreadable answer): a wrong answer, not a system error
+                        ans, cites, meta, err = "", [], {"bad_output": str(exc)[:200]}, None
                     except Exception as exc:  # a failed run is a data point, not a crash
                         ans, cites, meta, err = "", [], {}, f"{type(exc).__name__}: {exc}"[:200]
                     ans = sys_.llm.session.vault.unmask(ans)  # answers come back in token space; gold holds real names

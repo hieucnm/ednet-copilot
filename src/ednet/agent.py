@@ -28,6 +28,7 @@ from .models import ModelSpec
 from .tools import ToolContext, ToolDenied, ToolError, ToolRegistry
 from .identity import Principal
 from .outputguard import sanitize_output
+from .workflows import ANSWER_MAX_TOKENS
 
 AGENT_SYSTEM = """You are the Education Management Agent for an education and training network. Work step by step.
 You can call these tools:
@@ -118,7 +119,7 @@ class Agent:
         """One last call: answer from what was found and say what is missing; a stopped agent never returns silence."""
         try:
             user = f"USER REQUEST:\n{masked_req}\n\n{self._history(res.steps)}\n\nYou have reached the {why}. Reply now with the final JSON only, using just the evidence above; say plainly what you could not find."
-            data = self.llm.complete_json(self.spec, system, user, max_tokens=1500, label="agent.finalize")
+            data = self.llm.complete_json(self.spec, system, user, max_tokens=ANSWER_MAX_TOKENS, label="agent.finalize")
             res.llm_calls += 1
             if isinstance(data, dict) and isinstance(data.get("final"), dict):
                 res.answer = self._clean(str(data["final"].get("answer", "")))
@@ -161,7 +162,7 @@ class Agent:
                 break
             user = f"USER REQUEST:\n{masked_req}\n\n" + (self._history(res.steps) + "\n\nNext JSON:" if res.steps else "Next JSON:")
             try:
-                data = self.llm.complete_json(self.spec, system, user, max_tokens=1500, label="agent.step")
+                data = self.llm.complete_json(self.spec, system, user, max_tokens=ANSWER_MAX_TOKENS, label="agent.step")
                 res.llm_calls += 1
             except BudgetExceeded as exc:
                 if exc.kind == "ceiling":  # the deployment's overall ceiling is an operator stop, not a property of this run
