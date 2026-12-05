@@ -202,7 +202,7 @@ def main() -> None:
     g.add_argument("sheet")
     g.add_argument("--other", help="a second filled sheet; default is the gold of the claim bank")
     g.add_argument("--data", default="data/mstn")
-    nx = sub.add_parser("natural", help="blind sheet of natural claims from E1 (C3) answers, for the author to label")
+    nx = sub.add_parser("natural", help="blind sheet of natural claims from E1 (C3) answers, to be labelled blind (e.g. by model-label)")
     nx.add_argument("--e1", required=True)
     nx.add_argument("--data", required=True)
     nx.add_argument("--n", type=int, default=100)

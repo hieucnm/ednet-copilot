@@ -389,7 +389,7 @@ def main() -> None:
     ap.add_argument("--no-pack", action="store_true", help="ignore the pack's domain notes (generic prompts only), for the E4 comparison")
     ap.add_argument("--out-name", default=None, help="subdirectory of runs-dir for results (default: the command name)")
     ap.add_argument("--offline-embed", action="store_true", help="hash embedder instead of the API (no embedding cost)")
-    ap.add_argument("--natural", default=None, help="e2 only: an author-labelled natural-claims sheet (labeling natural) instead of the claim bank")
+    ap.add_argument("--natural", default=None, help="e2 only: a natural-claims sheet with reference labels (labeling natural, then model-label) instead of the claim bank")
     a = ap.parse_args()
     sys_ = build_system(a.data, a.runs_dir, offline_embed=a.offline_embed, pii=a.pii == "on", user_knowledge=False)
     # every task runs as the same evaluation user, so a per-user daily quota would stop the experiment itself;
