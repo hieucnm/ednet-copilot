@@ -3,6 +3,7 @@
     python -m ednet.analysis e1 runs/e1/e1.jsonl [more.jsonl ...] --data data/mstn_s8
     python -m ednet.analysis e1 runs/e1/e1.jsonl --compare C2 C3
     python -m ednet.analysis e2 runs/e2/e2.jsonl
+    python -m ednet.analysis rescore runs/e1/e1.jsonl   # re-apply the current refusal detector to recorded answers
 
 Success rates carry 95% bootstrap intervals that resample *tasks* (runs of the same task are averaged first), so a
 difference of one task out of a few dozen shows up as the noise it is. Latency uses only rows that made no cached call.
@@ -17,7 +18,7 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean as _mean
 
-from .scoring import confusion
+from .scoring import SCORER_VERSION, confusion, is_hedge
 
 
 def mean(xs) -> float:
@@ -178,15 +179,44 @@ def report_limits(rows: list[dict], task_limit: float = 0.10, step_limit: int = 
     return "\n".join(out) or "no agent rows"
 
 
+def rescore_rows(rows: list[dict]) -> tuple[list[dict], int]:
+    """Re-apply the current refusal detector to recorded answers (no model call). Only refusal-dependent fields change:
+    success of unanswerable tasks (success = the answer declines), ``hedged`` and ``false_refusal``. Answerable tasks are
+    scored on gold keys, which the detector does not touch. Returns the rows and how many of them changed."""
+    changed = 0
+    for r in rows:
+        if r.get("type") == "generation" or "hedged" not in r:
+            continue
+        before = (r["success"], r["hedged"], r["false_refusal"])
+        hedged = is_hedge(r.get("answer") or "")
+        r["hedged"] = hedged
+        if r["type"] == "unanswerable":
+            r["success"] = hedged
+            r["recall"] = 1.0 if hedged else 0.0
+            r["false_refusal"] = False
+        else:
+            r["false_refusal"] = bool(hedged and not r["success"])
+        if "info" in r:
+            r["info"]["scorer"] = SCORER_VERSION
+        changed += before != (r["success"], r["hedged"], r["false_refusal"])
+    return rows, changed
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["e1", "e2", "limits"])
+    ap.add_argument("cmd", choices=["e1", "e2", "limits", "rescore"])
     ap.add_argument("files", nargs="+")
     ap.add_argument("--data", default=None, help="data directory, to compute retrieval recall against the gold sources")
     ap.add_argument("--compare", nargs=2, default=None)
     a = ap.parse_args()
     if a.cmd == "e1":
         print(report_e1(load(a.files), a.data, a.compare))
+    elif a.cmd == "rescore":
+        for f in a.files:
+            raw = [json.loads(line) for line in Path(f).read_text(encoding="utf-8").splitlines() if line.strip()]  # every line kept, in order
+            rows, changed = rescore_rows(raw)
+            Path(f).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+            print(f"{f}: {changed} rows changed, scorer {SCORER_VERSION}")
     elif a.cmd == "limits":
         print(report_limits(load(a.files)))
     else:

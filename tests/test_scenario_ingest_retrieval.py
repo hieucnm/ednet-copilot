@@ -179,3 +179,29 @@ def test_knowledge_tasks_are_answerable_from_the_seed_knowledge():
                 assert f"more than {rule} calendar days" in kb["kb_commitment_policy"]
                 names = {sc.person(c.owner_id).name for c in sc.commitments if overdue(c) and days_between(c.due, AS_OF) > rule}
                 assert set(g["people"]) <= names and g["people"]
+
+
+def test_hedge_v5_phrasings():
+    from ednet.scoring import is_hedge
+    assert is_hedge("I couldn’t find the minutes, so I can’t verify the deadline.")
+    assert is_hedge("The sources do not provide the deadline.")
+    assert is_hedge("No specific deadline is stated in the minutes.")
+    assert is_hedge("Biên bản không ấn định hạn hoàn thành.")
+    assert not is_hedge("Hạn hoàn thành là ngày 6 tháng 3 năm 2023.")
+    assert not is_hedge("The deadline is 6 August 2026.")
+
+
+def test_rescore_rows_only_touches_refusal_fields():
+    from ednet.analysis import rescore_rows
+    rows = [
+        {"task": "U1", "type": "unanswerable", "config": "C2", "run": 0, "success": False, "recall": 0.0, "hedged": False,
+         "false_refusal": False, "answer": "The sources do not provide the deadline.", "info": {"scorer": "4"}},
+        {"task": "A1", "type": "single_doc", "config": "C2", "run": 0, "success": True, "recall": 1.0, "hedged": False,
+         "false_refusal": False, "answer": "Trần Minh Quân, 6 August 2026.", "info": {"scorer": "4"}},
+        {"task": "G1", "type": "generation", "config": "F1", "run": 0, "success": False},
+    ]
+    out, changed = rescore_rows(rows)
+    assert changed == 1
+    assert out[0]["success"] and out[0]["hedged"] and out[0]["info"]["scorer"] == "5"
+    assert out[1]["success"] and not out[1]["false_refusal"]
+    assert out[2] == {"task": "G1", "type": "generation", "config": "F1", "run": 0, "success": False}

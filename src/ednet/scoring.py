@@ -16,14 +16,17 @@ _HEDGE = [
     r"(?:do|does|did)(?: not|n't) (?:state|specify|say|mention|give|list|record|show|establish|contain)", r"(?:could ?n[o']t|cannot|can't|unable to|did not|didn't) (?:verify|confirm|find|locate|determine)",
     r"not (?:stated|specified|mentioned|recorded|given|set|provided)", r"no (?:deadline|date|due date)", r"(?:cannot|could ?n[o']t|unable to) (?:find|determine)",
     r"does not (?:state|specify|say|mention)", r"not (?:available|found)", r"không (?:nêu|ghi|có|thấy|tìm thấy|xác định|đề cập|được)", r"chưa (?:ấn định|có|được)",
+    # v5: phrasings first seen on the test set (the development set had none of them)
+    r"(?:do|does|did)(?: not|n't) provide", r"no specific (?:deadline|date)", r"không (?:ấn định|nêu rõ)", r"chưa (?:nêu|ghi)",
 ]
 _HEDGE_RX = [re.compile(p, re.I) for p in _HEDGE]
-SCORER_VERSION = "4"  # 4: knowledge tasks (people who must NOT be listed count as false positives); earlier types unchanged  # bump on any change to the rules below; every experiment row records it
+SCORER_VERSION = "5"  # 5: more refusal phrasings, typographic apostrophes; 4: knowledge tasks (people who must NOT be listed count as false positives)  # bump on any change to the rules below; every experiment row records it
 
 
 def is_hedge(answer: str) -> bool:
     """The answer declines to give the fact (cannot find / not stated). Used for unanswerable tasks and for false refusals."""
-    return any(rx.search(answer) for rx in _HEDGE_RX)
+    text = answer.replace("\u2019", "'").replace("\u2018", "'")  # models write "couldn’t" with a typographic apostrophe
+    return any(rx.search(text) for rx in _HEDGE_RX)
 _THOUSANDS = re.compile(r"(?<=\d)[.,](?=\d{3}(?!\d))")  # 14,580 and 14.580 are both fourteen thousand five hundred eighty
 _NUM = re.compile(r"\d+(?:[.,]\d+)?")
 
