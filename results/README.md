@@ -17,6 +17,12 @@ already PII-masked.
 | `dev/` | Development-set runs (seed 7) that motivated design changes | "Changes from the development set" |
 | `*_discarded_cap1200/` | First E1 rows on the test set, discarded because a 1,200-token output cap cut long answers; kept for transparency | Chapter 4, setup |
 
+The test-set E1 rows (main runs and the three ablations) are scored with scorer version 5: the test set contained
+refusal phrasings the development set did not have ("không ấn định hạn", "do not provide", typographic apostrophes),
+so the refusal detector was extended and the recorded answers were re-scored for every configuration alike with
+`python -m ednet.analysis rescore <file>` (no model call; only `success` of unanswerable tasks, `hedged` and
+`false_refusal` change). Development-set and discarded rows keep the scorer version they were run with.
+
 `spend.json` and `log.txt` record the cost and console output of each run; `run_small.sh` / `run_large.sh` are the
 exact commands.
 
